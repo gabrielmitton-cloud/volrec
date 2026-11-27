@@ -4959,6 +4959,11 @@ Global Markets. Aggregates only.*
 - *Needs him (his account, a secret):* the same copies run on **Thu 24 Dec** (the next half-day). Replace the token in `volrec record (Copy)` and the surface copy, or clone the working jobs and give the clones the half-day schedule; then delete the stale copies after 24 Dec as planned. Reminder (one-off, read-only, no connectors; read back on creation: none): `trig_01BiX9UKmcdYQnQcmmK1speD` (Mon 21 Dec 17:00 UTC = 09:00 Pacific). Nothing in the repository caused this or needs changing.
 - *Checks and push:* the full audit at his word ("run the audits"), the lab files left out (two restarts on 26 Nov came while they were read back); the result and the push: the next entry.
 
+**Fri 27 Nov (12:35 New York) - the audit and the push; Gabriel fixed the half-day copies**
+
+- *The audit:* the full audit of `4b62d08` (it covers `a3ec363`, pushed 26 Nov without one) read **314 of 314** at J=3 (16:47-17:32 UTC, 45 minutes, the lab files left out); pushed 17:33 UTC (12:33 New York, outside both windows) through the gate, `4e15867..4b62d08`, no rebase; the hook's pressure test 0 fail, 3 warn (lab check set aside). GitHub's ID: `4b62d08`. This entry is on this Mac only until the next push.
+- *Gabriel, after the steps:* "ok i think i did everything" (the record and surface half-day jobs re-made with the current token). Not readable from here (his cron-job.org account); the first proof is Thu 24 Dec's 11:30 / 11:40 New York runs. The 21 Dec reminder (`trig_01BiX9UKmcdYQnQcmmK1speD`) stays.
+
 ### Prompt for the next session
 
 > Read `CLAUDE.md`, then `SESSION-START.md`, then HANDOFF section 18 - section 17 is history. Run
