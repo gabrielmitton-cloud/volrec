@@ -4964,6 +4964,14 @@ Global Markets. Aggregates only.*
 - *The audit:* the full audit of `4b62d08` (it covers `a3ec363`, pushed 26 Nov without one) read **314 of 314** at J=3 (16:47-17:32 UTC, 45 minutes, the lab files left out); pushed 17:33 UTC (12:33 New York, outside both windows) through the gate, `4e15867..4b62d08`, no rebase; the hook's pressure test 0 fail, 3 warn (lab check set aside). GitHub's ID: `4b62d08`. This entry is on this Mac only until the next push.
 - *Gabriel, after the steps:* "ok i think i did everything" (the record and surface half-day jobs re-made with the current token). Not readable from here (his cron-job.org account); the first proof is Thu 24 Dec's 11:30 / 11:40 New York runs. The 21 Dec reminder (`trig_01BiX9UKmcdYQnQcmmK1speD`) stays.
 
+**Mon 30 Nov (23:00 New York) - healthchecks.io: "volrec-recorders is DOWN"; GitHub's freshness run was late, not the data**
+
+- *His words:* "ok i just got a email from volrec talking about failure go check and fix and do what u need to do". The email (Healthchecks.io, 1 Dec 04:00 UTC): `volrec-recorders` DOWN, "success signal did not arrive on time, grace time passed"; schedule `0 20 * * *` UTC; last ping a success, a day earlier.
+- *Cause:* that check is pinged only by `freshness.yml` on success. Its 20:00 UTC slot of 30 Nov had not started by 04:03 UTC (8 h late). Its starts since 11 Nov came between 23:39 and 04:37 UTC the next day, drifting later; the check's grace ran out at 04:00 UTC. The day itself was fine: every Mon 30 Nov run green (record 19:30 UTC and surface 19:40 UTC dispatches, guards 17:00 / 19:32 / 19:41 / 20:00 / 20:20 UTC). No GitHub run has failed since 26 Nov.
+- *Done:* freshness dispatched by hand (`46572941621`, read-only): HEALTHY. ATM panel newest 2026-11-30 (105 of 109 tickers, the four monthly-only gaps accepted 8 Oct), surface newest 2026-11-30 (8 symbols, worst quote 15 min behind), and the ping step printed `pinged`, so the check goes back UP. Nothing written, nothing pushed.
+- *Not changed:* the workflow and the check's grace. Widening the grace (his healthchecks.io account) or dispatching freshness from cron-job.org like guard (his account) would stop a repeat; both are his to make. Recommendation in the chat.
+- *Git index vanished a fourth time (iCloud eviction):* the first commit of this note (`a7c6f77`, local, never pushed) was made on an empty index and recorded 179 files as deleted. Caught by its `--stat`; `git fsck` clean; `git reset -q 13dad8c` rebuilt the index; this note recommitted alone (1 file, +7). Rule from now: read `git status --short` before every commit here.
+
 ### Prompt for the next session
 
 > Read `CLAUDE.md`, then `SESSION-START.md`, then HANDOFF section 18 - section 17 is history. Run
