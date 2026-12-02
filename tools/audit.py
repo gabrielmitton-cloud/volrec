@@ -1566,25 +1566,104 @@ def audit_one(base, rev, stop, i, mutate=None):
             _drop(tree, stop)
 
 
+# HANDOFF's dated entry headings ("**Thu 12 Nov (later, UTC) - what happened**", "**Mon 16 Nov - ...**", and an older
+# form, "**Fri 25 Sep - done** (...) - ...") name a weekday, a day and a month. From 2 Dec 2026 a new heading also
+# gives its year ("**Wed 2 Dec 2026 (UTC) - ...**", CLAUDE.md section 4: Gabriel's option A, after Astra's follow-up).
+# Each starts a line in a "### Next steps, dated" block, and " - " follows the date and any parenthesis after it. So
+# neither a bold sentence such as "**Wed 2 Dec (the deadline)** was the plan." nor an example heading in a prompt is
+# one (2 Dec 2026, Astra's two reviews). Names are ASCII letters, so every line the check prints is ASCII. The first
+# heading is from Sep 2026.
+ENTRY_BLOCK = re.compile(r"^### Next steps, dated[^\n]*\n(.*?)(?=^#{1,3} |\Z)", re.M | re.S)
+HEADING = re.compile(r"^\*\*(?:Today, )?([A-Z][a-z]{2}) (\d{1,2}) ([A-Z][a-z]{2})(?: (\d{4}))?"
+                     r"(?: \([^()\n]*\))? - ", re.M | re.ASCII)
+STATUS = re.compile(r"^### System status, checked (\d{1,2}) ([A-Z][a-z]{2}) (\d{4})(?!\d)", re.M | re.ASCII)
+FIRST_HEADING = date(2026, 9, 1)
+WEEKDAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+
+
+def heading_dates(weekday, day, month, today, year=""):
+    """Every date a HANDOFF heading such as "Mon 11 Jan" can name (2 Dec 2026): its day and month, from 1 Sep 2026 to
+    today, on its weekday. Until then every heading was read as 2026, and only Sep-Dec, so from about 8 Jan 2027 the
+    check would have warned beside a fresh entry. The weekday keeps a heading more than a year old in its own year.
+    A heading counts only when exactly one date fits. None (a weekday slip, a date after today, 31 Sep) or two (a
+    date's weekday comes round again after 5 to 11 years: 2 Dec is a Wednesday in 2026 and in 2037) leave it uncounted,
+    never guessed (Astra's review, 2 Dec 2026: a guess could read a stale entry as fresh). A heading that gives its
+    year ("Mon 11 Jan 2027": Gabriel's option A after Astra's follow-up, 2 Dec 2026) is held to that year alone, by the
+    same tests: a mistyped weekday can no longer fit a later year, and a weekday that comes round again no longer
+    gives two dates."""
+    if month not in MONTHS:
+        return []
+    fits = []
+    for y in [int(year)] if year else range(FIRST_HEADING.year, today.year + 1):
+        try:
+            d = date(y, MONTHS.index(month) + 1, int(day))
+        except ValueError:                                  # 31 Sep; 29 Feb outside a leap year; year 0
+            continue
+        if FIRST_HEADING <= d <= today and WEEKDAYS[d.weekday()] == weekday:
+            fits.append(d)
+    return fits
+
+
 def drift():
-    """Cheap doc-drift checks: is the 'current state' still current?"""
-    out = []
-    h = (ROOT / "HANDOFF.md").read_text()
+    """Cheap doc-drift checks: is the 'current state' still current? Each fault found reads as a WARN line, never as a
+    crash (2 Dec 2026, Astra's review): main() prints these lines just before RESULT."""
     today = datetime.now(timezone.utc).date()
-    m = re.search(r"### System status, checked (\d{1,2}) (\w{3}) (\d{4})", h)
-    if m:
-        d = datetime.strptime(" ".join(m.groups()), "%d %b %Y").date()
-        age = (today - d).days
-        out.append(("WARN" if age > 7 else "OK", f"HANDOFF's system-status table was last checked {age} days ago"))
-    else:
+    try:
+        h = (ROOT / "HANDOFF.md").read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as e:
+        return [("WARN", f"HANDOFF.md could not be read ({type(e).__name__}), so its dates were not checked")]
+    out = []
+    stamps = STATUS.findall(h)                  # the table's own heading, never a quote of it (Astra's follow-up)
+    if not stamps:
         out.append(("WARN", "HANDOFF has no dated system-status table"))
-    days = [datetime.strptime(f"{a} {b} 2026", "%d %b %Y").date()
-            for a, b in re.findall(r"^\*\*(?:Today, )?\w{3} (\d{1,2}) (\w{3})", h, re.M)
-            if b in ("Sep", "Oct", "Nov", "Dec")]
-    if days:
-        age = (today - max(days)).days
-        out.append(("WARN" if age > 7 else "OK", f"the newest dated next-step heading is {age} days old"))
+    elif len(stamps) > 1:
+        out.append(("WARN", f"HANDOFF has {len(stamps)} dated system-status tables, so none was read"))
+    else:
+        said = " ".join(stamps[0])
+        try:
+            d = datetime.strptime(said, "%d %b %Y").date()
+        except ValueError:                                  # "31 Nov 2026"
+            out.append(("WARN", f"HANDOFF's system-status table names a date that is not on the calendar ({said})"))
+        else:
+            age = (today - d).days
+            out.append(("WARN", f"HANDOFF's system-status table is dated after today ({said})") if age < 0 else
+                       ("WARN" if age > 7 else "OK", f"HANDOFF's system-status table was last checked {age} days ago"))
+    read, unread, unread_dated = [], [], []
+    for w, a, b, y in (x for block in ENTRY_BLOCK.findall(h) for x in HEADING.findall(block)):
+        fits = heading_dates(w, a, b, today, y)
+        if len(fits) == 1:
+            read.append(fits[0])
+        elif y:
+            unread_dated.append(f"{w} {a} {b} {y}")
+        else:
+            unread.append(f"{w} {a} {b}")
+    if read:
+        d = max(read)
+        age = (today - d).days
+        said = f"{WEEKDAYS[d.weekday()]} {d.day} {MONTHS[d.month - 1]} {d.year}"     # the year read, on show
+        out.append(("WARN" if age > 7 else "OK", f"the newest dated next-step heading ({said}) is {age} days old"))
+    else:
+        out.append(("WARN", "HANDOFF has no dated next-step heading that can be read"))
+    if unread:
+        out.append(("WARN", f"{len(unread)} dated heading(s) not counted: no single year from 2026 to today puts the "
+                            f"date on or before today, on its weekday: {', '.join(unread)}"))
+    if unread_dated:
+        floor = f"{FIRST_HEADING.day} {MONTHS[FIRST_HEADING.month - 1]} {FIRST_HEADING.year}"
+        out.append(("WARN", f"{len(unread_dated)} dated heading(s) giving a year not counted: the date is not on the "
+                            f"calendar, not on its weekday, or not from {floor} to today: {', '.join(unread_dated)}"))
     return out
+
+
+def drift_report():
+    """drift(), never raising (2 Dec 2026, Astra's review): main() prints its lines just before RESULT, so a fault in
+    a doc check must not cost a 30-minute audit its last line. A fault prints as a WARN, never as an OK, and in ASCII,
+    so that a log that takes only ASCII can print it (Astra's follow-up)."""
+    try:
+        return drift()
+    except Exception as e:                                  # noqa: BLE001 - shown as a WARN, never passed
+        why = f"{type(e).__name__}: {e}".encode("ascii", "backslashreplace").decode("ascii")
+        return [("WARN", f"the doc-drift checks stopped on {why}")]
 
 
 def positive(text):
@@ -1661,7 +1740,7 @@ def main():
         bad += verdict != "KILLED"
         print(f"  {verdict:12} {name:32} {what}" + (f"\n{'':15}{why}" if why else ""))
     print()
-    for level, msg in drift():
+    for level, msg in drift_report():
         print(f"  {level:12} {msg}")
     print(f"\nRESULT: {len(jobs) - bad} of {len(jobs)} safeguards proven to fail when broken"
           + ("" if not bad else f"; {bad} NOT proven - read above"))

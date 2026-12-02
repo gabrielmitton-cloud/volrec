@@ -21,6 +21,15 @@ the run started on, though HEAD moves mid-run; a later failure must stop the que
 pressure test is still running; a copy git cannot remove must void the run instead of letting more than J exist;
 the auditor must leave an unrelated worktree's registration alone (no repository-wide prune).
 
+2 Dec 2026: the doc-drift check that ends every audit read HANDOFF's headings ("Mon 11 Jan") as 2026, and only Sep-Dec,
+so from about 8 Jan 2027 it would have warned beside a fresh entry. Known-answer cases now hold it to each heading's own
+year across the new year, and past it. Same day, after Astra's review (one HIGH, four MEDIUM, one LOW): a heading whose
+weekday fits no year, or two, is not counted and is named, never guessed; a bold sentence is not a heading; a bad or
+future status date, or an unreadable HANDOFF, gives a WARN; and the audit still prints RESULT when these checks fail.
+After Astra's follow-up (one HIGH, three MEDIUM, one LOW): headings are read only from the dated-entry blocks, in their
+full form; the status table is its own heading, once; every line is ASCII; RESULT must be the last line. The HIGH (a
+mistyped weekday that fits a later year) cannot be closed while headings carry no year: HANDOFF 18, 2 Dec, for Gabriel.
+
   python tools/test_audit.py
 """
 import contextlib
@@ -34,6 +43,7 @@ import tempfile
 import threading
 import time
 import types
+from datetime import date
 from pathlib import Path
 
 R = Path(__file__).resolve().parent.parent
@@ -68,7 +78,7 @@ def live_copies(repo):
 
 def run_audit(n_mutants, j, broken=(), raise_at=None, delay=0.05, late_drop=False, hold=False,
               hold_baseline=False, advance=False, stuck_at=None, stale_other=False, add_fails_at=None,
-              drop_raises_at=None):
+              drop_raises_at=None, drift_stub=None, handoff=None, ascii_out=False):
     """Run audit.main() with n fake mutants. Each writes its own name into file.txt; the fake pressure test
     FAILs exactly the check named in file.txt. Every copy the auditor makes is counted through git right after it
     is made (max_live), and again whenever a pressure test starts (max_at_start, the first version's count).
@@ -81,6 +91,9 @@ def run_audit(n_mutants, j, broken=(), raise_at=None, delay=0.05, late_drop=Fals
     stale_other: an unrelated worktree, its folder since deleted, is registered in the repository before the run.
     add_fails_at: git fails to add copy number i (an exception, as from a full disk).
     drop_raises_at: removing copy number i raises in its worker (the final clean-up still removes it).
+    drift_stub: stands in for the doc-drift checks (by default they give no line); handoff: instead, the real checks
+    run over a HANDOFF.md holding this text (2 Dec 2026). ascii_out: the audit prints to a stream that refuses any
+    character outside ASCII, as a strict terminal or log would.
     Returns what was observed; "made" lists the copies asked for, in order, and with add_fails_at or drop_raises_at,
     "stop_at_release" says whether stop was already set when that planted failure left the auditor's lock."""
     spec = iu.spec_from_file_location("audit_under_test", R / "tools/audit.py")
@@ -205,8 +218,12 @@ def run_audit(n_mutants, j, broken=(), raise_at=None, delay=0.05, late_drop=Fals
             au._GIT, au.audit_one = WatchedLock(), watched_audit_one
         if hold or hold_baseline:
             au.ThreadPoolExecutor = HeldPool
-        au.drift = lambda: []
-        out, errs, err, code = io.StringIO(), io.StringIO(), None, None
+        if handoff is not None:                     # the real doc-drift checks, over this file (2 Dec 2026)
+            (repo / "HANDOFF.md").write_text(handoff)
+        else:
+            au.drift = drift_stub or (lambda: [])
+        out = io.TextIOWrapper(io.BytesIO(), encoding="ascii", errors="strict") if ascii_out else io.StringIO()
+        errs, err, code = io.StringIO(), None, None
         argv = sys.argv
         sys.argv = ["audit.py", "-j", str(j)]
         try:
@@ -227,7 +244,12 @@ def run_audit(n_mutants, j, broken=(), raise_at=None, delay=0.05, late_drop=Fals
                 stuck.chmod(0o700)
         for b in seen["bases"]:
             shutil.rmtree(b, ignore_errors=True)
-    seen.update(out=out.getvalue(), stderr=errs.getvalue(), err=err, code=code, names=names)
+    if ascii_out:
+        out.flush()
+        printed = out.buffer.getvalue().decode("ascii")
+    else:
+        printed = out.getvalue()
+    seen.update(out=printed, stderr=errs.getvalue(), err=err, code=code, names=names)
     return seen
 
 
@@ -375,6 +397,232 @@ check(f"no auditor mutant names the check that reads the licensed lab files (in 
       _lab_label.startswith("lab/ purchases verified: every used file has data") and not names_lab_check(au.MUTANTS)
       and names_lab_check(au.MUTANTS + [("x", "y", None, "lab/ purchases verified")])
       and names_lab_check(au.MUTANTS + [("x", "y", None, "every used file has data")]))
+
+# 2 Dec 2026: the doc-drift check read every HANDOFF heading as a day and month in 2026, and only Sep-Dec, so from
+# about 8 Jan 2027 it would have warned that the newest heading was old beside a fresh one (HANDOFF 18, 2 Dec). Each
+# case is worked by hand, its weekdays and ages computed rather than trusted; the clock is held at noon UTC on the
+# case's date, and the HANDOFF is a small file in the real one's layout, a weekday-and-date in its paragraphs too.
+print("\n=== the doc-drift check gives each HANDOFF heading its own year (2 Dec 2026) ===")
+
+
+def handoff(headings, status, extra="", before="", after=""):
+    """A HANDOFF.md in the real layout: `before` (any text), the dated status table (none if status is None), the block
+    of dated entries with one entry per heading, in this order, then `extra`, then the prompt that closes section 18,
+    then `after`."""
+    table = f"### System status, checked {status} (Mon: all clear)\n\n| what | state |\n|---|---|\n\n" if status else ""
+    entries = "".join(f"**{h} (UTC) - what happened**\n\nA paragraph about it, naming Tue 12 Jan in passing.\n\n"
+                      for h in headings)
+    return ("## 18. Current state\n\n" + before + table + "### Next steps, dated\n\n" + entries + extra
+            + "### Prompt for the next session\n\n" + after)
+
+
+def drift_out(text, today):
+    """audit.drift() over a HANDOFF.md holding `text` (bytes are written as they are; None: no file), its clock held
+    at `today`: every line it gives, as (level, message) pairs; the exception's name if it raises."""
+    spec = iu.spec_from_file_location("audit_drift_under_test", R / "tools/audit.py")
+    mod = iu.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    class HeldClock(mod.datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return cls(today.year, today.month, today.day, 12, tzinfo=tz)
+
+    with tempfile.TemporaryDirectory() as tmp:
+        if isinstance(text, bytes):
+            (Path(tmp) / "HANDOFF.md").write_bytes(text)
+        elif text is not None:
+            (Path(tmp) / "HANDOFF.md").write_text(text)
+        mod.ROOT, mod.datetime = Path(tmp), HeldClock
+        try:
+            return mod.drift()
+        except Exception as e:
+            return type(e).__name__
+
+
+def on(today):
+    """The status table dated today, so its line reads 0 days and the case is about the headings alone."""
+    return f"{today.day} {today:%b %Y}"
+
+
+FRESH_STATUS = ("OK", "HANDOFF's system-status table was last checked 0 days ago")
+NONE_READ = ("WARN", "HANDOFF has no dated next-step heading that can be read")
+
+
+def newest(level, label, age):
+    return (level, f"the newest dated next-step heading ({label}) is {age} days old")
+
+
+def not_counted(*headings):
+    return ("WARN", f"{len(headings)} dated heading(s) not counted: no single year from 2026 to today puts the date "
+                    f"on or before today, on its weekday: {', '.join(headings)}")
+
+
+for _what, _headings, _today, _want in [
+    ("a heading from January 2027 counts", ["Wed 30 Dec", "Mon 11 Jan"], date(2027, 1, 14),
+     [newest("OK", "Mon 11 Jan 2027", 3)]),
+    ("a December heading stays 2026 once the year has turned", ["Wed 30 Dec"], date(2027, 1, 2),
+     [newest("OK", "Wed 30 Dec 2026", 3)]),
+    ("the newest of mixed headings wins, wherever it sits in the file",
+     ["Mon 11 Jan", "Tue 5 Jan", "Wed 30 Dec", "Today, Mon 30 Nov"], date(2027, 1, 14),
+     [newest("OK", "Mon 11 Jan 2027", 3)]),
+    ("a stale file still warns after the new year", ["Wed 30 Dec", "Mon 11 Jan"], date(2027, 1, 25),
+     [newest("WARN", "Mon 11 Jan 2027", 14)]),
+    ("a heading dated after today is not a fresh entry: it is not counted, and it is named",
+     ["Mon 16 Nov", "Mon 7 Dec"], date(2026, 12, 2), [newest("WARN", "Mon 16 Nov 2026", 16), not_counted("Mon 7 Dec")]),
+    ("more than a year on, an old heading keeps its own year, as its weekday says (23 Sep 2027 is a Thursday)",
+     ["Today, Wed 23 Sep", "Sun 15 Aug"], date(2027, 9, 28), [newest("WARN", "Sun 15 Aug 2027", 44)]),
+    ("alone, that old heading reads 370 days old: neither dropped nor moved to 2027 (Astra, 2 Dec)",
+     ["Today, Wed 23 Sep"], date(2027, 9, 28), [newest("WARN", "Wed 23 Sep 2026", 370)]),
+    ("a weekday slip is not counted, never moved to a year that has the date (11 Jan 2027 is a Monday)",
+     ["Sun 11 Jan"], date(2027, 1, 14), [NONE_READ, not_counted("Sun 11 Jan")]),
+    ("a Sep 2026 entry mistyped as Monday is not read as 23 Sep 2027, five days old (Astra, 2 Dec)",
+     ["Mon 23 Sep"], date(2027, 9, 28), [NONE_READ, not_counted("Mon 23 Sep")]),
+    ("a heading whose date and weekday fit no year yet is not read as 31 Dec 2026, two days old (Astra, 2 Dec)",
+     ["Fri 31 Dec"], date(2027, 1, 2), [NONE_READ, not_counted("Fri 31 Dec")]),
+    ("a heading whose weekday fits two years is not counted: 2 Dec is a Wednesday in 2026 and 2037 (Astra, 2 Dec)",
+     ["Wed 2 Dec"], date(2037, 12, 2), [NONE_READ, not_counted("Wed 2 Dec")]),
+    ("a date not on the calendar is not counted, and is not a crash that costs the audit its RESULT line",
+     ["Thu 31 Sep", "Mon 30 Nov"], date(2026, 12, 2), [newest("OK", "Mon 30 Nov 2026", 2), not_counted("Thu 31 Sep")]),
+    ("a HANDOFF with no dated heading warns, instead of saying nothing", [], date(2026, 12, 2), [NONE_READ]),
+]:
+    _got = drift_out(handoff(_headings, on(_today)), _today)
+    check(f"{_what} (today {_today}; saw {_got})", _got == [FRESH_STATUS] + _want)
+
+_got = drift_out(handoff(["Mon 16 Nov"], "2 Dec 2026",
+                         "**Wed 2 December** is the deadline.\n\n**Wed 2 Dec** was the plan.\n\n"), date(2026, 12, 2))
+check(f"a bold sentence that starts with a date is not an entry heading: the stale file still warns (Astra, 2 Dec; "
+      f"saw {_got})", _got == [FRESH_STATUS, newest("WARN", "Mon 16 Nov 2026", 16)])
+
+for _what, _text, _want in [
+    ("a bold sentence with a parenthesis is not an entry heading either: the stale file still warns (Astra's "
+     "follow-up, 2 Dec)", handoff(["Mon 16 Nov"], "2 Dec 2026", "**Wed 2 Dec (the deadline)** was the plan.\n\n"),
+     [FRESH_STATUS, newest("WARN", "Mon 16 Nov 2026", 16)]),
+    ("a heading-shaped line outside the dated entries (here, in the prompt) does not count (Astra's follow-up)",
+     handoff(["Mon 16 Nov"], "2 Dec 2026", after="**Wed 2 Dec (UTC) - an example of an entry heading**\n"),
+     [FRESH_STATUS, newest("WARN", "Mon 16 Nov 2026", 16)]),
+    ("the plain form '**Mon 30 Nov - what happened**' counts", handoff([], "2 Dec 2026",
+                                                                       "**Mon 30 Nov - what happened**\n\n"),
+     [FRESH_STATUS, newest("OK", "Mon 30 Nov 2026", 2)]),
+    ("an older form, its bold closed early ('**Fri 25 Sep - done** (...) - ...', as in the real file), counts",
+     handoff([], "2 Dec 2026", "**Fri 25 Sep - done** (read that day) - fetch 24 Sep: notes.\n\n"),
+     [FRESH_STATUS, newest("WARN", "Fri 25 Sep 2026", 68)]),
+    ("a status line quoted mid-sentence is not the table: the stale table still warns (Astra's follow-up)",
+     handoff(["Mon 30 Nov"], "20 Nov 2026", before="An example: see ### System status, checked 2 Dec 2026 below.\n\n"),
+     [("WARN", "HANDOFF's system-status table was last checked 12 days ago"), newest("OK", "Mon 30 Nov 2026", 2)]),
+    ("a five-digit year is not read as its first four digits (Astra's follow-up)", handoff(["Mon 30 Nov"],
+                                                                                          "20 Nov 20260"),
+     [("WARN", "HANDOFF has no dated system-status table"), newest("OK", "Mon 30 Nov 2026", 2)]),
+    ("two status tables: neither is read, and the check says so (Astra's follow-up)",
+     handoff(["Mon 30 Nov"], "20 Nov 2026", before="### System status, checked 2 Dec 2026 (an old copy)\n\n"),
+     [("WARN", "HANDOFF has 2 dated system-status tables, so none was read"), newest("OK", "Mon 30 Nov 2026", 2)]),
+    ("a name outside ASCII ('Déc') is not read as a date, and every line stays ASCII (Astra's follow-up)",
+     handoff(["Mon 30 Nov"], "2 Déc 2026", "**Wed 2 Déc (UTC) - update**\n\n"),
+     [("WARN", "HANDOFF has no dated system-status table"), newest("OK", "Mon 30 Nov 2026", 2)]),
+]:
+    _got = drift_out(_text, date(2026, 12, 2))
+    check(f"{_what} (saw {_got})", _got == _want)
+
+for _what, _status, _want in [
+    ("a status date not on the calendar warns, and the headings are still read (Astra, 2 Dec)", "31 Nov 2026",
+     ("WARN", "HANDOFF's system-status table names a date that is not on the calendar (31 Nov 2026)")),
+    ("a status date after today warns, instead of reading -3 days as fresh (Astra, 2 Dec)", "5 Dec 2026",
+     ("WARN", "HANDOFF's system-status table is dated after today (5 Dec 2026)")),
+    ("a status table checked 12 days ago warns, as before", "20 Nov 2026",
+     ("WARN", "HANDOFF's system-status table was last checked 12 days ago")),
+]:
+    _got = drift_out(handoff(["Mon 30 Nov"], _status), date(2026, 12, 2))
+    check(f"{_what} (saw {_got})", _got == [_want, newest("OK", "Mon 30 Nov 2026", 2)])
+
+for _what, _text, _error in [
+    ("a missing HANDOFF.md warns, instead of costing the audit its RESULT line (Astra, 2 Dec)", None,
+     "FileNotFoundError"),
+    ("a HANDOFF.md that is not UTF-8 text warns the same way (Astra, 2 Dec)", b"\xff not text\n", "UnicodeDecodeError"),
+]:
+    _got = drift_out(_text, date(2026, 12, 2))
+    check(f"{_what} (saw {_got})",
+          _got == [("WARN", f"HANDOFF.md could not be read ({_error}), so its dates were not checked")])
+
+# 2 Dec 2026, Gabriel's choice (option A, after Astra's follow-up): new HANDOFF headings give their year, as
+# "**Mon 11 Jan 2027 (UTC) - what happened**" (CLAUDE.md section 4). A heading that gives one is read in that year
+# alone: on the calendar, on its weekday, from 1 Sep 2026 to today, or it is not counted and is named on a line of its
+# own. A heading without a year keeps the weekday rule above. Every weekday and day count here checked with datetime.
+
+
+def not_counted_dated(*headings):
+    return ("WARN", f"{len(headings)} dated heading(s) giving a year not counted: the date is not on the calendar, "
+                    f"not on its weekday, or not from 1 Sep 2026 to today: {', '.join(headings)}")
+
+
+for _what, _headings, _today, _want in [
+    ("a heading that gives its year is read in that year", ["Mon 11 Jan 2027"], date(2027, 1, 14),
+     [newest("OK", "Mon 11 Jan 2027", 3)]),
+    ("the follow-up's HIGH, closed where the year is given: 'Thu 23 Sep 2026' (a Wednesday) is not read as "
+     "23 Sep 2027, five days old", ["Thu 23 Sep 2026"], date(2027, 9, 28),
+     [NONE_READ, not_counted_dated("Thu 23 Sep 2026")]),
+    ("with its year, a weekday that comes round again is no trouble: 'Wed 2 Dec 2026' read in 2037 is "
+     "4018 days old", ["Wed 2 Dec 2026"], date(2037, 12, 2), [newest("WARN", "Wed 2 Dec 2026", 4018)]),
+    ("a heading that gives a date after today is not counted, and is named", ["Mon 16 Nov 2026", "Mon 7 Dec 2026"],
+     date(2026, 12, 2), [newest("WARN", "Mon 16 Nov 2026", 16), not_counted_dated("Mon 7 Dec 2026")]),
+    ("a heading that gives a date not on the calendar is not counted, and is named",
+     ["Thu 31 Sep 2026", "Mon 30 Nov 2026"], date(2026, 12, 2),
+     [newest("OK", "Mon 30 Nov 2026", 2), not_counted_dated("Thu 31 Sep 2026")]),
+    ("a heading that gives a year before the first entry (1 Sep 2026) is not counted, even on its weekday",
+     ["Mon 1 Sep 2025"], date(2026, 12, 2), [NONE_READ, not_counted_dated("Mon 1 Sep 2025")]),
+    ("headings with and without a year are read together, 'Today, ' too: the newest wins",
+     ["Tue 29 Dec 2026", "Wed 30 Dec", "Today, Mon 4 Jan 2027"], date(2027, 1, 5),
+     [newest("OK", "Mon 4 Jan 2027", 1)]),
+    ("headings of both kinds that are not counted are named, each kind on its own line",
+     ["Sun 11 Jan", "Sun 11 Jan 2027", "Mon 11 Jan 2027"], date(2027, 1, 14),
+     [newest("OK", "Mon 11 Jan 2027", 3), not_counted("Sun 11 Jan"), not_counted_dated("Sun 11 Jan 2027")]),
+]:
+    _got = drift_out(handoff(_headings, on(_today)), _today)
+    check(f"{_what} (today {_today}; saw {_got})", _got == [FRESH_STATUS] + _want)
+
+# Controls, true before option A and after it: what a heading without a year still does, and two near misses of the
+# new form that are not headings.
+for _what, _text, _today, _want in [
+    ("without a year, the weekday rule stands: 'Thu 23 Sep' on 28 Sep 2027 fits 2027 alone (the follow-up's "
+     "HIGH, the reason new headings give their year)", handoff(["Thu 23 Sep"], "28 Sep 2027"), date(2027, 9, 28),
+     [FRESH_STATUS, newest("OK", "Thu 23 Sep 2027", 5)]),
+    ("a five-digit year is not read as its first four digits: that line is not a heading",
+     handoff(["Mon 11 Jan 20270"], "14 Jan 2027"), date(2027, 1, 14), [FRESH_STATUS, NONE_READ]),
+    ("a bold sentence that gives a year is not an entry heading: the stale file still warns",
+     handoff(["Mon 16 Nov"], "2 Dec 2026", "**Wed 2 Dec 2026 (the deadline)** was the plan.\n\n"),
+     date(2026, 12, 2), [FRESH_STATUS, newest("WARN", "Mon 16 Nov 2026", 16)]),
+]:
+    _got = drift_out(_text, _today)
+    check(f"{_what} (saw {_got})", _got == _want)
+
+RESULT_2 ="RESULT: 2 of 2 safeguards proven to fail when broken"
+
+
+def ends_with_result(s, warned):
+    """RESULT is the audit's last printed line, the exit code is the mutants' (0), and a WARN line containing `warned`
+    comes before it (Astra's follow-up, 2 Dec 2026: "RESULT" anywhere in the output was not enough)."""
+    lines = [ln for ln in s["out"].splitlines() if ln.strip()]
+    return (s["err"] is None and s["code"] == 0 and lines[-1:] == [RESULT_2]
+            and any("WARN" in ln and warned in ln for ln in lines[:-1]))
+
+
+def _fault_outside_ascii():
+    raise ValueError("a heading named Déc")
+
+
+s = run_audit(2, 1, drift_stub=lambda: 1 / 0)
+check(f"a fault in the doc-drift checks prints as a WARN, and RESULT is still the audit's last line (Astra, 2 Dec; "
+      f"err {s['err']!r})", ends_with_result(s, "ZeroDivisionError"))
+s = run_audit(2, 1, handoff=handoff(["Mon 30 Nov"], "31 Nov 2026"))
+check(f"through the whole audit, a status date not on the calendar gives its WARN line, and RESULT comes last "
+      f"(Astra, 2 Dec; err {s['err']!r})",
+      ends_with_result(s, "names a date that is not on the calendar (31 Nov 2026)"))
+s = run_audit(2, 1, drift_stub=_fault_outside_ascii, ascii_out=True)
+check(f"on a log that takes only ASCII, a fault whose message is not ASCII still prints, as a WARN, and RESULT comes "
+      f"last (Astra's follow-up; err {s['err']!r})", ends_with_result(s, "ValueError"))
+s = run_audit(2, 1, handoff=handoff(["Mon 30 Nov"], "2 Déc 2026", "**Wed 2 Déc (UTC) - update**\n\n"),
+              ascii_out=True)
+check(f"on a log that takes only ASCII, a HANDOFF with names outside ASCII cannot stop the RESULT line (Astra's "
+      f"follow-up; err {s['err']!r})", ends_with_result(s, "no dated system-status table"))
 
 print(f"\n{len(fails)} failure(s)")
 sys.exit(1 if fails else 0)

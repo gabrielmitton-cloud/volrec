@@ -165,7 +165,7 @@ nothing that touches those until its commit has landed; then fetch, fast-forward
    cause before fixing it.
 4. **Verify before you speak.** "Done" means you ran it and read the output, never "should work".
 5. **Write it down.** The repository is the only memory every session shares. Add an entry at the end of
-   HANDOFF 18, headed like `**Thu 12 Nov (later, UTC) - what happened**`: his words, what was done, the
+   HANDOFF 18, headed like `**Thu 12 Nov 2026 (UTC) - what happened**`: his words, what was done, the
    numbers, what was decided and by whom, what needs him, the credit line of any licensed figure. Edit it
    by exact, unique anchors ("Prompt for the next session" appears twice). When the state changed, refresh
    `### System status, checked D Mon YYYY` (the auditor warns after 7 days).
