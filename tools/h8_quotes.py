@@ -32,6 +32,13 @@ approved with it, over the same window fund-days: item 5, free minus OPRA at the
 window has closed, and refuses an empty reading. From 7 Dec the calibration report (no flag) reads only the days
 before the window, so no window day is ever summarised before the reading.
 
+The outside review of 2 Dec 2026 (Astra), fixed before any window day existed - no definition changed, only how
+the rules are enforced and reported: the window is its 37-day trading calendar, not the span between its ends (a
+reading dated on a holiday is never opened or counted); two readings for one fund and day are refused; the reading
+runs at the frozen 3.91% only, and only once every window fund-day's OPRA file is on disk, or from READ_BY (12 Feb
+2027) with what is in (H8-DRAFT item 9); each day not measured names the source that is missing; gaps that vary are
+tested however close together (only constant gaps have no standard error); the fixed-b p-values print to six places.
+
     VOLREC_DATABENTO_DIR=~/Documents/volrec-licensed/opra FRED_KEY=use-cache python tools/h8_quotes.py
     VOLREC_DATABENTO_DIR=~/Documents/volrec-licensed/opra python tools/h8_quotes.py --window   # from 30 Jan 2027
 
@@ -64,10 +71,14 @@ BOUND = 0.10        # H8-DRAFT.md item 1: Delta, in volatility points (approved 
 MIN_DAYS = 30       # H8-DRAFT.md item 4: a fund with fewer measured window days is not measured (approved 4 Nov)
 ATM_MONEYNESS, ATM_DTE = (0.98, 1.02), (20, 45)   # item 5's contracts, the 12 Oct pilot table's: at the money, 20-45 days
 NO_FUND_DAY = "no fund-day: no OPRA file, no free snapshot, or recorded after the close"
+READ_BY = "2027-02-12"   # H8-DRAFT item 9 (2 Dec 2026): the reading waits for every window fund-day's OPRA file until
+                         # this day (a Friday, two weeks after the window), then reads what is in, listing what is not
 
 
 def in_window(day):
-    return WINDOW[0] <= day <= WINDOW[1]
+    """One of H8's window days: a day on its trading calendar (window_days), not merely a date between its ends - a
+    reading dated on a holiday inside the span is never opened or counted (2 Dec 2026, Astra)."""
+    return day in window_days()
 
 
 def before_window(day):
@@ -133,9 +144,11 @@ def tost(d, bound, lag, reps=H8_REPS):
     Equivalent at 5% when BOTH fixed-b p are below 0.05.
     Returns (mean, se, p_lower, p_upper, equivalent, p_lower_t, p_upper_t)."""
     mu, se, _t, _p = newey_west(d, lag)
-    # newey_west floors the variance at 1e-18, so a constant series gets se ~1e-9 and any bound
-    # would pass. Real gaps always vary; a series that does not means the instrument is broken.
-    if not (se and math.isfinite(se) and se > 1e-8):
+    # Gaps that do not vary have no standard error (newey_west floors the variance at 1e-18, so they would get se
+    # ~1e-9 and pass any bound); real gaps always vary, and gaps that do not mean the instrument is broken. Judged on
+    # the gaps themselves (2 Dec 2026, Astra: the old cut-off, se > 1e-8, refused gaps that vary 1e-12 apart); a
+    # standard error that is not a positive finite number is refused too, and verdict names which it was.
+    if max(d) == min(d) or not (math.isfinite(se) and se > 0):
         return mu, se, float("nan"), float("nan"), False, float("nan"), float("nan")
     T = len(d)
     t_lo = (mu + bound) / se            # H0: mu <= -bound, rejected when t_lo is large
@@ -308,22 +321,46 @@ def summarise(sym, days, lag):
 
 
 # ---------------- H8's reading over its window (2 Dec 2026; H8-DRAFT.md items 1-4) ----------------
-def window_reading(days_by_fund, calendar=None):
+def frozen_rate(who="h8_quotes"):
+    """r for H8's readings: the frozen 3.910% (H8-DRAFT item 3), refused before anything is read when the cache gives
+    anything else (2 Dec 2026, Astra: without data/fred_cache.json, modelfree.risk_free() returns 0 and stops
+    nothing). record_verdict.rate_ok is the rule's one copy; tools/h8_index.py calls this too, as `who`."""
+    import record_verdict as rv
+    r = modelfree.risk_free()
+    if not rv.rate_ok(f"{100 * r:.3f}"):
+        raise SystemExit(f"{who}: the risk-free rate is {100 * r:.3f}%, not the frozen {rv.FROZEN_RATE_PCT:.3f}%; "
+                         "nothing was read (is data/fred_cache.json there? run tools/seed_frozen_rate.py)")
+    return r
+
+
+def by_day(sym, pairs):
+    """{day: reading} for one fund. Two readings for one day are refused (2 Dec 2026, Astra): the headline would keep
+    whichever came last and the descriptive lines would weigh the day twice. A stray copy of a file can cause it."""
+    out = {}
+    for day, x in pairs:
+        if day in out:
+            raise SystemExit(f"h8_quotes: {sym} has two readings for {day}; nothing was reported.")
+        out[day] = x
+    return out
+
+
+def window_reading(days_by_fund, calendar=None, why_absent=None):
     """{fund: [(day, day_pair reading)]} -> {fund: {"gaps": [(day, S0s - S1s)], "missing": [(day, why)]}}, over
-    H8's window only, in date order (the Newey-West error reads the gaps as a series). Every window trading day
-    (window_days, or `calendar`) is accounted for exactly once per fund: measured, or not measured with its
-    reason; nothing is filled. A day counts only when both feeds' snapshot-minute estimates are finite numbers."""
-    expected = set(window_days() if calendar is None else calendar)
+    H8's trading-day calendar only (window_days, or `calendar`), in date order (the Newey-West error reads the gaps
+    as a series). Every calendar day is accounted for exactly once per fund: measured, or not measured with its
+    reason - for a day with no fund-day, `why_absent(fund, day)`, as window_main names the missing source - and
+    nothing is filled. A reading on any other day (a pilot day, a holiday) is never counted (2 Dec 2026, Astra), and
+    two for one fund and day are refused. A day counts only when both feeds' snapshot-minute estimates are finite."""
+    expected = window_days() if calendar is None else calendar
+    absent = why_absent or (lambda sym, day: NO_FUND_DAY)
     out = {}
     for sym in FUNDS:
-        got = dict(days_by_fund.get(sym, ()))
+        got = by_day(sym, days_by_fund.get(sym, ()))
         g = out[sym] = {"gaps": [], "missing": []}
-        for day in sorted(expected | set(got)):
-            if not in_window(day):
-                continue
+        for day in sorted(set(expected)):
             x = got.get(day)
             if x is None:
-                g["missing"].append((day, NO_FUND_DAY))
+                g["missing"].append((day, absent(sym, day)))
                 continue
             a, b = x.get("S0s"), x.get("S1s")
             if a is None or b is None:
@@ -347,12 +384,17 @@ def verdict(g, bound=BOUND, minimum=MIN_DAYS, reps=H8_REPS):
         return dict(out, equivalent=False)
     lag = lag_for(len(d))
     mu, se, p_lo, p_hi, eq, pt_lo, pt_hi = tost(d, bound, lag, reps)
-    return dict(out, lag=lag, mean=mu, se=se, p_lower=p_lo, p_upper=p_hi, equivalent=eq,
-                p_lower_t=pt_lo, p_upper_t=pt_hi)
+    out = dict(out, lag=lag, mean=mu, se=se, p_lower=p_lo, p_upper=p_hi, equivalent=eq,
+               p_lower_t=pt_lo, p_upper_t=pt_hi)
+    if not math.isfinite(p_lo):                    # tost declined to test: say why (2 Dec 2026, Astra)
+        out["why"] = "the gaps do not vary: no standard error" if max(d) == min(d) else "no valid standard error"
+    return out
 
 
 def window_report(groups, readings, n_days):
-    """The reading's fixed wording: the headline, one line per fund, then each fund's days not measured."""
+    """The reading's fixed wording: the headline, one line per fund, then each fund's days not measured. The fixed-b
+    p-values print to six places: 200,000 draws give steps of 0.000005, so each distinct p reads distinctly (2 Dec
+    2026, Astra: to four places 9,999 and 10,000 tail draws both read 0.0500, one passing and one not)."""
     lines = [f"H8: {sum(v['equivalent'] for v in readings.values())} of {len(FUNDS)} funds show equivalence within "
              f"+/-{BOUND:.2f} points ({sum(v['measured'] for v in readings.values())} measured)."]
     for f in FUNDS:
@@ -361,10 +403,10 @@ def window_report(groups, readings, n_days):
             lines.append(head + f"not measured (fewer than {MIN_DAYS} measured days)")
         else:
             lines.append(head + f"mean {v['mean']:+.3f}  NW se {v['se']:.4f}  lag {v['lag']}   "
-                         f"p lower {v['p_lower']:.4f}  p upper {v['p_upper']:.4f}   "
+                         f"p lower {v['p_lower']:.6f}  p upper {v['p_upper']:.6f}   "
                          f"t(T-1): {v['p_lower_t']:.4f}, {v['p_upper_t']:.4f}   "
                          + ("shows equivalence" if v["equivalent"] else "does not show equivalence"
-                            + ("" if math.isfinite(v["p_lower"]) else " (the gaps do not vary: no standard error)")))
+                            + ("" if math.isfinite(v["p_lower"]) else f" ({v['why']})")))
         why = {}
         for day, w in groups[f]["missing"]:
             why.setdefault(w, []).append(day)
@@ -378,25 +420,45 @@ def descriptive_report(days_by_fund):
     snapshot gap split by side. Each keeps its own sample and count, with no minimum; no bar, never the verdict."""
     lines = []
     for f in FUNDS:
-        days = [x for d, x in days_by_fund.get(f, ()) if in_window(d)]
+        days = [x for d, x in sorted(by_day(f, days_by_fund.get(f, ())).items()) if in_window(d)]
         lines += [f"  {f}:", quote_line(days), side_line(days)]
     return "\n".join(lines)
 
 
 def window_main(today=None, reps=H8_REPS):
-    """`--window`: H8's reading, run only after the window has closed (New York's date), never before."""
+    """`--window`: H8's reading, run only after the window has closed (New York's date), never before; at the frozen
+    rate; and only once every window fund-day's OPRA file is on disk - a day with a free snapshot (the buyer buys
+    those) that was not recorded after the close - or from READ_BY with what is in (H8-DRAFT item 9; 2 Dec 2026,
+    Astra). File presence alone decides: whether a file gives an estimate is the reading's business. Each day not
+    measured names the source that is missing."""
+    from panel_health import AFTER_CLOSE_DAYS
     today = today or datetime.now(NY).date()
     if today.isoformat() <= WINDOW[1]:
         raise SystemExit(f"h8_quotes --window: H8's window is read only after it closes ({WINDOW[1]}); "
                          "nothing was read.")
-    r = modelfree.risk_free()
+    r = frozen_rate()
+    cal = window_days()
+    late = {d for d in cal if date.fromisoformat(d) in AFTER_CLOSE_DAYS}    # recorded after the close: never read
+    free = {(d, s) for d, s in ore.h8_days() if d in cal}                    # the free snapshots: what the buyer buys
+    due = sorted((s, d) for d, s in free if d not in late)
+    gone = [(s, d) for s, d in due if not (ore.DATA_DIR / f"OPRA_{s}_{d}.csv").exists()]
+    if gone and today.isoformat() < READ_BY:
+        raise SystemExit(f"h8_quotes --window: waiting for {len(gone)} of {len(due)} OPRA files ("
+                         + ", ".join(f"{s} {d}" for s, d in gone) + "); H8-DRAFT item 9: the reading runs once every "
+                         f"window fund-day's file is on disk, or on {READ_BY} with what is in. Nothing was read.")
+    gone = set(gone)
+
+    def absent(sym, day):
+        """The source that is missing on a calendar day with no fund-day for this fund."""
+        return ("recorded after the close" if day in late else "no free snapshot" if (day, sym) not in free
+                else "no OPRA file" if (sym, day) in gone else "no reading from its files")
     days = {sym: fund_days(sym, r, keep=in_window) for sym in FUNDS}
-    groups = window_reading(days)
+    groups = window_reading(days, why_absent=absent)
     if not any(g["gaps"] for g in groups.values()):
         raise SystemExit("h8_quotes --window: no fund has a measured day in H8's window (is VOLREC_DATABENTO_DIR "
                          "set?); an empty reading is not 0 of 8 - nothing to report.")
     readings = {f: verdict(g, reps=reps) for f, g in groups.items()}
-    n_days = len(window_days())
+    n_days = len(cal)
     print(f"H8, the registered reading: free minus OPRA on the same contracts at the snapshot minute (S0s - S1s), "
           f"through the registered estimator (+/-30% band), r = {r:.3%}. Window {WINDOW[0]} to {WINDOW[1]}: {n_days} "
           f"trading days. Equivalence within +/-{BOUND:.2f} volatility points: two one-sided tests at 5%, Newey-West "

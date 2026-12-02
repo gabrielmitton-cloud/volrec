@@ -36,11 +36,14 @@ def check(name, cond):
 
 
 def raises(fn, *a, **k):
-    """The SystemExit message when fn refuses, else None."""
+    """The SystemExit message when fn refuses; None when it returns; any other exception named (2 Dec 2026), so a
+    crash reads as a FAIL of the check that expected a refusal, never as a pass and never as the end of this script."""
     try:
         fn(*a, **k)
     except SystemExit as e:
         return str(e)
+    except Exception as e:                         # noqa: BLE001
+        return f"CRASH {type(e).__name__}: {e}"
     return None
 
 
@@ -136,6 +139,21 @@ seal_folder(extra, [write_day(extra, D1, {"OVX": every_15s(T1, [30.0])})])
 write_day(extra, D2, {"OVX": every_15s(T2, [30.0])})
 check("a day file on disk but not in the seal stops the reading", "not in the seal" in
       (raises(hi.load_days, extra) or ""))
+pil = Path(tempfile.mkdtemp())
+pp = write_day(pil, PILOT, {"OVX": every_15s(T1 - timedelta(days=3), [25.0])})
+pd1 = write_day(pil, D1, {"OVX": every_15s(T1, [30.0])})
+seal_folder(pil, [pp, pd1])
+parsed, _bars = [], it.bars
+it.bars = lambda p, *a, **k: parsed.append(Path(p).name) or _bars(p, *a, **k)
+try:
+    dd = hi.load_days(pil)
+finally:
+    it.bars = _bars
+check("a sealed index file for a day outside the window is never parsed (Astra, 2 Dec 2026): only 7 Dec's is",
+      set(dd) == {D1} and parsed == [pd1.name])
+pp.unlink()
+check("...while the seal's inventory still covers it: a sealed pilot-day file missing from disk stops the reading",
+      "not on disk" in (raises(hi.load_days, pil) or ""))
 
 print("\n=== the reading: I(T), the same days for both feeds, nothing filled ===")
 # the index at T: 21.0 printed at T - 1 s (its second has ended by T), 99.0 printed AT T (it has not)
@@ -212,24 +230,77 @@ seal_folder(nanf, [write_day(nanf, D1, {"OVX": [(T1 - S, float("nan"))]})])
 g = hi.measure([rd(D1, "USO", T1, 23.0, 22.5)], hi.load_days(nanf), calendar=[D1])
 check("... including a 'nan' close read from a sealed file",
       g["USO"]["missing"] == [(D1, "the last bar's close is not a finite number")])
+XMAS = "2026-12-25"
+TX = datetime(2026, 12, 25, 14, 42, tzinfo=NY).astimezone(UTC)
+g = hi.measure([rd(XMAS, "USO", TX, 23.0, 22.5)], dict(idx, **{XMAS: {"OVX": [(TX - S, 20.0)]}}))
+check("a finite fund-day and an index file dated 25 Dec (inside the span, not a trading day) are never measured or "
+      "listed (Astra, 2 Dec 2026)", not g["USO"]["rows"]
+      and all(d != XMAS for x in g.values() for d in [d for d, _ in x["missing"]] + x["uncovered"])
+      and all(len({d for d, _ in x["missing"]} | set(x["uncovered"])) + len(x["rows"]) == 37 for x in g.values()))
+check("two fund-days for one fund and day are refused, naming them (Astra, 2 Dec 2026)",
+      "two fund-days for" in (raises(hi.measure, [rd(D1, "USO", T1, 23.0, 22.5), rd(D1, "USO", T1, 20.0, 20.0)], idx)
+                              or ""))
 
 print("\n=== H8's own fund-days, the gate and the printout ===")
 calls = []
 _fd, _rf = hi.h8q.fund_days, hi.modelfree.risk_free
-hi.h8q.fund_days = lambda sym, r: (calls.append((sym, r)) or
-                                   ([(D1, {"T": T1, "S0s": 23.0, "S1s": 22.5}), (D2, {"T": T2, "S0s": 21.0, "S1s": 22.5})]
-                                    if sym == "USO" else
-                                    [(D1, {"T": T1, "S0s": 17.25, "S1s": 17.5})] if sym == "SPY" else []))
+hi.h8q.fund_days = lambda sym, r, keep=None: (calls.append((sym, r, keep)) or
+                                              ([(D1, {"T": T1, "S0s": 23.0, "S1s": 22.5}),
+                                                (D2, {"T": T2, "S0s": 21.0, "S1s": 22.5})] if sym == "USO" else
+                                               [(D1, {"T": T1, "S0s": 17.25, "S1s": 17.5})] if sym == "SPY" else []))
 hi.modelfree.risk_free = lambda: 0.0391
 x = hi.readings(0.0391)
 check("readings asks h8_quotes.fund_days for each of the six funds, at the rate it is given",
-      calls == [(f, 0.0391) for f in hi.PAIRS])
+      [c[:2] for c in calls] == [(f, 0.0391) for f in hi.PAIRS])
+check("...for the window's trading days only, chosen before anything of a day is read: never a pilot day or 25 Dec "
+      "(Astra, 2 Dec 2026)", len(calls) == 6 and all(k is not None and k(D1) and k("2027-01-29") and not k(PILOT)
+                                                     and not k(XMAS) and not k("2027-02-01") for _, _, k in calls))
 check("and carries each fund-day's snapshot minute and both estimates",
       x[0] == {"day": D1, "fund": "USO", "index": "OVX", "T": T1, "free": 23.0, "opra": 22.5} and len(x) == 3)
 _dir = hi.H8_DIR
 hi.H8_DIR = Path(tempfile.mkdtemp()) / "not-there"
 check("before the window closes, nothing is read (the folder is never opened)",
       "nothing was read" in (raises(hi.main, today=date(2027, 1, 29)) or ""))
+hi.modelfree.risk_free = lambda: 0.0
+msg = raises(hi.main, today=date(2027, 1, 30))
+hi.modelfree.risk_free = lambda: 0.0391
+check("a rate other than the frozen 3.91% is refused before any file is opened (Astra, 2 Dec 2026)",
+      msg is not None and "frozen" in msg)
+
+
+class UTCHostDate(date):
+    """The date a UTC host's clock gives at 00:30 UTC on 30 Jan 2027."""
+    @classmethod
+    def today(cls):
+        return date(2027, 1, 30)
+
+
+class Clock(datetime):
+    """00:30 UTC on Sat 30 Jan 2027: 19:30 on Fri 29 Jan in New York."""
+    @classmethod
+    def now(cls, tz=None):
+        t = datetime(2027, 1, 30, 0, 30, tzinfo=UTC)
+        return t.astimezone(tz) if tz is not None else t.replace(tzinfo=None)
+
+
+_hd, _hdt = hi.date, getattr(hi, "datetime", None)
+hi.date, hi.datetime = UTCHostDate, Clock
+try:
+    msg = raises(hi.main)
+finally:
+    hi.date = _hd
+    if _hdt is None:
+        del hi.datetime
+    else:
+        hi.datetime = _hdt
+check("with no date given, the gate reads New York's date: at 00:30 UTC on 30 Jan (19:30 on 29 Jan there) nothing is "
+      "read (Astra, 2 Dec 2026)", msg is not None and "nothing was read" in msg)
+only_pilot = Path(tempfile.mkdtemp())
+seal_folder(only_pilot, [write_day(only_pilot, PILOT, {"OVX": every_15s(T1 - timedelta(days=3), [25.0])})])
+hi.H8_DIR = only_pilot
+msg = raises(hi.main, today=date(2027, 1, 30))
+check("a folder with no index file for a window day is refused: nothing to report",
+      msg is not None and "no sealed index file" in msg)
 hi.H8_DIR = Path(six)
 out = io.StringIO()
 with contextlib.redirect_stdout(out):
@@ -237,7 +308,7 @@ with contextlib.redirect_stdout(out):
 txt = out.getvalue()
 hi.H8_DIR, hi.h8q.fund_days, hi.modelfree.risk_free = _dir, _fd, _rf
 check("after the window, the reading runs", code == 0 and "DESCRIPTIVE" in txt and "never part of H8's verdict" in txt)
-# the folder's OVX at T is 31.0 (1 Dec) and 33.0 (2 Dec); its VIX 17.0 (1 Dec): hand-computed below
+# the folder's OVX at T is 31.0 (7 Dec) and 33.0 (8 Dec); its VIX 17.0 (7 Dec): hand-computed below
 check("each fund's line shows both feeds side by side (USO: 23.0, 21.0 free and 22.5, 22.5 OPRA against 31.0, 33.0)",
       "USO  / OVX     2 days   free - index: mean -10.000, mean |.| 10.000   OPRA - index: mean -9.500, mean |.| 9.500"
       in txt)

@@ -22,6 +22,13 @@ fund. Per fund: mean and mean absolute (estimate - index), free and OPRA side by
 Caveat: this project's estimator (weekly expiries, a +/-30% band, whole-day time) is not Cboe's, so a gap here
 mixes method with data; H8's free-versus-OPRA test stays the only clean data comparison.
 
+2 Dec 2026 (the outside review, Astra): the gate reads New York's date, not the host's (a UTC runner is a day
+ahead from 19:00 there); the rate must be the frozen 3.91% before anything is opened (h8_quotes.frozen_rate);
+only window trading days are read - the sealed inventory is still checked over every file, but a pilot day's
+file is never parsed and a pilot day's fund-day never opened; a day inside the window's span that is not a
+trading day (25 Dec) is ignored, not measured or listed; two fund-days for one fund and day are refused; and a
+folder with no index file for a window day is refused rather than reported.
+
 Reads only H8's own folder (VOLREC_DBIX_H8_DIR, default ~/Documents/volrec-licensed/dbix-h8), never the timing
 plan's sealed one. Each file is sealed as it is bought (sealed_readme, below, is the buyer's side of the seal):
 its sha256 must match the seal in that folder's README.md before it is read, and every day file the seal
@@ -35,7 +42,7 @@ import math
 import os
 import statistics as st
 import sys
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -44,7 +51,7 @@ os.environ["FRED_KEY"] = "use-cache"              # cache only, as H8's document
 
 import h8_quotes as h8q                            # noqa: E402
 import index_timing as it                          # noqa: E402
-import modelfree                                   # noqa: E402
+import modelfree                                   # noqa: E402,F401  the rate's source, read through h8q.frozen_rate
 import opra_reference as ore                       # noqa: E402
 
 H8_DIR = Path(os.environ.get("VOLREC_DBIX_H8_DIR") or Path.home() / "Documents" / "volrec-licensed" / "dbix-h8")
@@ -79,30 +86,38 @@ def sealed_readme(text, name, raw):
 
 # ---------------- H8's index files ----------------
 def load_days(folder):
-    """{day: {index: [(ts_event, close)]}} for the six indices, from H8's own sealed folder only."""
+    """{day: {index: [(ts_event, close)]}} for the six indices and H8's window trading days, from H8's own sealed
+    folder only. The seal's inventory is checked over every file (it.day_files), but only a window day's file is
+    parsed (2 Dec 2026, Astra): a pilot day's file can neither change nor stop the reading."""
     folder = Path(folder)
     if folder.resolve() == it.DBIX_DIR.resolve():
         raise SystemExit("h8_index: that is the timing plan's sealed folder; H8 reads only its own - nothing was read")
     sealed = it.seal((folder / "README.md").read_text())
-    return {day: it.bars(p, sealed, indices=INDICES) for day, p in it.day_files(folder, sealed).items()}
+    return {day: it.bars(p, sealed, indices=INDICES) for day, p in it.day_files(folder, sealed).items()
+            if in_window(day)}
 
 
 def readings(r):
-    """[{"day", "fund", "index", "T", "free", "opra"}]: every fund-day H8 itself reads, for the six funds."""
+    """[{"day", "fund", "index", "T", "free", "opra"}]: every window fund-day H8 itself reads, for the six funds. The
+    window's days are chosen before anything of a day is opened (2 Dec 2026, Astra), as h8_quotes' reading does."""
     return [{"day": day, "fund": sym, "index": ix, "T": got["T"], "free": got["S0s"], "opra": got["S1s"]}
-            for sym, ix in PAIRS.items() for day, got in h8q.fund_days(sym, r)]
+            for sym, ix in PAIRS.items() for day, got in h8q.fund_days(sym, r, keep=in_window)]
 
 
 # ---------------- the reading ----------------
 def measure(readings, days, calendar=None):
     """-> {fund: {"index", "rows": [(free - I, OPRA - I)], "missing": [(day, why)], "uncovered": [day]}}, over
-    the window only. Every window trading day (window_days, or `calendar`) and every window day with an index
-    file is accounted for exactly once per fund: measured, not measured with its reason, or not covered."""
+    H8's trading-day calendar only (window_days, or `calendar`). Every calendar day is accounted for exactly once
+    per fund: measured, not measured with its reason, or not covered. A day off the calendar - a pilot day, or
+    25 Dec inside the span - is ignored (2 Dec 2026, Astra); two fund-days for one fund and day are refused."""
+    expected = set(window_days() if calendar is None else calendar)
     out = {f: {"index": ix, "rows": [], "missing": [], "uncovered": []} for f, ix in PAIRS.items()}
     seen = set()
     for x in readings:
-        if not in_window(x["day"]):
+        if x["day"] not in expected:
             continue
+        if (x["fund"], x["day"]) in seen:
+            raise SystemExit(f"h8_index: {x['fund']} has two fund-days for {x['day']}; nothing was reported.")
         g = out[x["fund"]]
         seen.add((x["fund"], x["day"]))
         if x["day"] not in days:
@@ -126,10 +141,9 @@ def measure(readings, days, calendar=None):
             g["missing"].append((x["day"], why))
             continue
         g["rows"].append((x["free"] - I, x["opra"] - I))
-    expected = set(window_days() if calendar is None else calendar) | set(days)
     for f, g in out.items():
         for day in sorted(expected):
-            if in_window(day) and (f, day) not in seen:
+            if (f, day) not in seen:
                 g["missing"].append((day, "no fund-day from H8's files" if day in days else
                                      "neither a fund-day from H8's files nor an index file"))
     return out
@@ -162,12 +176,15 @@ def report(groups):
 
 
 def main(argv=(), today=None):
-    today = today or date.today()
+    today = today or datetime.now(h8q.NY).date()     # New York's date, as h8_quotes' gate (2 Dec 2026, Astra)
     if today.isoformat() <= WINDOW[1]:
         raise SystemExit(f"h8_index: H8's index files are read only after the window closes ({WINDOW[1]}); "
                          "nothing was read.")
+    r = h8q.frozen_rate("h8_index")
     days = load_days(H8_DIR)
-    groups = measure(readings(modelfree.risk_free()), days)
+    if not days:
+        raise SystemExit("h8_index: no sealed index file for a day of H8's window; nothing to report.")
+    groups = measure(readings(r), days)
     print(f"H8 choice 6 - a secondary, DESCRIPTIVE reading; no bar, no test, never part of H8's verdict.\n"
           f"Window {WINDOW[0]} to {WINDOW[1]}; index files {min(days)} to {max(days)} ({len(days)}). Estimate - "
           "index at the snapshot minute, in volatility points; this project's estimator is not Cboe's, so a gap "

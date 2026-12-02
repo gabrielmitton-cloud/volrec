@@ -459,10 +459,14 @@ ok(_t7.returncode == 0 and _n7f == 0 and _n7p >= 22, f"H7's reader tests pass ({
 # accounted for, both feeds finite, the 30-day minimum, the lag rule and H8's draws, no run before the window
 # closes, no empty reading, and the calibration report kept to the days before the window; and its two descriptive
 # readings over the window's fund-days (items 5 and 7: at-the-money bid / ask / mid medians, the split by side).
+# Since the outside review of 2 Dec 2026 also: the window is the trading-day calendar (25 Dec never counts), two
+# readings for one day refused, each missing day's own source named, the wait for every OPRA file until 12 Feb
+# (H8-DRAFT item 9), the frozen 3.91% only, New York's date, 200,000 draws reaching the null from the run, a
+# constant gap series told apart from one with no valid error, and p-values to six places.
 _t8 = _sp.run([sys.executable, str(R / "tools/test_h8.py")], capture_output=True, text=True)
 _n8f = sum(1 for _ln in _t8.stdout.splitlines() if _ln.strip().startswith("FAIL"))
 _n8p = sum(1 for _ln in _t8.stdout.splitlines() if _ln.strip().startswith("PASS"))
-ok(_t8.returncode == 0 and _n8f == 0 and _n8p >= 87, f"H8's instrument tests pass ({_n8p} cases, {_n8f} failures)")
+ok(_t8.returncode == 0 and _n8f == 0 and _n8p >= 110, f"H8's instrument tests pass ({_n8p} cases, {_n8f} failures)")
 # The index-timing reader (EXPLORATORY, 4 Nov 2026; docs/drafts/2026-11-04-index-timing-plan.md): the seal and
 # every sealed day file present, the ts_event + 1 s <= T rule, the same-day and 60-second rules, OVX and GVZ
 # only, the exact split, the frozen rate and the reference run's exit code, the refusal before both
@@ -477,11 +481,13 @@ ok(_ti.returncode == 0 and _ntif == 0 and _ntip >= 98,
 # H8's choice 6 (DESCRIPTIVE, 5 Nov 2026; H8-DRAFT.md item 6): the six pairs and H8's window, the seal written
 # as files are bought and read back by the timing reader, never the timing plan's sealed folder, I(T) by the
 # timing reader's rule, both feeds on the same days, nothing filled, and no reading before the window closes,
-# on SYNTHETIC files. No index file is read here.
+# on SYNTHETIC files. No index file is read here. Since 2 Dec 2026 (the outside review) also: window trading days
+# only (no pilot-day file parsed, no pilot-day fund-day opened, 25 Dec ignored), two fund-days for one day refused,
+# the frozen 3.91% before any file, New York's date, and a folder with no window-day file refused.
 _th = _sp.run([sys.executable, str(R / "tools/test_h8_index.py")], capture_output=True, text=True)
 _nthf = sum(1 for _ln in _th.stdout.splitlines() if _ln.strip().startswith("FAIL"))
 _nthp = sum(1 for _ln in _th.stdout.splitlines() if _ln.strip().startswith("PASS"))
-ok(_th.returncode == 0 and _nthf == 0 and _nthp >= 47,
+ok(_th.returncode == 0 and _nthf == 0 and _nthp >= 55,
    f"H8's index reading's tests pass ({_nthp} cases, {_nthf} failures)")
 # lab/ (EXPLORATORY side project, 12 Oct 2026): known answers for costs, integrity and margin; its
 # own purchase cap; its dates (never inside a registered window); its data folder outside this repo.
@@ -901,7 +907,7 @@ ok(_push_retries("surface.yml"),
    "surface.yml rebases and retries its push, so a concurrent commit cannot drop a day")
 # 22 Nov 2026 (Gabriel's yes; suggestion 1 of 12 Nov): the recorders' one dependency is locked. `pip install
 # requests` resolved afresh on every run (requests 2.34.2 with urllib3 2.8.0 on 11 and 20 Nov), so a new release
-# could break a recording inside H8's window (from 1 Dec), and a lost day is gone for good. Both recorders install
+# could break a recording inside H8's window (from 7 Dec since 2 Dec), and a lost day is gone for good. Both recorders install
 # exactly the versions requirements.txt pins; certifi, idna and charset-normalizer stay free, so the certificate
 # roots stay current. Files unpinned alike must fail too: a check that agrees with itself is no check (mistake 17).
 # Same day, after the Astra review: each workflow is read as YAML hands it to the runner (a continued or folded

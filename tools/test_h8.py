@@ -51,6 +51,9 @@ check("12 days of sd-1.0 noise cannot show equivalence within +/-0.25 (absence o
       not h8.tost(noisy, 0.25, 3, Q)[4])
 check("a constant series has no standard error and is never declared equivalent",
       h8.tost([0.1] * 10, 0.25, 3, Q)[4] is False and len(h8.tost([0.1] * 10, 0.25, 3, Q)) == 7)
+tiny = [0.02 + 1e-12 * i for i in range(30)]
+check("gaps that vary, however little, are tested and not refused as constant (Astra, 2 Dec 2026): 30 gaps 1e-12 "
+      "apart near +0.02 show equivalence within +/-0.10", h8.tost(tiny, 0.10, 7, Q)[4] is True)
 
 print("\n=== the registered choices (4 Nov 2026): the lag rule and fixed-b p-values ===")
 check("the lag is the whole number nearest 1.3*sqrt(T): 8 at 41 days (8.32), 8 at 36 (7.80), 7 at 30 (7.12)",
@@ -95,14 +98,15 @@ check(f"...and so is the upper test, in its own direction ({r3[3]:.4f}): the gap
 print("\n=== H8's draw count, and the tie and threshold rules, on a null fixed by hand ===")
 seen = []
 _fbn, _nw = h8.fixed_b_null, h8.newey_west
+VARY20 = [float(i) for i in range(20)]   # any gaps that vary: the stub below fixes the mean and standard error
 try:
     # mean 0 and standard error 1 exactly, so the two statistics are +bound and -bound
     h8.newey_west = lambda d, lag: (0.0, 1.0, float("nan"), float("nan"))
     h8.fixed_b_null = lambda T, lag, reps=4000: seen.append((T, lag, reps)) or [0.0] * 19 + [1.0]
-    tie_lo = h8.tost([0.0] * 20, 1.0, 2)
-    past = h8.tost([0.0] * 20, 1.0 + 1e-9, 2)
+    tie_lo = h8.tost(VARY20, 1.0, 2)
+    past = h8.tost(VARY20, 1.0 + 1e-9, 2)
     h8.fixed_b_null = lambda T, lag, reps=4000: [0.0] * 19 + [-1.0]
-    tie_hi = h8.tost([0.0] * 20, 1.0, 2)
+    tie_hi = h8.tost(VARY20, 1.0, 2)
 finally:
     h8.fixed_b_null, h8.newey_west = _fbn, _nw
 check("tost reads H8's own 200,000 draws by default and passes the count to the shared null",
@@ -339,6 +343,64 @@ check("...medians, not means (the means would read +0.033 / +0.367 / +0.200)", "
 check("...and a fund with no kept contract says so instead of printing numbers",
       h8.quote_line([{"Q": []}, {}]).endswith("bid / ask / mid (item 5, descriptive): no at-the-money contract matched"))
 
+
+def atm_files():
+    """Item 5 through the files H8 really reads (Astra, 2 Dec 2026): the free rows written to a surface.csv under its
+    real header and read back by opra_reference.recorded, and an OPRA file in Databento's layout, in one new folder.
+    A is quoted by OPRA at its own quote time (19:38:30) and, at other prices, at the snapshot minute (19:40); B's one
+    OPRA record is exactly 120 s before its quote time (kept), C's 121 s (left out at its own time, though inside
+    120 s of the snapshot minute); D, E and F have a zero, a negative and a blank free vega."""
+    import csv
+    t0 = f"{Q5}T19:40:14.614122Z"
+    spec = [  # type, strike, vega, free bid, free ask, free quote time, OPRA's records (time, bid, ask)
+        ("C", 100.0, "0.1", "1.0", "1.1", f"{Q5}T19:38:30Z", [("19:38:30", "0.98", "1.05"), ("19:40:00", "0.9", "0.95")]),
+        ("C", 99.0, "0.1", "1.0", "1.1", t0, [("19:38:14.614122", "0.95", "1.0")]),
+        ("C", 101.0, "0.1", "1.0", "1.1", t0, [("19:38:13.614122", "0.95", "1.0")]),
+        ("P", 100.0, "0", "1.0", "1.1", t0, [("19:40:14.614122", "0.9", "1.0")]),
+        ("P", 101.0, "-0.1", "1.0", "1.1", t0, [("19:40:14.614122", "0.9", "1.0")]),
+        ("P", 99.0, "", "1.0", "1.1", t0, [("19:40:14.614122", "0.9", "1.0")]),
+    ]
+    root, rows = Path(tempfile.mkdtemp()), []
+    lines = ["ts_recv,ts_event,rtype,publisher_id,instrument_id,side,price,size,flags,"
+             "bid_px_00,ask_px_00,bid_sz_00,ask_sz_00,bid_pb_00,ask_pb_00,symbol"]
+    e = Q5 + timedelta(days=30)
+    for k, K, vega, fb, fa, qt, recs in spec:
+        row = dict.fromkeys(SURFACE_COLS, "")
+        row.update({"date": Q5.isoformat(), "symbol": "XYZ", "spot": "100.0", "quote_time": qt,
+                    "expiration": e.isoformat(), "dte": "30", "type": k, "strike": str(K),
+                    "moneyness": f"{K / 100.0:.6f}", "option_symbol": f"XYZ{e:%y%m%d}{k}{int(K * 1000):08d}",
+                    "bid": fb, "ask": fa, "mid": str((float(fb) + float(fa)) / 2), "vega": vega})
+        rows.append(row)
+        for ts, ob, oa in recs:
+            stamp = ts if "." in ts else ts + ".000000"
+            lines.append(f"{Q5}T{stamp}000Z,,193,30,1,N,,0,0,{ob},{oa},1,1,1,1,XYZ   {e:%y%m%d}{k}{int(K * 1000):08d}")
+    (root / "data").mkdir()
+    with (root / "data" / "surface.csv").open("w", newline="") as fh:
+        wr = csv.DictWriter(fh, fieldnames=SURFACE_COLS)
+        wr.writeheader()
+        wr.writerows(rows)
+    (root / f"OPRA_XYZ_{Q5}.csv").write_text("\n".join(lines) + "\n")
+    return root
+
+
+qroot = atm_files()
+_root5, _dd5 = h8.ore.ROOT, h8.ore.DATA_DIR
+h8.ore.ROOT, h8.ore.DATA_DIR = qroot, qroot
+try:
+    got5 = h8.fund_days("XYZ", 0.0)
+finally:
+    h8.ore.ROOT, h8.ore.DATA_DIR = _root5, _dd5
+x5 = got5[0][1] if len(got5) == 1 else {}
+check("the fixture is the hard case it claims: snapshot minute 19:40; five contracts matched at their own quote time "
+      "(not C), six at the snapshot minute (C too)",
+      len(got5) == 1 and got5[0][0] == Q5.isoformat() and x5.get("T") is not None and x5["T"].minute == 40
+      and x5["n_match"] == 5 and x5["n_snap"] == 6)
+want5f = [(0.2, 0.5, 0.35), (0.5, 1.0, 0.75)]
+check("item 5 read from the real files: A at its own quote time, not at the snapshot minute; B, exactly 120 s away, "
+      "kept and C, 121 s away, left out; zero, negative and blank vegas left out - (0.2, 0.5, 0.35) and (0.5, 1.0, "
+      "0.75) by hand (Astra, 2 Dec)", len(x5.get("Q") or ()) == 2
+      and all(abs(a - b) < 1e-9 for g, w in zip(x5["Q"], want5f) for a, b in zip(g, w)))
+
 print("\n=== the purchase trim keeps exactly what H8 reads ===")
 ore = h8.ore
 raw = path.read_text()
@@ -396,6 +458,49 @@ w = h8.window_reading({})
 check("with the real calendar and no fund-day, every fund lists all 37 window days, each once",
       all(not x["gaps"] and [d for d, _ in x["missing"]] == WD for x in w.values()))
 
+
+def raises(fn, *a, **k):
+    """The SystemExit message when fn refuses; None when it returns; any other exception named, so a crash reads as
+    a FAIL of the check that expected a refusal, never as a pass and never as the end of this script."""
+    try:
+        fn(*a, **k)
+    except SystemExit as e:
+        return str(e)
+    except Exception as e:                         # noqa: BLE001
+        return f"CRASH {type(e).__name__}: {e}"
+    return None
+
+
+def attempt(fn, *a, **k):
+    """fn's result, or None if it raised (an old signature, say): the check that reads it then FAILs."""
+    try:
+        return fn(*a, **k)
+    except Exception:                              # noqa: BLE001
+        return None
+
+
+XMAS = "2026-12-25"
+check("H8's window is its trading-day calendar, not the span between its ends (Astra, 2 Dec 2026): 7 Dec and 29 Jan "
+      "are window days; 25 Dec and 18 Jan (holidays inside the span), 4 Dec and 1 Feb are not",
+      h8.in_window(D7) and h8.in_window("2027-01-29") and not h8.in_window(XMAS) and not h8.in_window("2027-01-18")
+      and not h8.in_window("2026-12-04") and not h8.in_window("2027-02-01"))
+hol = h8.window_reading({"SPY": [(XMAS, g8(20.05, 20.0))] + [(d, g8(20.0 + 0.001 * i, 20.0)) for i, d in enumerate(WD[:29])]})
+check("a finite reading dated 25 Dec is never counted: a fund with 29 calendar days stays at 29 and is not measured, "
+      "instead of reaching 30", len(hol["SPY"]["gaps"]) == 29
+      and all(d != XMAS for d, _ in hol["SPY"]["gaps"] + hol["SPY"]["missing"])
+      and h8.verdict(hol["SPY"], reps=Q)["measured"] is False)
+check("...and each fund's measured and not-measured days are exactly the 37 calendar days, each once",
+      all(sorted([d for d, _ in x["gaps"]] + [d for d, _ in x["missing"]]) == WD for x in hol.values()))
+dup = raises(h8.window_reading, {"SPY": [(D7, g8(20.25, 20.0)), (D8, g8(20.0, 20.0)), (D7, g8(20.0, 20.5))]},
+             calendar=[D7, D8])
+check("two readings for one fund and day are refused, naming both (Astra, 2 Dec): which one counted would depend on "
+      "their order", dup is not None and "has two readings for" in dup and "SPY" in dup and D7 in dup)
+w = attempt(h8.window_reading, {"SPY": [(D7, g8(20.1, 20.0))]}, calendar=[D7, D8],
+            why_absent=lambda s, d: f"no reading for {s} on {d}")
+check("a day with no fund-day takes its reason from the reading's caller (window_main knows which source is missing)",
+      w is not None and w["SPY"]["missing"] == [(D8, "no reading for SPY on 2026-12-08")]
+      and w["QQQ"]["missing"] == [(D7, "no reading for QQQ on 2026-12-07"), (D8, "no reading for QQQ on 2026-12-08")])
+
 rng8 = random.Random(8)
 near = [0.02 + rng8.gauss(0.0, 0.01) for _ in range(30)]
 days30 = {"gaps": list(zip(WD, near)), "missing": []}
@@ -414,13 +519,38 @@ check(f"gaps at +0.12 (sd 0.005) over 37 days do NOT show equivalence within +/-
       v["measured"] and v["lag"] == 8 and v["equivalent"] is False and v["p_upper"] >= 0.05
       and h8.tost(edge, 0.25, 8, Q)[4] is True)
 flat = {f: {"T": 0, "measured": False, "equivalent": False} for f in h8.FUNDS}
-flat["GLD"] = {"T": 35, "measured": True, "lag": 8, **dict(zip(("mean", "se", "p_lower", "p_upper", "equivalent",
-                                                              "p_lower_t", "p_upper_t"), h8.tost([0.03] * 35, 0.10, 8, Q)))}
-flat_line = next((ln for ln in h8.window_report({f: {"missing": []} for f in h8.FUNDS}, flat, 37).splitlines()
-                  if ln.startswith("  GLD ")), "")
+flat["GLD"] = h8.verdict({"gaps": list(zip(WD, [0.03] * 35)), "missing": []}, reps=Q)
+NOMISS = {f: {"missing": []} for f in h8.FUNDS}
+gld_line = lambda rd: next((ln for ln in h8.window_report(NOMISS, rd, 37).splitlines() if ln.startswith("  GLD ")), "")
+flat_line = gld_line(flat)
 check("gaps that do not vary (no standard error) never show equivalence, and the line says why",
-      flat["GLD"]["equivalent"] is False
+      flat["GLD"]["equivalent"] is False and flat["GLD"]["T"] == 35
       and flat_line.endswith("does not show equivalence (the gaps do not vary: no standard error)"))
+_nw9 = h8.newey_west
+try:
+    h8.newey_west = lambda d, lag: (0.02, float("nan"), float("nan"), float("nan"))
+    vnan = h8.verdict({"gaps": list(zip(WD, near)), "missing": []}, reps=Q)
+finally:
+    h8.newey_west = _nw9
+check("gaps that vary but get no valid standard error never show equivalence either, with their own reason - not "
+      "'do not vary' (Astra, 2 Dec)", vnan["equivalent"] is False
+      and gld_line(dict(flat, GLD=vnan)).endswith("does not show equivalence (no valid standard error)"))
+VARY37 = [float(i) for i in range(37)]
+nw6, fb6 = h8.newey_west, h8.fixed_b_null
+try:
+    h8.newey_west = lambda d, lag: (0.0, 1.0, float("nan"), float("nan"))   # at bound 1 the statistics are +1 and -1
+    h8.fixed_b_null = lambda T, lag, reps=4000: [2.0] * 9_999 + [-2.0] * 123 + [0.0] * (200_000 - 10_122)
+    below = h8.verdict({"gaps": list(zip(WD, VARY37)), "missing": []}, bound=1.0)
+    h8.fixed_b_null = lambda T, lag, reps=4000: [2.0] * 10_000 + [-2.0] * 123 + [0.0] * (200_000 - 10_123)
+    at05 = h8.verdict({"gaps": list(zip(WD, VARY37)), "missing": []}, bound=1.0)
+finally:
+    h8.newey_west, h8.fixed_b_null = nw6, fb6
+rep6 = h8.window_report(NOMISS, dict(flat, SPY=below, IWM=at05), 37).splitlines()
+l6 = lambda f: next((ln for ln in rep6 if ln.startswith(f"  {f} ")), "")
+check("fixed-b p-values print to six places, each under its own label: 9,999 of 200,000 draws reads 0.049995 and "
+      "shows equivalence, 10,000 reads 0.050000 and does not (to four places both read 0.0500; Astra, 2 Dec)",
+      "p lower 0.049995  p upper 0.000615" in l6("SPY") and l6("SPY").endswith("shows equivalence")
+      and "p lower 0.050000  p upper 0.000615" in l6("IWM") and l6("IWM").endswith("does not show equivalence"))
 check("H8's own 200,000 draws are the default for the reading and its run (H8-DRAFT item 2)",
       inspect.signature(h8.verdict).parameters["reps"].default == h8.H8_REPS == 200_000
       and inspect.signature(h8.window_main).parameters["reps"].default == h8.H8_REPS)
@@ -436,65 +566,172 @@ check("SPY's lines read its window fund-days only (4 Dec, a pilot day, never rea
       and drl[2] == h8.side_line([x for _, x in w7]) and "gap +0.200  (2 days)" in drl[2])
 check("a fund with no fund-day says so on both lines",
       drl[4].endswith("no at-the-money contract matched") and drl[5].endswith("no fund-day with all four estimates finite"))
+drh = h8.descriptive_report({"SPY": w7 + [(XMAS, {"Q": [(9.0, 9.0, 9.0)], "S0s": 29.0, "S1s": 20.0, "MPs": 25.0,
+                                                  "MCs": 21.0})]})
+check("a fund-day dated 25 Dec never reaches the descriptive readings either", drh.splitlines()[1:3] == drl[1:3])
+dup2 = raises(h8.descriptive_report, {"QQQ": w7 + w7[:1]})
+check("...and two readings for one fund and day are refused there too",
+      dup2 is not None and "has two readings for" in dup2 and "QQQ" in dup2 and D7 in dup2)
 
 print("\n=== the reading's run: refused until the window has closed, fixed wording, aggregates only ===")
-calls8 = []
-_fd8, _rf8 = h8.fund_days, h8.modelfree.risk_free
+import os                                          # noqa: E402
+import subprocess                                  # noqa: E402
+from datetime import datetime, timezone            # noqa: E402
+import panel_health as PH                          # noqa: E402
+_fd8 = h8.fund_days                                # the real one, restored after the stubs below
 spy = [("2026-12-04", g8(99.0, 1.0))] + [(d, g8(20.0 + x, 20.0)) for d, x in zip(WD, near + near[:7])]
 iwm = [(d, g8(20.0 + x, 20.0)) for d, x in zip(WD, edge)]
 uso = [(d, g8(20.01, 20.0)) for d in WD[:29]]
+DATA = {"SPY": spy, "IWM": iwm, "USO": uso, "QQQ": list(w7)}
+FREE = sorted({(d, f) for f, xs in DATA.items() for d, _ in xs})
 
 
-def fake_fund_days(sym, r, keep=None):
-    calls8.append((sym, r, keep))
-    return {"SPY": spy, "IWM": iwm, "USO": uso}.get(sym, [])
+def run_window(today, data, free=None, files=None, rate=0.0391, reps=None, after=(), clock=None):
+    """window_main with every outside source replaced, so neither this test nor any mutant of the code can read a real
+    file: h8_days (the free snapshots, the fund-days the buyer buys) gives `free` (default: every fund-day in `data`);
+    the OPRA folder is a new one holding an empty file for each of `files` (default: every free fund-day); fund_days
+    returns `data`'s fund-days whose file is there and that were not recorded after the close, as the real one reads;
+    the rate is `rate`; `after` days count as recorded after the close; `clock` replaces the module's date and
+    datetime. -> (exit code or None, printed text, refusal or None, the fund_days calls)."""
+    calls, folder = [], Path(tempfile.mkdtemp())
+    free = sorted({(d, f) for f, xs in data.items() for d, _ in xs} if free is None else free)
+    for d, f in (free if files is None else files):
+        (folder / f"OPRA_{f}_{d}.csv").write_text("")
+
+    def fake(sym, r, keep=None):
+        calls.append((sym, r, keep))
+        return [(d, x) for d, x in data.get(sym, ()) if (folder / f"OPRA_{sym}_{d}.csv").exists()
+                and date.fromisoformat(d) not in PH.AFTER_CLOSE_DAYS]
+    was = (h8.fund_days, h8.modelfree.risk_free, h8.ore.h8_days, h8.ore.DATA_DIR, h8.date, h8.datetime)
+    ac = dict(PH.AFTER_CLOSE_DAYS)
+    h8.fund_days, h8.modelfree.risk_free, h8.ore.h8_days, h8.ore.DATA_DIR = fake, (lambda: rate), (lambda: free), folder
+    if clock:
+        h8.date, h8.datetime = clock
+    PH.AFTER_CLOSE_DAYS.update({date.fromisoformat(d): "a test day" for d in after})
+    out, code, msg = io.StringIO(), None, None
+    try:
+        with contextlib.redirect_stdout(out):
+            code = h8.window_main(today=today) if reps is None else h8.window_main(today=today, reps=reps)
+    except SystemExit as e:
+        msg = str(e)
+    finally:
+        h8.fund_days, h8.modelfree.risk_free, h8.ore.h8_days, h8.ore.DATA_DIR, h8.date, h8.datetime = was
+        PH.AFTER_CLOSE_DAYS.clear()
+        PH.AFTER_CLOSE_DAYS.update(ac)
+    return code, out.getvalue(), msg, calls
 
 
-h8.fund_days, h8.modelfree.risk_free = fake_fund_days, (lambda: 0.0391)
+def line_in(t, f):
+    return next((ln for ln in t.splitlines() if ln.startswith(f"  {f} ")), "")
+
+
+code, txt, msg, calls8 = run_window(date(2027, 1, 29), DATA, reps=Q)
+check("on the window's last day, nothing is read", code is None and msg is not None and "nothing was read" in msg
+      and not calls8)
+code, txt, msg, calls8 = run_window(date(2027, 1, 30), DATA, reps=Q)
+check("the day after, the reading runs, asking each of the eight funds for its calendar days only (not 4 Dec, 25 Dec "
+      "or 1 Feb)", code == 0 and [c[0] for c in calls8] == list(h8.FUNDS) and all(c[1] == 0.0391 for c in calls8)
+      and all(c[2] is not None and c[2](D7) and c[2]("2027-01-29") and not c[2]("2026-12-04") and not c[2](XMAS)
+              and not c[2]("2027-02-01") for c in calls8))
+check("the headline counts the funds that show equivalence, out of eight, with how many were measured",
+      "H8: 1 of 8 funds show equivalence within +/-0.10 points (2 measured)." in txt)
+check("SPY: 37 of 37 days, shows equivalence; IWM: 37 of 37, does not; USO: 29 of 37, not measured",
+      "37 of 37 days" in line_in(txt, "SPY") and line_in(txt, "SPY").endswith("shows equivalence")
+      and "37 of 37 days" in line_in(txt, "IWM") and line_in(txt, "IWM").endswith("does not show equivalence")
+      and "29 of 37 days" in line_in(txt, "USO")
+      and line_in(txt, "USO").endswith("not measured (fewer than 30 measured days)"))
+check("each one-sided p-value is printed, the t(T-1) pair beside it, with the lag",
+      all(k in line_in(txt, "SPY") for k in ("p lower", "p upper", "t(T-1)", "lag 8")))
+check("the days not measured are listed by date with the source that is missing (Astra, 2 Dec): USO's last eight "
+      "window days and all 37 of GLD's had no free snapshot",
+      f"not measured (no free snapshot): 8 - {', '.join(WD[29:])}" in txt
+      and f"not measured (no free snapshot): 37 - {', '.join(WD)}" in txt)
+check("SPY's mean is its 37 window gaps' mean (the pilot day's +98 never reaches it), and no estimate is printed",
+      f"mean {st8.mean(near + near[:7]):+.3f}" in line_in(txt, "SPY") and "20.0" not in txt and "99.0" not in txt)
+check("the credit line is printed", h8.ore.ATTRIBUTION in txt)
+head = "Descriptive readings over the same window fund-days (H8-DRAFT items 5 and 7: no bar, no test, never part of the verdict):"
+check("after the verdict lines and before the credit, items 5 and 7 are printed for all eight funds, labelled "
+      "descriptive", head in txt and txt.index(line_in(txt, "AAPL")) < txt.index(head) < txt.index(h8.ore.ATTRIBUTION)
+      and txt.count("(item 5, descriptive)") == 8 and txt.count("(item 7, descriptive)") == 8
+      and txt[txt.index(head):].count("  SPY:") == 1)
+desc = txt[txt.index(head):].splitlines() if head in txt else []
+qi = desc.index("  QQQ:") if "  QQQ:" in desc else -1
+check("...and under QQQ's heading its two lines carry values worked by hand (Astra, 2 Dec): medians +0.000 / +0.400 / "
+      "+0.250 over 3 contracts; puts first put +0.150, call +0.050; calls first call +0.050, put +0.150; gap +0.200 "
+      "over 2 days", qi >= 0 and desc[qi + 1:qi + 3] == [
+          "        bid / ask / mid (item 5, descriptive): median free - OPRA +0.000 / +0.400 / +0.250 points  "
+          "(3 contracts)",
+          "        by side (item 7, descriptive): puts first - put +0.150 (|.| 0.150), call +0.050 (|.| 0.050); calls "
+          "first - call +0.050 (|.| 0.050), put +0.150 (|.| 0.150); gap +0.200  (2 days)"])
+
+print("\n=== the reading waits for its files (H8-DRAFT item 9), at the frozen rate, on New York's date ===")
+short = [p for p in FREE if p != (D8, "SPY")]
+code, txt, msg, calls8 = run_window(date(2027, 1, 30), DATA, files=short, reps=Q)
+check("one window fund-day's OPRA file not on disk on 30 Jan: the reading waits, names it, and reads nothing "
+      "(Astra, 2 Dec)", code is None and msg is not None and "waiting" in msg and f"SPY {D8}" in msg and not calls8)
+code, txt, msg, calls8 = run_window(date(2027, 2, 11), DATA, files=short, reps=Q)
+check("...and still on Thu 11 Feb", code is None and msg is not None and "waiting" in msg and not calls8)
+code, txt, msg, calls8 = run_window(date(2027, 2, 12), DATA, files=short, reps=Q)
+check("on Fri 12 Feb, item 9's last day, it reads what is in and lists the day as having no OPRA file",
+      code == 0 and f"not measured (no OPRA file): 1 - {D8}" in txt and "36 of 37 days" in line_in(txt, "SPY"))
+iwm9 = [(d, g8(x["S0s"], None) if d == D9 else x) for d, x in iwm]
+code, txt, msg, calls8 = run_window(date(2027, 1, 30), dict(DATA, IWM=iwm9), reps=Q)
+check("a file on disk that gives no OPRA estimate does not hold the reading (presence decides, not estimates): it runs "
+      "on 30 Jan and lists the day", code == 0
+      and f"not measured (no OPRA estimate at the snapshot minute): 1 - {D9}" in txt)
+code, txt, msg, calls8 = run_window(date(2027, 1, 30), DATA, files=[p for p in FREE if p != (WD[5], "IWM")],
+                                    after=[WD[5]], reps=Q)
+check("a window day recorded after the close is never read, is listed with that reason for all eight funds, and its "
+      "file is not waited for", code == 0 and txt.count(f"not measured (recorded after the close): 1 - {WD[5]}") == 8
+      and "36 of 37 days" in line_in(txt, "SPY"))
+bad = [run_window(date(2027, 1, 30), DATA, rate=r, reps=Q) for r in (0.0, 0.0414, float("nan"))]
+check("a rate other than the frozen 3.91% - 0 (no cache), 4.14% or not a number - is refused before any fund-day is "
+      "read (Astra, 2 Dec)", all(c is None and m is not None and "frozen" in m and not k for c, _, m, k in bad))
+
+
+class UTCHostDate(date):
+    """The date a UTC host's clock gives at 00:30 UTC on 30 Jan 2027."""
+    @classmethod
+    def today(cls):
+        return date(2027, 1, 30)
+
+
+class Clock(datetime):
+    """00:30 UTC on Sat 30 Jan 2027: 19:30 on Fri 29 Jan in New York."""
+    @classmethod
+    def now(cls, tz=None):
+        t = datetime(2027, 1, 30, 0, 30, tzinfo=timezone.utc)
+        return t.astimezone(tz) if tz is not None else t.replace(tzinfo=None)
+
+
+code, txt, msg, calls8 = run_window(None, DATA, reps=Q, clock=(UTCHostDate, Clock))
+check("with no date given, the gate reads New York's date: at 00:30 UTC on 30 Jan it is still 29 Jan there, and "
+      "nothing is read", code is None and msg is not None and "nothing was read" in msg and not calls8)
+fbc, _fb9 = [], h8.fixed_b_null
+h8.fixed_b_null = lambda T, lag, reps=4000: fbc.append((T, lag, reps)) or [0.0] * 20
 try:
-    msg = None
-    try:
-        h8.window_main(today=date(2027, 1, 29), reps=Q)
-    except SystemExit as e:
-        msg = str(e)
-    check("on the window's last day, nothing is read", msg is not None and "nothing was read" in msg and not calls8)
-    out = io.StringIO()
-    with contextlib.redirect_stdout(out):
-        code = h8.window_main(today=date(2027, 1, 30), reps=Q)
-    txt = out.getvalue()
-    check("the day after, the reading runs, asking each of the eight funds for its window days only",
-          code == 0 and [c[0] for c in calls8] == list(h8.FUNDS) and all(c[1] == 0.0391 for c in calls8)
-          and all(c[2] is not None and c[2](D7) and c[2]("2027-01-29") and not c[2]("2026-12-04")
-                  and not c[2]("2027-02-01") for c in calls8))
-    check("the headline counts the funds that show equivalence, out of eight, with how many were measured",
-          "H8: 1 of 8 funds show equivalence within +/-0.10 points (2 measured)." in txt)
-    line = lambda f: next((ln for ln in txt.splitlines() if ln.startswith(f"  {f} ")), "")
-    check("SPY: 37 of 37 days, shows equivalence; IWM: 37 of 37, does not; USO: 29 of 37, not measured",
-          "37 of 37 days" in line("SPY") and line("SPY").endswith("shows equivalence")
-          and "37 of 37 days" in line("IWM") and line("IWM").endswith("does not show equivalence")
-          and "29 of 37 days" in line("USO") and line("USO").endswith("not measured (fewer than 30 measured days)"))
-    check("each one-sided p-value is printed, the t(T-1) pair beside it, with the lag",
-          all(k in line("SPY") for k in ("p lower", "p upper", "t(T-1)", "lag 8")))
-    check("the days not measured are listed by date with their reason (USO's last eight window days)",
-          f"not measured ({h8.NO_FUND_DAY}): 8 - {', '.join(WD[29:])}" in txt)
-    check("SPY's mean is its 37 window gaps' mean (the pilot day's +98 never reaches it), and no estimate is printed",
-          f"mean {st8.mean(near + near[:7]):+.3f}" in line("SPY") and "20.0" not in txt and "99.0" not in txt)
-    check("the credit line is printed", h8.ore.ATTRIBUTION in txt)
-    head = "Descriptive readings over the same window fund-days (H8-DRAFT items 5 and 7: no bar, no test, never part of the verdict):"
-    check("after the verdict lines and before the credit, items 5 and 7 are printed for all eight funds, labelled "
-          "descriptive", head in txt and txt.index(line("AAPL")) < txt.index(head) < txt.index(h8.ore.ATTRIBUTION)
-          and txt.count("(item 5, descriptive)") == 8 and txt.count("(item 7, descriptive)") == 8
-          and txt[txt.index(head):].count("  SPY:") == 1)
-    calls8.clear()
-    h8.fund_days = lambda sym, r, keep=None: []
-    msg = None
-    try:
-        h8.window_main(today=date(2027, 1, 30), reps=Q)
-    except SystemExit as e:
-        msg = str(e)
-    check("no measured day for any fund is refused, never read as 0 of 8", msg is not None and "no fund" in msg)
+    code, txt, msg, calls8 = run_window(date(2027, 1, 30), DATA)          # draws left at the run's default
 finally:
-    h8.fund_days, h8.modelfree.risk_free = _fd8, _rf8
+    h8.fixed_b_null = _fb9
+check("run with its defaults, the reading reaches the shared null with each measured fund's T, the rule's lag and "
+      "H8's 200,000 draws (SPY and IWM: T 37, lag 8; Astra, 2 Dec)",
+      code == 0 and fbc == [(37, 8, 200_000), (37, 8, 200_000)])
+code, txt, msg, calls8 = run_window(date(2027, 1, 30), {"SPY": [(D7, g8(None, 20.0)), (D8, g8(float("nan"), 20.0)),
+                                                                (D9, g8(None, None))]}, reps=Q)
+check("fund-days on disk but none with both estimates finite: refused, never read as 0 of 8",
+      code is None and msg is not None and "no fund has a measured day" in msg)
+code, txt, msg, calls8 = run_window(date(2027, 1, 30), {"SPY": [(D7, g8(20.05, 20.0))]}, reps=Q)
+check("one finite fund-day, every fund below 30: the reading runs and says 0 of 8 (0 measured)",
+      code == 0 and "H8: 0 of 8 funds show equivalence within +/-0.10 points (0 measured)." in txt)
+env8 = dict(os.environ, VOLREC_DATABENTO_DIR=tempfile.mkdtemp())
+pw = subprocess.run([sys.executable, str(R / "tools/h8_quotes.py"), "--window"], capture_output=True, text=True,
+                    env=env8)
+pb = subprocess.run([sys.executable, str(R / "tools/h8_quotes.py"), "--windows"], capture_output=True, text=True,
+                    env=env8)
+check("from the command line, --window reaches the reading (which refuses, reading nothing: not the usage line, not "
+      "the calibration report) and an unknown flag is a usage error",
+      pw.returncode != 0 and "h8_quotes" in pw.stderr and "usage:" not in pw.stderr
+      and "calibration report" not in pw.stdout and pb.returncode != 0 and "usage: h8_quotes.py" in pb.stderr)
 
 print("\n=== the calibration report reads only the days before the window ===")
 cal = []
