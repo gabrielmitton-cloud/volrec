@@ -455,10 +455,14 @@ ok(_t7.returncode == 0 and _n7f == 0 and _n7p >= 22, f"H7's reader tests pass ({
 # H8's instrument (BUILDING, not registered; 10 Oct 2026): arithmetic against hand-computed answers,
 # the equivalence test both ways, one fund-day from files in Databento's own blank-bid form, and item 7's
 # split of the snapshot gap by side (5 Nov 2026: put-only and call-only moves, both orders, known answers).
+# Since 2 Dec 2026 also H8's window (7 Dec - 29 Jan, 37 days) and its reading: window days only, every day
+# accounted for, both feeds finite, the 30-day minimum, the lag rule and H8's draws, no run before the window
+# closes, no empty reading, and the calibration report kept to the days before the window; and its two descriptive
+# readings over the window's fund-days (items 5 and 7: at-the-money bid / ask / mid medians, the split by side).
 _t8 = _sp.run([sys.executable, str(R / "tools/test_h8.py")], capture_output=True, text=True)
 _n8f = sum(1 for _ln in _t8.stdout.splitlines() if _ln.strip().startswith("FAIL"))
 _n8p = sum(1 for _ln in _t8.stdout.splitlines() if _ln.strip().startswith("PASS"))
-ok(_t8.returncode == 0 and _n8f == 0 and _n8p >= 49, f"H8's instrument tests pass ({_n8p} cases, {_n8f} failures)")
+ok(_t8.returncode == 0 and _n8f == 0 and _n8p >= 87, f"H8's instrument tests pass ({_n8p} cases, {_n8f} failures)")
 # The index-timing reader (EXPLORATORY, 4 Nov 2026; docs/drafts/2026-11-04-index-timing-plan.md): the seal and
 # every sealed day file present, the ts_event + 1 s <= T rule, the same-day and 60-second rules, OVX and GVZ
 # only, the exact split, the frozen rate and the reference run's exit code, the refusal before both

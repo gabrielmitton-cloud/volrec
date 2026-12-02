@@ -23,9 +23,10 @@ NY = ZoneInfo("America/New_York")
 S = timedelta(seconds=1)
 DBIX_HEADER = "ts_event,rtype,publisher_id,instrument_id,open,high,low,close,volume,symbol"
 IID = {"OVX": 1001, "GVZ": 1002, "VIX": 1003, "VXAPL": 1004, "VXN": 1005, "RVX": 1006, "VXD": 1007}
-D1, D2, D3 = "2026-12-01", "2026-12-02", "2026-12-03"
-T1 = datetime(2026, 12, 1, 14, 42, tzinfo=NY).astimezone(UTC)      # a snapshot minute, as UTC like the code's
-T2 = datetime(2026, 12, 2, 14, 42, tzinfo=NY).astimezone(UTC)
+D1, D2, D3 = "2026-12-07", "2026-12-08", "2026-12-09"     # H8's window opens 7 Dec (moved from 1 Dec, 2 Dec 2026)
+PILOT = "2026-12-04"                                      # a trading day of the old window, now before it
+T1 = datetime(2026, 12, 7, 14, 42, tzinfo=NY).astimezone(UTC)      # a snapshot minute, as UTC like the code's
+T2 = datetime(2026, 12, 8, 14, 42, tzinfo=NY).astimezone(UTC)
 
 
 def check(name, cond):
@@ -75,7 +76,8 @@ print("=== the pairs ===")
 check("six pairs, each fund with the Cboe index on its own or its index's options",
       hi.PAIRS == {"USO": "OVX", "GLD": "GVZ", "AAPL": "VXAPL", "SPY": "VIX", "QQQ": "VXN", "IWM": "RVX"})
 check("TSLA and NVDA have no index, so no pair", "TSLA" not in hi.PAIRS and "NVDA" not in hi.PAIRS)
-check("the window is H8's: 1 Dec 2026 to 29 Jan 2027", hi.WINDOW == ("2026-12-01", "2027-01-29"))
+check("the window is H8's: 7 Dec 2026 to 29 Jan 2027, the one copy in h8_quotes",
+      hi.WINDOW == ("2026-12-07", "2027-01-29") and hi.WINDOW is hi.h8q.WINDOW and hi.window_days is hi.h8q.window_days)
 
 print("\n=== the seal, written as files are bought and read back by the timing reader ===")
 tmp = Path(tempfile.mkdtemp())
@@ -140,7 +142,7 @@ print("\n=== the reading: I(T), the same days for both feeds, nothing filled ===
 idx = {D1: {"OVX": [(T1 - 16 * S, 20.0), (T1 - S, 21.0), (T1, 99.0)], "VIX": [(T1 - S, 17.0)],
             "GVZ": [(T1 - 61 * S, 19.0)]},
        D2: {"OVX": [(T2 - S, 22.0)], "VIX": [(T2 - S, 18.0)]},
-       "2026-11-30": {"OVX": [(T1 - timedelta(days=1), 25.0)]}}
+       PILOT: {"OVX": [(T1 - timedelta(days=3), 25.0)]}}
 
 
 def rd(day, fund, T, free, opra):
@@ -172,11 +174,11 @@ check("a day with neither estimate (no snapshot minute) is listed once, not fill
       and [d for d, _ in g["SPY"]["missing"]].count(D1) == 1)
 g = hi.measure([rd(D3, "USO", T1, 20.0, 20.0)], idx)
 check("a window day with no index file is listed as not covered", g["USO"]["uncovered"] == [D3])
-g = hi.measure([rd("2026-11-30", "USO", T1 - timedelta(days=1), 20.0, 20.0)], idx)
-check("a fund-day before the window is left out entirely",
-      not g["USO"]["rows"] and not g["USO"]["uncovered"] and all(d != "2026-11-30" for d, _ in g["USO"]["missing"]))
+g = hi.measure([rd(PILOT, "USO", T1 - timedelta(days=3), 20.0, 20.0)], idx)
+check("a fund-day before the window is left out entirely (4 Dec, in the old window, is now a pilot day)",
+      not g["USO"]["rows"] and not g["USO"]["uncovered"] and all(d != PILOT for d, _ in g["USO"]["missing"]))
 check("an index file before the window lists no day as not measured",
-      all(d != "2026-11-30" for x in g.values() for d, _ in x["missing"]))
+      all(d != PILOT for x in g.values() for d, _ in x["missing"]))
 g = hi.measure([rd(D1, "USO", T1, 23.0, 22.5)], idx)
 check("a window day with an index file but no fund-day from H8 is listed for each fund that lacks it",
       (D2, "no fund-day from H8's files") in g["USO"]["missing"]
@@ -185,8 +187,8 @@ check("a fund with no measured day says so rather than printing nan",
       "AAPL / VXAPL   0 days   no measured day" in hi.report(g))
 
 print("\n=== every window trading day once per fund; finite values only (Astra, 5 Nov) ===")
-check("the window's trading days come from the project's one calendar: 41 (22 in December, 19 in January)",
-      len(hi.window_days()) == 41 and sum(d < "2027" for d in hi.window_days()) == 22
+check("the window's trading days come from the project's one calendar: 37 (18 in December, 19 in January)",
+      len(hi.window_days()) == 37 and sum(d < "2027" for d in hi.window_days()) == 18
       and not {"2026-12-25", "2027-01-01", "2027-01-18"} & set(hi.window_days()))
 g = hi.measure([rd(D1, "USO", T1, 23.0, 22.5), rd(D3, "USO", T1, 20.0, 20.0)], idx, calendar=[D1, D2, D3])
 check("a trading day with neither a fund-day nor an index file is listed, not lost",
@@ -196,8 +198,8 @@ check("each expected day is in exactly one place for every fund (measured, not m
       and all(sorted([d for d, _ in x["missing"]] + x["uncovered"]) == sorted(set([d for d, _ in x["missing"]] + x["uncovered"]))
               for x in g.values()))
 g = hi.measure([], idx)
-check("with no fund-day at all, every fund lists all 41 window trading days, each once",
-      all(len(x["missing"]) == 41 and len({d for d, _ in x["missing"]}) == 41 for x in g.values()))
+check("with no fund-day at all, every fund lists all 37 window trading days, each once",
+      all(len(x["missing"]) == 37 and len({d for d, _ in x["missing"]}) == 37 for x in g.values()))
 g = hi.measure([rd(D1, "USO", T1, float("nan"), 22.5), rd(D2, "USO", T2, 21.0, float("inf"))], idx, calendar=[D1, D2])
 check("an estimate that is not a finite number leaves the day not measured",
       not g["USO"]["rows"] and [w for _, w in g["USO"]["missing"]].count("an estimate is not a finite number") == 2)

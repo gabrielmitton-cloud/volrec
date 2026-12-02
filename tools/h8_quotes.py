@@ -1,4 +1,5 @@
-"""H8's instrument - BUILDING, NOT REGISTERED (started 10 Oct 2026; scope B, Gabriel 10 Oct).
+"""H8's instrument (started 10 Oct 2026; scope B, Gabriel 10 Oct; finished 2 Dec 2026). Nothing here binds until H8's
+registration is in hypotheses/ (PROTOCOL.md).
 
 The paper's question is whether free options data loses precision through its QUOTES or through
 the choices made turning quotes into a volatility number. H8 isolates the quotes: for each of the
@@ -17,9 +18,22 @@ Per PROTOCOL.md this file exists BEFORE any registration: it measures, on data a
                      (H8-DRAFT item 7, 5 Nov 2026: descriptive, no bar, never part of the verdict)
 and carries the equivalence test the registration will name (two one-sided tests against +/-bound,
 Newey-West standard error, fixed-b one-sided p-values with t(T-1)'s beside, lag by `lag_for`; the
-4 Nov 2026 decision, H8-DRAFT.md item 2). Nothing here is a verdict.
+4 Nov 2026 decision, H8-DRAFT.md item 2). The calibration report is never a verdict.
+
+H8's window and its reading (built 2 Dec 2026). H8 was not registered before its planned 1 Dec opening, and a
+window is committed before its data exist (PROTOCOL.md step 5), so the window now opens on Mon 7 Dec 2026: 37
+trading days to 29 Jan 2027 (1-4 Dec are pilot days). WINDOW below is the one copy; tools/h8_index.py and the
+private buyer read it from here. The reading (`--window`) is the test H8-DRAFT.md names, as approved 4 Nov:
+per fund, S0s - S1s on every window day both feeds' estimates exist and are finite numbers; fewer than 30 such
+days and the fund is not measured; otherwise the two one-sided tests against +/-0.10 above, at lag_for(T), on
+H8_REPS draws; the headline is how many of the eight show equivalence. After it come the two descriptive readings
+approved with it, over the same window fund-days: item 5, free minus OPRA at the money for bid, ask and mid
+(`quote_gaps`, the 12 Oct pilot table's definition), and item 7, the split by side. It refuses to run until the
+window has closed, and refuses an empty reading. From 7 Dec the calibration report (no flag) reads only the days
+before the window, so no window day is ever summarised before the reading.
 
     VOLREC_DATABENTO_DIR=~/Documents/volrec-licensed/opra FRED_KEY=use-cache python tools/h8_quotes.py
+    VOLREC_DATABENTO_DIR=~/Documents/volrec-licensed/opra python tools/h8_quotes.py --window   # from 30 Jan 2027
 
 Aggregates only. Data provided by Databento (OPRA consolidated NBBO).
 """
@@ -27,8 +41,9 @@ import math
 import os
 import statistics as st
 import sys
-from datetime import timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
@@ -40,6 +55,36 @@ from analyze import fixed_b_null, newey_west, t_pvalue   # noqa: E402
 
 FUNDS = ("SPY", "QQQ", "IWM", "GLD", "USO", "TSLA", "NVDA", "AAPL")   # surface.py's SURFACE
 NEXT_MINUTE = timedelta(seconds=60)
+NY = ZoneInfo("America/New_York")
+
+# H8's window (2 Dec 2026): 37 trading days, 18 in December and 19 in January. It was 1 Dec - 29 Jan (41 days)
+# until H8 missed registering before 1 Dec; 1-4 Dec are now pilot days. The one copy: h8_index and the buyer read it.
+WINDOW = ("2026-12-07", ore.H8_END)
+BOUND = 0.10        # H8-DRAFT.md item 1: Delta, in volatility points (approved by Gabriel 4 Nov 2026)
+MIN_DAYS = 30       # H8-DRAFT.md item 4: a fund with fewer measured window days is not measured (approved 4 Nov)
+ATM_MONEYNESS, ATM_DTE = (0.98, 1.02), (20, 45)   # item 5's contracts, the 12 Oct pilot table's: at the money, 20-45 days
+NO_FUND_DAY = "no fund-day: no OPRA file, no free snapshot, or recorded after the close"
+
+
+def in_window(day):
+    return WINDOW[0] <= day <= WINDOW[1]
+
+
+def before_window(day):
+    """The calibration report's days: the pilot days before the window only."""
+    return day < WINDOW[0]
+
+
+def window_days():
+    """H8's trading days: weekdays in the window that are not market holidays (panel_health's calendar, the
+    project's one copy). tools/h8_index.py and the private buyer read this too."""
+    from panel_health import US_MARKET_HOLIDAYS
+    d, end, out = date.fromisoformat(WINDOW[0]), date.fromisoformat(WINDOW[1]), []
+    while d <= end:
+        if d.weekday() < 5 and d not in US_MARKET_HOLIDAYS:
+            out.append(d.isoformat())
+        d += timedelta(days=1)
+    return out
 
 
 # ---------------- pure statistics (tools/test_h8.py checks each against a known answer) ----------------
@@ -121,6 +166,33 @@ def priced(rows, opra, shift=timedelta(0), at=None):
     return out
 
 
+def _num(v):
+    """A finite float, or None (a blank cell, as the free feed writes a missing vega, or anything not a number)."""
+    try:
+        f = float(v)
+    except (TypeError, ValueError):
+        return None
+    return f if math.isfinite(f) else None
+
+
+def quote_gaps(band, at_t):
+    """H8-DRAFT item 5 (descriptive; no bar, never part of the verdict; approved 4 Nov 2026, defined as the 12 Oct
+    pilot table was): for each contract at the money (the free row's moneyness 0.98-1.02, 20-45 days to expiry,
+    a positive free vega) that OPRA quotes at the free quote's own time (`at_t`, from `priced`: within 120 s, a
+    blank bid read as zero), the free quote minus OPRA's in volatility points - the price difference over the free
+    feed's vega - for the bid, the ask and the mid, each feed's (bid + ask) / 2. -> [(bid, ask, mid)]."""
+    out = []
+    for x in band:
+        o = at_t.get(x["option_symbol"])
+        m, dte, vg, fb, fa = (_num(x.get(k)) for k in ("moneyness", "dte", "vega", "bid", "ask"))
+        if (o is None or None in (m, dte, vg, fb, fa) or vg <= 0
+                or not ATM_MONEYNESS[0] <= m <= ATM_MONEYNESS[1] or not ATM_DTE[0] <= dte <= ATM_DTE[1]):
+            continue
+        ob, oa = float(o["bid"]), float(o["ask"])
+        out.append(((fb - ob) / vg, (fa - oa) / vg, ((fb + fa) - (ob + oa)) / 2.0 / vg))
+    return out
+
+
 def day_pair(band, opra, r):
     """band: one fund's surface.csv rows for one day. Returns the day's readings or None."""
     if not band:
@@ -146,17 +218,21 @@ def day_pair(band, opra, r):
            "S1b": v([at_t[x["option_symbol"]] for x in b]), "S1n": v([at_t1[x["option_symbol"]] for x in b]),
            "S0s": v(s), "S1s": v([at_s[x["option_symbol"]] for x in s]), "T": when,
            "MPs": mixed("P"), "MCs": mixed("C")}
+    out["Q"] = quote_gaps(band, at_t)              # item 5: at the money, each at its free quote's own time
     return out
 
 
-def fund_days(sym, r):
+def fund_days(sym, r, keep=None):
     """[(day, day_pair reading)] for one fund, from every OPRA file on disk; days recorded after the close
-    are left out (the 23 Sep rule). main() and tools/h8_index.py both read H8's days from here."""
+    are left out (the 23 Sep rule). main() and tools/h8_index.py both read H8's days from here. With `keep`,
+    only the days it accepts, chosen by date before anything of a day is read (2 Dec 2026: the calibration
+    report takes the days before the window, the window reading the window's)."""
     from panel_health import AFTER_CLOSE_DAYS
-    from datetime import date
     out = []
     for f in sorted(ore.DATA_DIR.glob(f"OPRA_{sym}_*.csv")):
         day = f.stem.split("_")[-1]
+        if keep is not None and not keep(day):
+            continue
         if date.fromisoformat(day) in AFTER_CLOSE_DAYS:
             continue
         band = [x for x in ore.recorded(day, sym) if x["_file"] == "surface.csv"]
@@ -197,6 +273,17 @@ def side_line(days):
             f"gap {by['gap'][0]:+.3f}  ({by['n']} days)")
 
 
+def quote_line(days):
+    """Item 5's report line: the medians of every contract its rule keeps, pooled over the fund-days, with the count
+    and no minimum (as the 12 Oct pilot table: medians over contracts)."""
+    q = [g for x in days for g in (x.get("Q") or ())]
+    if not q:
+        return f"  {'':5s} bid / ask / mid (item 5, descriptive): no at-the-money contract matched"
+    b, a, m = (st.median(g[i] for g in q) for i in range(3))
+    return (f"  {'':5s} bid / ask / mid (item 5, descriptive): median free - OPRA {b:+.3f} / {a:+.3f} / {m:+.3f} "
+            f"points  ({len(q)} contracts)")
+
+
 def summarise(sym, days, lag):
     gaps = [x["S0m"] - x["S1"] for x in days if x["S0m"] is not None and x["S1"] is not None]
     snap = [x["S0s"] - x["S1s"] for x in days if x.get("S0s") is not None and x.get("S1s") is not None]
@@ -220,20 +307,126 @@ def summarise(sym, days, lag):
     print(side_line(days))
 
 
+# ---------------- H8's reading over its window (2 Dec 2026; H8-DRAFT.md items 1-4) ----------------
+def window_reading(days_by_fund, calendar=None):
+    """{fund: [(day, day_pair reading)]} -> {fund: {"gaps": [(day, S0s - S1s)], "missing": [(day, why)]}}, over
+    H8's window only, in date order (the Newey-West error reads the gaps as a series). Every window trading day
+    (window_days, or `calendar`) is accounted for exactly once per fund: measured, or not measured with its
+    reason; nothing is filled. A day counts only when both feeds' snapshot-minute estimates are finite numbers."""
+    expected = set(window_days() if calendar is None else calendar)
+    out = {}
+    for sym in FUNDS:
+        got = dict(days_by_fund.get(sym, ()))
+        g = out[sym] = {"gaps": [], "missing": []}
+        for day in sorted(expected | set(got)):
+            if not in_window(day):
+                continue
+            x = got.get(day)
+            if x is None:
+                g["missing"].append((day, NO_FUND_DAY))
+                continue
+            a, b = x.get("S0s"), x.get("S1s")
+            if a is None or b is None:
+                g["missing"].append((day, "neither feed has an estimate at the snapshot minute"
+                                     if a is None and b is None else
+                                     "no free estimate at the snapshot minute" if a is None else
+                                     "no OPRA estimate at the snapshot minute"))
+            elif not all(isinstance(v, (int, float)) and math.isfinite(v) for v in (a, b)):
+                g["missing"].append((day, "an estimate is not a finite number"))
+            else:
+                g["gaps"].append((day, a - b))
+    return out
+
+
+def verdict(g, bound=BOUND, minimum=MIN_DAYS, reps=H8_REPS):
+    """One fund's reading: fewer than `minimum` measured days -> not measured, never counted as equivalent;
+    otherwise the two one-sided tests on the mean gap against +/-bound, at the lag rule's lag for T."""
+    d = [v for _, v in g["gaps"]]
+    out = {"T": len(d), "measured": len(d) >= minimum}
+    if not out["measured"]:
+        return dict(out, equivalent=False)
+    lag = lag_for(len(d))
+    mu, se, p_lo, p_hi, eq, pt_lo, pt_hi = tost(d, bound, lag, reps)
+    return dict(out, lag=lag, mean=mu, se=se, p_lower=p_lo, p_upper=p_hi, equivalent=eq,
+                p_lower_t=pt_lo, p_upper_t=pt_hi)
+
+
+def window_report(groups, readings, n_days):
+    """The reading's fixed wording: the headline, one line per fund, then each fund's days not measured."""
+    lines = [f"H8: {sum(v['equivalent'] for v in readings.values())} of {len(FUNDS)} funds show equivalence within "
+             f"+/-{BOUND:.2f} points ({sum(v['measured'] for v in readings.values())} measured)."]
+    for f in FUNDS:
+        v, head = readings[f], f"  {f:5s} {readings[f]['T']:2d} of {n_days} days   "
+        if not v["measured"]:
+            lines.append(head + f"not measured (fewer than {MIN_DAYS} measured days)")
+        else:
+            lines.append(head + f"mean {v['mean']:+.3f}  NW se {v['se']:.4f}  lag {v['lag']}   "
+                         f"p lower {v['p_lower']:.4f}  p upper {v['p_upper']:.4f}   "
+                         f"t(T-1): {v['p_lower_t']:.4f}, {v['p_upper_t']:.4f}   "
+                         + ("shows equivalence" if v["equivalent"] else "does not show equivalence"
+                            + ("" if math.isfinite(v["p_lower"]) else " (the gaps do not vary: no standard error)")))
+        why = {}
+        for day, w in groups[f]["missing"]:
+            why.setdefault(w, []).append(day)
+        for w, ds in sorted(why.items()):
+            lines.append(f"      not measured ({w}): {len(ds)} - {', '.join(sorted(ds))}")
+    return "\n".join(lines)
+
+
+def descriptive_report(days_by_fund):
+    """H8-DRAFT items 5 and 7 over the window's fund-days, per fund: the bid / ask / mid medians at the money and the
+    snapshot gap split by side. Each keeps its own sample and count, with no minimum; no bar, never the verdict."""
+    lines = []
+    for f in FUNDS:
+        days = [x for d, x in days_by_fund.get(f, ()) if in_window(d)]
+        lines += [f"  {f}:", quote_line(days), side_line(days)]
+    return "\n".join(lines)
+
+
+def window_main(today=None, reps=H8_REPS):
+    """`--window`: H8's reading, run only after the window has closed (New York's date), never before."""
+    today = today or datetime.now(NY).date()
+    if today.isoformat() <= WINDOW[1]:
+        raise SystemExit(f"h8_quotes --window: H8's window is read only after it closes ({WINDOW[1]}); "
+                         "nothing was read.")
+    r = modelfree.risk_free()
+    days = {sym: fund_days(sym, r, keep=in_window) for sym in FUNDS}
+    groups = window_reading(days)
+    if not any(g["gaps"] for g in groups.values()):
+        raise SystemExit("h8_quotes --window: no fund has a measured day in H8's window (is VOLREC_DATABENTO_DIR "
+                         "set?); an empty reading is not 0 of 8 - nothing to report.")
+    readings = {f: verdict(g, reps=reps) for f, g in groups.items()}
+    n_days = len(window_days())
+    print(f"H8, the registered reading: free minus OPRA on the same contracts at the snapshot minute (S0s - S1s), "
+          f"through the registered estimator (+/-30% band), r = {r:.3%}. Window {WINDOW[0]} to {WINDOW[1]}: {n_days} "
+          f"trading days. Equivalence within +/-{BOUND:.2f} volatility points: two one-sided tests at 5%, Newey-West "
+          f"(Bartlett), lag the whole number nearest 1.3*sqrt(T), fixed-b one-sided p-values from {reps:,} seeded "
+          f"draws; t(T-1)'s beside, never in their place. A fund with fewer than {MIN_DAYS} measured days is not "
+          "measured and not counted.\n")
+    print(window_report(groups, readings, n_days))
+    print("\nDescriptive readings over the same window fund-days (H8-DRAFT items 5 and 7: no bar, no test, never part "
+          "of the verdict):")
+    print(descriptive_report(days))
+    print(f"\n{ore.ATTRIBUTION}")
+    return 0
+
+
 def main():
     lag = 3
     r = modelfree.risk_free()
-    print(f"H8 instrument - BUILDING, NOT REGISTERED; nothing below is a verdict. r = {r:.3%} (DGS1MO). "
-          f"OPRA from {ore.DATA_DIR}\n"
+    print(f"H8's calibration report: pilot days only, before H8's window ({WINDOW[0]}); nothing below is a verdict. "
+          f"r = {r:.3%} (DGS1MO). OPRA from {ore.DATA_DIR}\n"
           "gap = free - OPRA on the same contracts (registered estimator, +/-30% band); "
           "floor = OPRA one minute later - OPRA now\n")
     for sym in FUNDS:
         if not any(ore.DATA_DIR.glob(f"OPRA_{sym}_*.csv")):
             print(f"  {sym:5s}   0 days - no OPRA files yet")
             continue
-        summarise(sym, [got for _, got in fund_days(sym, r)], lag)
+        summarise(sym, [got for _, got in fund_days(sym, r, keep=before_window)], lag)
     print(f"\n{ore.ATTRIBUTION}")
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:] not in ([], ["--window"]):
+        raise SystemExit("usage: h8_quotes.py [--window]  (no flag: the calibration report; --window: H8's reading)")
+    sys.exit(window_main() if sys.argv[1:] == ["--window"] else main())

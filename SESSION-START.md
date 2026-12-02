@@ -7,8 +7,9 @@ session's job is to read results, answer a question, or do one bounded thing.
 
 ## Read in this order, and stop as soon as you know enough
 
-1. **This file.** New hypotheses follow `PROTOCOL.md`; the paper plan is `PAPER-OUTLINE.md`. H8 is being
-   built (`H8-DRAFT.md`, not registered); H5e and H7 are also on OSF (https://osf.io/z5gfu), and so is the
+1. **This file.** New hypotheses follow `PROTOCOL.md`; the paper plan is `PAPER-OUTLINE.md`. H8 is not
+   registered: it missed its 24 Nov date, so its window now opens Mon 7 Dec, and its text awaits Gabriel's yes
+   (`docs/drafts/2026-12-02-h8-registration-draft.md`; history in `H8-DRAFT.md`); H5e and H7 are also on OSF (https://osf.io/z5gfu), and so is the
    descriptive timing measurement (https://osf.io/4mcgf, 6 Nov); the faculty memo is `DESIGN-MEMO.md`; every
    data source's terms are in README, "Data availability".
 2. **The live state** - never trust a document for it:
@@ -48,7 +49,7 @@ session's job is to read results, answer a question, or do one bounded thing.
 | `freshness.yml` | 20:00 and 23:00 daily (GitHub runs both 2-5 h late) | installs nothing, on purpose; emails on a red X; no phone alert (health sends it) |
 | `health.yml` | 23:37 | the full daily check; emails on any FAIL or crash |
 | ~~launchd `com.volrec.daily`~~ | - | retired 23 Oct 2026; Pushover (`tools/alert.py`) carries the daily alert |
-| `volrec-licensed` daily.yml (private repo) | 23:05 UTC, a second pass at 03:05 | OPRA fetch (USO/TSLA wide days, H7's monthly legs, H8's eight funds; from 2 Dec H8's six indices) + registered verdicts; reports days Databento has still not released 5+ days on; opens an issue there |
+| `volrec-licensed` daily.yml (private repo) | 23:05 UTC, a second pass at 03:05 | OPRA fetch (USO/TSLA wide days, H7's monthly legs, H8's eight funds; from the 8 Dec run H8's six indices, 7 Dec onward) + registered verdicts; reports days Databento has still not released 5+ days on; opens an issue there |
 | auditor routine (Claude, cloud) | Mondays 16:30 UTC | `tools/audit.py` + doc drift; notifies only on a problem |
 
 ## Standing rules - these are not up for re-argument without new, dated evidence

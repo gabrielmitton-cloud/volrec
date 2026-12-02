@@ -35,7 +35,7 @@ import math
 import os
 import statistics as st
 import sys
-from datetime import date, timedelta
+from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -46,12 +46,12 @@ import h8_quotes as h8q                            # noqa: E402
 import index_timing as it                          # noqa: E402
 import modelfree                                   # noqa: E402
 import opra_reference as ore                       # noqa: E402
-from panel_health import US_MARKET_HOLIDAYS        # noqa: E402  the project's one market calendar
 
 H8_DIR = Path(os.environ.get("VOLREC_DBIX_H8_DIR") or Path.home() / "Documents" / "volrec-licensed" / "dbix-h8")
 PAIRS = {"USO": "OVX", "GLD": "GVZ", "AAPL": "VXAPL", "SPY": "VIX", "QQQ": "VXN", "IWM": "RVX"}
 INDICES = tuple(PAIRS.values())
-WINDOW = ("2026-12-01", ore.H8_END)                # H8's 41 trading days: 22 in December, 19 in January
+WINDOW = h8q.WINDOW                                # H8's window, its one copy (7 Dec 2026 - 29 Jan 2027 since 2 Dec)
+in_window, window_days = h8q.in_window, h8q.window_days   # the private buyer reads window_days() from here
 SEAL = "## Seal (sha256)"
 CREDIT = ("Data provided by Databento (OPRA consolidated NBBO; Core Indices). Index values: Cboe Global Markets. "
           "Aggregates only.")
@@ -85,20 +85,6 @@ def load_days(folder):
         raise SystemExit("h8_index: that is the timing plan's sealed folder; H8 reads only its own - nothing was read")
     sealed = it.seal((folder / "README.md").read_text())
     return {day: it.bars(p, sealed, indices=INDICES) for day, p in it.day_files(folder, sealed).items()}
-
-
-def in_window(day):
-    return WINDOW[0] <= day <= WINDOW[1]
-
-
-def window_days():
-    """H8's trading days: weekdays in the window that are not market holidays (the private buyer reads this too)."""
-    d, end, out = date.fromisoformat(WINDOW[0]), date.fromisoformat(WINDOW[1]), []
-    while d <= end:
-        if d.weekday() < 5 and d not in US_MARKET_HOLIDAYS:
-            out.append(d.isoformat())
-        d += timedelta(days=1)
-    return out
 
 
 def readings(r):

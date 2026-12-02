@@ -1,5 +1,9 @@
 # H8 — DRAFT registration (NOT registered; drafted 10 Oct 2026, to decide with Gabriel after the 12–19 Nov verdicts)
 
+> **2 Dec 2026:** the text to register is now `docs/drafts/2026-12-02-h8-registration-draft.md`. H8 was not
+> registered before 1 Dec, so its window opens Mon 7 Dec 2026 (to Fri 29 Jan 2027, 37 trading days); 1-4 Dec are
+> pilot days. This file is kept as drafted and approved (4-5 Nov), the history of every decision below.
+
 Nothing here binds until it is copied into `hypotheses/` with a date, committed, and frozen on OSF.
 The window it would test, 1 Dec 2026 – 29 Jan 2027, does not exist yet. Everything below the
 "calibration" line was measured on 17 Sep – 8 Oct 2026, which is pilot data (PROTOCOL.md step 5).

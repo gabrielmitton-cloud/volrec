@@ -121,8 +121,9 @@ registered test: its bar, its window, its verdict, failures included. Then the m
 with an interval.
 - 5.1 *The quotes.* Free versus OPRA at the same minute, and versus Bloomberg (H5a, H5b, H5f).
   Prices within a fraction of a spread; empty bids match the market.
-  [H8's confirmatory reading goes here, 1 Dec 2026 - 29 Jan 2027, all eight funds; registered after
-  the November verdicts under PROTOCOL.md - see H8-DRAFT.md.]
+  [H8's confirmatory reading goes here, 7 Dec 2026 - 29 Jan 2027 (37 trading days), all eight funds;
+  registered under PROTOCOL.md before its window opens - see docs/drafts/2026-12-02-h8-registration-draft.md.
+  The window moved from 1 Dec on 2 Dec 2026, before any window data existed: the registration had not been made.]
 - 5.2 *Strike coverage.* At ±10% the mean gap size over the five pairs is 3.97 points; ±30% brings it to 0.59.
   Truncation scales with volatility: Jiang & Tian's mechanism. H3c measured an association, the gap's size
   rising with the index level, not the mechanism itself.
