@@ -157,7 +157,24 @@ def ledger_rows(path=None):
         if rd.fieldnames != LEDGER_HEADER:
             sys.exit(f"Refusing to trust {path}: its header is {rd.fieldnames}, not {LEDGER_HEADER}. "
                      f"Every spending cap would read wrong. Fix the file by hand before buying anything.")
-        return list(rd)
+        rows = list(rd)
+    # 3 Dec 2026 (Astra, confirmed by Vega): every total skipped a blank amount and added a negative or NaN one, so one
+    # bad row moved every cap. Every row must be whole and its amount a finite, non-negative number (8,583 rows of the
+    # real ledger on 3 Dec: none failed; 15 were $0, which is allowed).
+    bad = [n for n, r in enumerate(rows, start=2) if None in r or None in r.values() or _amount(r["usd"]) is None]
+    if bad:
+        sys.exit(f"Refusing to trust {path}: {len(bad)} row(s), first at line {bad[0]}, are not whole or carry an "
+                 f"amount that is not a finite, non-negative number. Fix the file by hand before buying anything.")
+    return rows
+
+
+def _amount(cell):
+    """A ledger cell as dollars, or None when it is blank, not a number, not finite or negative."""
+    try:
+        x = float(cell)
+    except (TypeError, ValueError):
+        return None
+    return x if math.isfinite(x) and x >= 0 else None
 
 
 def record_spend(date, label, cost, path=None):
@@ -197,12 +214,28 @@ def ledger_total():
     return sum(float(r["usd"]) for r in ledger_rows() if r.get("usd"))
 
 
+def is_money(x):
+    """A finite, non-negative int or float that is not a bool. 3 Dec 2026 (Astra, confirmed by Vega): to Python a JSON
+    true or false is an int, so a `false` price passed every cap as a free purchase."""
+    return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x) and x >= 0
+
+
+def price_of(reply):
+    """Databento's get_cost reply as dollars, or NaN - which every cap refuses - when it is not a plain number. 3 Dec
+    2026 (Astra, confirmed by Vega): float(reply) read a JSON `false` as $0 and stopped the run on `null`."""
+    if isinstance(reply, bool) or not isinstance(reply, (int, float)):
+        print(f"    the price reply was {str(reply)[:80]!r}, not a number; refused")
+        return math.nan
+    return float(reply)
+
+
 def budget_ok(cost, max_cost, spent):
     """(allowed, reason). Pure, so the caps are tested without spending anything. 3 Dec 2026 (Ergo, confirmed by
     Vega): a NaN or negative price, or a NaN ledger total, passed both caps (`nan > cap` is False), so anything
-    that is not a finite, non-negative number is refused first."""
-    if not all(isinstance(x, (int, float)) and math.isfinite(x) and x >= 0 for x in (cost, spent)):
-        return False, f"the price ({cost!r}) or the spend so far ({spent!r}) is not a finite, non-negative number"
+    that is not a finite, non-negative number is refused first - the per-request cap too (Astra, 3 Dec)."""
+    if not all(is_money(x) for x in (cost, max_cost, spent)):
+        return False, (f"the price ({cost!r}), the per-request cap ({max_cost!r}) or the spend so far ({spent!r}) "
+                       f"is not a finite, non-negative number")
     if cost > max_cost:
         return False, f"costs ${cost:.4f}, over the per-request cap ${max_cost:.2f} (--max-cost to raise)"
     if spent + cost > LIFETIME_CAP_USD:
@@ -358,7 +391,7 @@ def fetch(date, symbol, key, max_cost, dry, monthly=False, h8=False):
     if SCHEMA not in schemas:
         sys.exit(f"{DATASET} does not offer {SCHEMA}; it offers {schemas}")
     try:
-        cost = float(call("metadata.get_cost", params, key).json())
+        cost = price_of(call("metadata.get_cost", params, key).json())
     except NotYetHistorical as e:          # 6 Nov 2026: refused at the price, before any charge
         print(f"    not released yet (Databento has data up to {e}); nothing charged - run again tomorrow")
         return
@@ -372,8 +405,8 @@ def fetch(date, symbol, key, max_cost, dry, monthly=False, h8=False):
     if dry or not allowed:
         return
     out = DATA_DIR / f"{stem}.csv"
-    if inside_repo(out):
-        sys.exit("Refusing to write OPRA data inside the repository.")
+    if inside_repo(out.parent) or inside_repo(out):    # 3 Dec 2026 (Astra): the folder too - a link named like the
+        sys.exit("Refusing to write OPRA data inside the repository.")   # file resolves out, and write_atomic replaces it
     body = dict(params, encoding="csv", compression="none", pretty_px="true",
                 pretty_ts="true", map_symbols="true")
     try:
@@ -410,7 +443,7 @@ def definitions(date, symbol, key, max_cost, dry):
     if not key:
         print("    no key"); return
     try:
-        cost = float(call("metadata.get_cost", params, key).json())
+        cost = price_of(call("metadata.get_cost", params, key).json())
     except NotYetHistorical as e:
         print(f"    not released yet (Databento has data up to {e}); nothing charged"); return
     spent = ledger_total()
@@ -419,7 +452,7 @@ def definitions(date, symbol, key, max_cost, dry):
     if dry or not allowed:
         return
     out = DATA_DIR / f"DEF_{symbol}_{date}.csv"
-    if inside_repo(out):                          # 3 Dec 2026 (Ergo, confirmed by Vega): fetch() always refused
+    if inside_repo(out.parent) or inside_repo(out):   # 3 Dec 2026 (Ergo, confirmed by Vega): fetch() always refused
         sys.exit("Refusing to write OPRA listings inside the repository.")
     try:
         r = call("timeseries.get_range", dict(params, encoding="csv", compression="none",

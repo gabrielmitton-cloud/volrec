@@ -763,9 +763,13 @@ print("\n=== H3b. CALIBRATION (every instrument against a known reference truth)
 _c = _result("tools/calibrate.py")
 _cfail = [ln.strip()[6:] for ln in _c.stdout.splitlines() if ln.strip().startswith("FAIL")]
 _cpass = sum(1 for ln in _c.stdout.splitlines() if ln.strip().startswith("PASS"))
+# 3 Dec 2026 (Astra, confirmed by Vega): a run that crashed before printing any FAIL was labelled "all instruments
+# calibrated" (and failed). It fails exactly as before, under a label that says it stopped.
+_clast = (_c.stderr.strip().splitlines() or _c.stdout.strip().splitlines() or ["no output"])[-1].strip()
 ok(_c.returncode == 0 and not _cfail,
-   f"all instruments calibrated ({_cpass} checks)" if not _cfail
-   else f"UNCALIBRATED: {'; '.join(_cfail)}")
+   f"all instruments calibrated ({_cpass} checks)" if _c.returncode == 0 and not _cfail
+   else f"UNCALIBRATED: {'; '.join(_cfail)}" if _cfail
+   else f"calibrate.py stopped (exit {_c.returncode}) before naming a result: {_clast[:160]}")
 # 3 Dec 2026 (Ergo, confirmed here): max(0.0, nan) is 0.0, so an error that came out NaN left calibrate's worst
 # value at zero and the identity read PASS, and an inversion that found nothing was skipped. Fed a pricer that
 # returns NaN, both Black-76 identities must FAIL; fed an inversion that finds nothing, the round-trip must FAIL.
@@ -784,10 +788,54 @@ try:
 finally:
     _clm.black76, _clm.implied_vol = _cl_saved
     _clm.fails.clear()
+# 3 Dec 2026 (Astra, confirmed by Vega): the NaN cases above reached only the Black-76 checks, so a plain max() at any
+# other check was caught by nothing but a text search. Every other instrument is now fed a NaN at its own input, and
+# must FAIL. The OPRA identity must also FAIL - not pass, not crash - on an empty comparison (no lift on either side),
+# on a lift missing on one side, and when no wide USO day is recorded at all.
+import opra_reference as _cl_or                  # the module calibrate's opra_identity imports (sys.path is set)
+_cl_nan = float("nan")
+def _cl_case(fn, patches):
+    """Run one calibration check with `patches` (module, name, stand-in) applied: the names of the checks it failed."""
+    saved = [(m, a, getattr(m, a)) for m, a, _v in patches]
+    _clm.fails.clear()
+    try:
+        for m, a, v in patches:
+            setattr(m, a, v)
+        with _ctx3.redirect_stdout(_io3.StringIO()):
+            fn()
+        return sorted(_clm.fails)
+    except Exception as e:
+        return [f"crashed: {type(e).__name__}"]
+    finally:
+        for m, a, v in saved:
+            setattr(m, a, v)
+        _clm.fails.clear()
+_CL_OPRA = ["the OPRA comparison returns our own lift from our own quotes"]
+_cl_lifts = lambda free: (lambda d, s: {"free": free, "OPRA": [1.0, 1.0, 2.0]})
+_cl_nan_cases = {
+    "model-free method, NaN variance": (_clm.modelfree_method, [(_clm.modelfree, "variance_one_expiry",
+                                        lambda rows, r: (_cl_nan, None, None))],
+                                        ["method error at +/-30% stays under half of H3a's 1.0-point budget"]),
+    "realised vol, NaN estimate": (_clm.realised_vol, [(_clm.analyze, "realized_vol", lambda xs: _cl_nan)],
+                                   ["c4 correction removes the small-sample bias"]),
+    "--wide lift, NaN estimate": (_clm.wide_lift_identity, [(_clm.modelfree, "model_free_30d",
+                                  lambda *a, **k: (_cl_nan, None))],
+                                  ["the --wide lift equals the lift with every expiry widened"]),
+    "OPRA identity, NaN lift": (_clm.opra_identity, [(_cl_or, "compare", _cl_lifts([_cl_nan, 1.0, 2.0]))], _CL_OPRA)}
+_cl_nan_got = {k: _cl_case(fn, pt) for k, (fn, pt, _w) in _cl_nan_cases.items()}
+_cl_nan_wrong = [f"{k}: {_cl_nan_got[k] or 'PASS'}" for k, (_f, _p, want) in _cl_nan_cases.items() if _cl_nan_got[k] != want]
 ok(_cl_got == [["inversion round-trip: price -> vol -> price", "put-call parity: C - P = e^(-rT)(F - K)"],
-               ["inversion round-trip: price -> vol -> price"]]
-   and "max(worst" not in (R / "tools/calibrate.py").read_text(),
-   "calibration reads an error that is NaN, or an inversion that finds nothing, as a FAIL - never a PASS")
+               ["inversion round-trip: price -> vol -> price"]] and not _cl_nan_wrong,
+   "calibration reads an error that is NaN, or an inversion that finds nothing, as a FAIL - never a PASS"
+   + (f" (wrong: {'; '.join(_cl_nan_wrong)})" if _cl_nan_wrong else f" ({len(_cl_nan_cases) + 2} cases)"))
+_cl_opra_cases = {"an empty comparison": [(_cl_or, "compare", lambda d, s: {"free": [], "OPRA": []})],
+                  "a lift missing on one side": [(_cl_or, "compare", _cl_lifts([None, 1.0, 2.0]))],
+                  "no wide USO day recorded": [(_cl_or, "wide_days", lambda: [])]}
+_cl_opra_got = {k: _cl_case(_clm.opra_identity, pt) for k, pt in _cl_opra_cases.items()}
+_cl_opra_wrong = [f"{k}: {v or 'PASS'}" for k, v in _cl_opra_got.items() if v != _CL_OPRA]
+ok(not _cl_opra_wrong,
+   "the OPRA identity check FAILS on an empty comparison, a lift missing on one side and no wide USO day - it "
+   f"never reads PASS or crashes on them ({'; '.join(_cl_opra_wrong) or 'all three FAIL'})")
 _hsrc = (R / "hedged.py").read_text()
 ok("iv_history" not in _hsrc, "hedged.py never touches the ATM panel")
 ok("cluster" in _hsrc.lower() and "demean" in _hsrc.lower(),
@@ -2249,7 +2297,8 @@ ok(not _opm.inside_repo(_opm.DATA_DIR) and not _opm.inside_repo(_opm.KEY_FILE),
 # 3 Dec 2026 (Ergo, confirmed by Vega): definitions() wrote its DEF_ files wherever VOLREC_DATABENTO_DIR pointed,
 # with no inside_repo() check (fetch() has one). Run it with every network and file step stubbed and the folder
 # inside the repository: it must refuse after pricing (free) and before buying, charging or writing anything.
-_def_dir, _def_calls = R / "x-opra-listings-test", []
+# 3 Dec 2026 (Astra): a name of this run's own, never one an earlier run or another process may hold.
+_def_dir, _def_calls = R / f"x-opra-listings-test-{os.getpid()}-{__import__('time').time_ns()}", []
 class _DefResp:
     content = b"x"
     def json(self):
@@ -2379,6 +2428,160 @@ ok(_ns == "raised SystemExit" and "timeseries.get_range" not in _na and not _nsp
 _ds, _da, _dsp = _skips(_opm.definitions, "2026-11-05", "TSLA", "k", 0.50, False)
 ok("nothing charged" in _ds and "metadata.get_cost" in _da and "timeseries.get_range" not in _da and not _dsp,
    f"the definitions lookup skips an unreleased day the same way ({_ds})")
+# 3 Dec 2026 (Astra Ultra's review of the day's money-guard commits, each finding confirmed by Vega on the code): more
+# ways a purchase could pass its caps on a broken input. The ledger reader trusted any amount, so a blank, negative or
+# NaN row moved every total; the per-request cap itself was never checked; a JSON true/false is an int to Python, so a
+# `false` price read as a free purchase (and `null` crashed the run); and a data folder inside the repository slipped
+# past when the file's own name was a link out of it. Each is run here, not read: pure calls, then fetch() and
+# definitions() with every network and file step stubbed.
+with _tfl.TemporaryDirectory() as _tdir:
+    _lg_refused = []
+    for _name, _body in (("good", "x,2026-10-01,SPY-h8,0.250000\nx,2026-10-02,SPY-h8,0.000000\n"),
+                         ("blank", "x,2026-10-01,SPY-h8,\n"), ("text", "x,2026-10-01,SPY-h8,abc\n"),
+                         ("negative", "x,2026-10-01,SPY-h8,-0.250000\n"), ("nan", "x,2026-10-01,SPY-h8,nan\n"),
+                         ("infinite", "x,2026-10-01,SPY-h8,inf\n"), ("short", "x,2026-10-01,SPY-h8\n"),
+                         ("long", "x,2026-10-01,SPY-h8,0.250000,extra\n")):
+        _p = Path(_tdir) / f"{_name}.csv"
+        _p.write_text("utc,date,symbol,usd\n" + _body)
+        try:
+            _opm.ledger_rows(_p)
+        except SystemExit:
+            _lg_refused.append(_name)
+ok(_lg_refused == ["blank", "text", "negative", "nan", "infinite", "short", "long"],
+   "the spending ledger is refused when a row's amount is blank, not a number, not finite or negative, or a row is "
+   f"short or long; a zero-cost row is kept (refused: {', '.join(_lg_refused) or 'none'})")
+_bg = {"a per-request cap of NaN": _opm.budget_ok(0.10, float("nan"), 0.0)[0],
+       "a per-request cap of infinity": _opm.budget_ok(0.10, float("inf"), 0.0)[0],
+       "a per-request cap of true": _opm.budget_ok(0.10, True, 0.0)[0],
+       "a price of false": _opm.budget_ok(False, 0.50, 0.0)[0],
+       "a spend so far of false": _opm.budget_ok(0.10, 0.50, False)[0],
+       "a lab price of false": _flm.lab_budget_ok(False, 0.0)[0],
+       "a lab spend of true": _flm.lab_budget_ok(0.10, True)[0]}
+_bg_let = [k for k, v in _bg.items() if v]
+ok(not _bg_let and _opm.budget_ok(0.10, 0.50, 0.0)[0] and _flm.lab_budget_ok(0.10, 0.0)[0],
+   "the money guards refuse a per-request cap that is not a finite, non-negative number, and a price or spend of "
+   f"true or false (let through: {', '.join(_bg_let) or 'none'})")
+def _priced(fn, *args, reply, **kw):
+    """fetch() or definitions() with Databento's price answered by a 200 whose JSON is `reply`, and every later step
+    stubbed: what it printed (or raised), the endpoints it asked, and the charges or files it made."""
+    asked, made = [], []
+    saved = (_opm.call, _opm.recorded, _opm.record_spend, _opm.write_atomic, _opm.ledger_total, _opm.DATA_DIR)
+    def fake_call(endpoint, data, key, method="post", _fn=None):
+        asked.append(endpoint)
+        return {"metadata.list_schemas": _RT(200, data=[_opm.SCHEMA]),
+                "metadata.get_cost": _RT(200, data=reply)}.get(endpoint, _RT(200, data=None))
+    with _tfl.TemporaryDirectory() as tdir:
+        _opm.call, _opm.DATA_DIR, _opm.ledger_total = fake_call, Path(tdir), (lambda: 0.0)
+        _opm.recorded = lambda d, s: [{"quote_time": "2026-11-05T19:40:31Z"}]
+        _opm.record_spend = lambda *a, **k: made.append("record_spend")
+        _opm.write_atomic = lambda *a, **k: made.append("write_atomic")
+        try:
+            with _ctxn.redirect_stdout(_ion.StringIO()) as buf:
+                fn(*args, **kw)
+            said = buf.getvalue().strip().splitlines()[-1].strip()
+        except (SystemExit, Exception) as e:
+            said = f"raised {type(e).__name__}"
+        finally:
+            _opm.call, _opm.recorded, _opm.record_spend, _opm.write_atomic, _opm.ledger_total, _opm.DATA_DIR = saved
+    return said, asked, made
+_pr = {f"{fn.__name__} {reply!r}": _priced(fn, "2026-11-05", "TSLA", "k", 0.50, False, reply=reply)
+       for fn in (_opm.fetch, _opm.definitions) for reply in (False, None, "0.01")}
+_pr_bad = [f"{k}: {s}" for k, (s, a, m) in _pr.items() if s.startswith("raised") or "timeseries.get_range" in a or m]
+import math as _mth
+_price_of = getattr(_opm, "price_of", None)
+with _ctxn.redirect_stdout(_ion.StringIO()):
+    _po_ok = _price_of is not None and all(
+        _price_of(x) == x and type(_price_of(x)) is float for x in (0, 0.01, 2)) and all(
+        _mth.isnan(_price_of(x)) for x in (True, False, None, "0.01", [0.01], {}))
+_float_price = [f for f in ("tools/opra_reference.py", "lab/fetch_lab.py")
+                if re.search(r'float\(\s*_?call\(\s*"metadata\.get_cost"', (R / f).read_text())]
+ok(not _pr_bad and _po_ok and not _float_price,
+   "a price reply that is not a plain number (true, false, null, text) buys nothing and does not stop the run, and "
+   f"every price goes through price_of ({'; '.join(_pr_bad + _float_price) or 'none bought or crashed'})")
+def _linked_out(fn, stem):
+    """fetch() or definitions() with ROOT pointed at a scratch folder standing in for the repository, the data folder
+    inside it, and the output's name a link to a file outside it (dangling, as before a first purchase)."""
+    asked = []
+    saved = (_opm.ROOT, _opm.DATA_DIR, _opm.call, _opm.recorded, _opm.ledger_total, _opm.record_spend, _opm.write_atomic)
+    def fake_call(endpoint, data, key, method="post", _fn=None):
+        asked.append(endpoint)
+        return {"metadata.list_schemas": _RT(200, data=[_opm.SCHEMA]),
+                "metadata.get_cost": _RT(200, data=0.01)}.get(endpoint, _RT(200, data=None))
+    with _tfl.TemporaryDirectory() as repo, _tfl.TemporaryDirectory() as away:
+        data = Path(repo).resolve() / "opra"
+        data.mkdir()
+        (data / f"{stem}.csv").symlink_to(Path(away).resolve() / f"{stem}.csv")
+        _opm.ROOT, _opm.DATA_DIR, _opm.call = Path(repo).resolve(), data, fake_call
+        _opm.recorded = lambda d, s: [{"quote_time": "2026-11-05T19:40:31Z"}]
+        _opm.ledger_total = lambda: 0.0
+        _opm.record_spend = lambda *a, **k: asked.append("record_spend")
+        _opm.write_atomic = lambda *a, **k: asked.append("write_atomic")
+        try:
+            with _ctxn.redirect_stdout(_ion.StringIO()):
+                fn("2026-11-05", "TSLA", "k", 0.50, False)
+            refused = "not refused"
+        except SystemExit:
+            refused = "refused"
+        except Exception as e:
+            refused = f"raised {type(e).__name__}"
+        finally:
+            (_opm.ROOT, _opm.DATA_DIR, _opm.call, _opm.recorded, _opm.ledger_total, _opm.record_spend,
+             _opm.write_atomic) = saved
+    return refused, asked
+_lk = {"fetch": _linked_out(_opm.fetch, "OPRA_TSLA_2026-11-05"),
+       "definitions": _linked_out(_opm.definitions, "DEF_TSLA_2026-11-05")}
+ok(all(r == "refused" and "timeseries.get_range" not in a and "record_spend" not in a for r, a in _lk.values()),
+   "an OPRA purchase refuses a data folder inside the repository even when the file's name is a link out of it "
+   f"({'; '.join(f'{k}: {v[0]} after {len(v[1])} step(s)' for k, v in _lk.items())})")
+# lab/ (complete since 14 Oct; its buyer shares the private ledger with the nightly run): its own ledger reader had no
+# header check (a headerless file read as $0 spent), it wrote each file before recording the charge, and its listings
+# purchase had no repository check. Every lab purchase now goes through one path that checks the folder before pricing,
+# reads the ledger through opra_reference's checked reader and records the charge, through the one writer, first.
+_lab_saved = (_flm.LEDGER, _flm.LAB_DIR, _flm._call, _flm.ore.ROOT, _flm.ore.record_spend, _flm.ore.write_atomic)
+_lab_steps, _lab_head, _lab_order, _lab_inrepo = [], "not run", [], []
+class _LabResp:
+    content = b"x"
+    def json(self):
+        return 0.01
+def _lab_call(endpoint, data, key, tries=4):
+    _lab_steps.append(endpoint)
+    return _LabResp()
+def _lab_buy(buy, day):
+    """One lab purchase, every network and file step stubbed: how it ended."""
+    try:
+        with _ctx3.redirect_stdout(_io3.StringIO()):
+            buy(day, "SPY", "k", 1.0, False)
+        return f"{buy.__name__}: not refused"
+    except SystemExit:
+        return f"{buy.__name__}: refused"
+    except Exception as e:
+        return f"{buy.__name__}: raised {type(e).__name__}"
+try:
+    with _tfl.TemporaryDirectory() as _tdir:
+        _flm.LEDGER = Path(_tdir) / "spend.csv"
+        _flm.LEDGER.write_text("2026-10-01T00:00:00+00:00,2016-03-01,SPY-lab,50.500000\n")       # no header
+        try:
+            _flm.ledger_rows()
+            _lab_head = "trusted"
+        except SystemExit:
+            _lab_head = "refused"
+        _flm.LEDGER.write_text("utc,date,symbol,usd\n")
+        _flm.LAB_DIR, _flm._call = Path(_tdir) / "opra-lab", _lab_call
+        _flm.ore.record_spend = lambda *a, **k: _lab_steps.append("record_spend")
+        _flm.ore.write_atomic = lambda *a, **k: _lab_steps.append("write_atomic")
+        _lab_ends = [_lab_buy(b, "2016-03-01") for b in (_flm.fetch, _flm.fetch_listings)]
+        _lab_order = list(_lab_steps) + [x for x in _lab_ends if "raised" in x]
+        _lab_steps.clear()
+        _flm.ore.ROOT = Path(_tdir).resolve()          # the scratch folder stands in for the repository
+        _lab_inrepo = [_lab_buy(b, "2016-03-02") for b in (_flm.fetch, _flm.fetch_listings)]
+finally:
+    _flm.LEDGER, _flm.LAB_DIR, _flm._call, _flm.ore.ROOT, _flm.ore.record_spend, _flm.ore.write_atomic = _lab_saved
+ok(_lab_head == "refused" and _lab_order == ["metadata.get_cost", "timeseries.get_range", "record_spend", "write_atomic"] * 2,
+   "lab/ reads its ledger through the one checked reader (a headerless ledger is refused) and records each charge "
+   f"before writing its file, through the one writer (headerless: {_lab_head}; steps: {', '.join(_lab_order) or 'none'})")
+ok(_lab_inrepo == ["fetch: refused", "fetch_listings: refused"] and not _lab_steps,
+   "every lab/ purchase refuses a folder inside the repository before pricing anything "
+   f"({'; '.join(_lab_inrepo) or 'not run'}; steps run: {', '.join(_lab_steps) or 'none'})")
 # Databento's User Agreement §1.6 (read 23 Sep 2026): every redistribution, derived
 # aggregates included, credits Databento explicitly. A section publishes OPRA figures
 # when its heading names OPRA/Databento, or one line carries both the name and a

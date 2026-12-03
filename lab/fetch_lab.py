@@ -11,8 +11,6 @@ committed and pushed after.
   FRED_KEY=use-cache python lab/fetch_lab.py --day 2018-02-05 --symbols SPY,QQQ,IWM,GLD,USO --dry-run
 """
 import argparse
-import csv
-import math
 import os
 import subprocess
 import sys
@@ -55,10 +53,9 @@ def def_stem(symbol, day):
 
 
 def ledger_rows():
-    if not LEDGER.exists():
-        return []
-    with LEDGER.open(newline="") as f:
-        return list(csv.DictReader(f))
+    """The private ledger, through opra_reference's one checked reader. 3 Dec 2026 (Astra, confirmed by Vega): the lab
+    read it with a bare DictReader, so a headerless file took the first purchase as its header and read as $0 spent."""
+    return ore.ledger_rows(path=LEDGER)
 
 
 def spent_all(rows):
@@ -71,8 +68,8 @@ def spent_lab(rows):
 
 def lab_budget_ok(cost, spent):
     """(allowed, reason). Pure, so the cap is tested without spending anything. 3 Dec 2026 (Ergo, confirmed by
-    Vega): a NaN price or ledger total passed the cap (`nan > cap` is False); refused first."""
-    if not all(isinstance(x, (int, float)) and math.isfinite(x) and x >= 0 for x in (cost, spent)):
+    Vega): a NaN price or ledger total passed the cap (`nan > cap` is False); refused first, a true or false too."""
+    if not all(ore.is_money(x) for x in (cost, spent)):
         return False, f"the price ({cost!r}) or the lab's spend so far ({spent!r}) is not a finite, non-negative number"
     if spent + cost > LAB_BUDGET_USD:
         return False, f"would take lab spend to ${spent + cost:.2f}, past its ${LAB_BUDGET_USD:.2f} cap"
@@ -142,51 +139,26 @@ def commit_ledger(n, usd):
 
 
 def fetch(day, symbol, key, max_cost, dry, hhmm="14:30"):
+    """One snapshot minute's quotes, bought through _priced_buy, the one lab purchase path. 3 Dec 2026 (Astra, confirmed
+    by Vega): this had its own copy of that path, and only this copy checked the data folder."""
     if not date_ok(day):
         sys.exit(f"{day} is outside the lab's dates ({LAB_START} to {LAB_END}); refused")
-    if ore.inside_repo(LAB_DIR):
-        sys.exit("Refusing a lab data folder inside the public repository.")
-    out = LAB_DIR / f"{lab_stem(symbol, day, hhmm)}.csv"
-    if out.exists():
-        print(f"  {symbol} {day} {hhmm}: already on disk - skipped, nothing charged")
-        return 0.0
-    params = ore.request_params(symbol, ny_minute(day, hhmm))
-    try:
-        cost = float(_call("metadata.get_cost", params, key).json())
-    except Unresolvable:
-        print(f"  {symbol} {day} {hhmm}: SKIPPED - Databento lists nothing under {symbol}.OPT then; nothing charged")
-        return 0.0
-    rows = ledger_rows()
-    allowed, why = ore.budget_ok(cost, max_cost, spent_all(rows))
-    if allowed:
-        allowed, why = lab_budget_ok(cost, spent_lab(rows))
-    print(f"  {symbol} {day} {hhmm} NY: costs ${cost:.4f}; lab spent ${spent_lab(rows):.2f} of "
-          f"${LAB_BUDGET_USD:.0f}; lifetime ${spent_all(rows):.2f}: {why}")
-    if dry or not allowed:
-        return 0.0
-    body = dict(params, encoding="csv", compression="none", pretty_px="true",
-                pretty_ts="true", map_symbols="true")
-    try:
-        r = _call("timeseries.get_range", body, key)
-    except ore.NotYetHistorical as e:
-        print(f"    not yet historical ({e}); nothing charged")
-        return 0.0
-    LAB_DIR.mkdir(parents=True, exist_ok=True)
-    out.write_bytes(r.content)
-    with LEDGER_LOCK, LEDGER.open("a", newline="") as f:
-        csv.writer(f).writerow([datetime.now(timezone.utc).isoformat(timespec="seconds"), day,
-                                symbol + LAB_TAG, f"{cost:.6f}"])
-    print(f"    fetched {len(r.content):,} bytes -> {out}")
-    return cost
+    return _priced_buy(ore.request_params(symbol, ny_minute(day, hhmm)), LAB_DIR / f"{lab_stem(symbol, day, hhmm)}.csv",
+                       day, symbol + LAB_TAG, key, max_cost, dry, f"{symbol} {day} {hhmm} NY")
 
 
 def _priced_buy(params, out, day, tag, key, max_cost, dry, label):
-    """Price, check all three caps, buy, write the file and the ledger row. Returns dollars charged."""
+    """Every lab purchase: check the folder, price, check all three caps, buy, record the charge, write the file.
+    Returns dollars charged. 3 Dec 2026 (Astra, confirmed by Vega): the folder is checked before anything is priced,
+    the price goes through price_of, and the charge is recorded through opra_reference's one writer the moment it is
+    made - before the file, which came first, so a failed ledger append left a charge unrecorded."""
+    if ore.inside_repo(out.parent) or ore.inside_repo(out):
+        sys.exit("Refusing a lab data folder inside the public repository.")
     if out.exists():
         print(f"  {label}: already on disk - skipped, nothing charged")
         return 0.0
     try:
-        cost = float(_call("metadata.get_cost", params, key).json())
+        cost = ore.price_of(_call("metadata.get_cost", params, key).json())
     except Unresolvable:
         print(f"  {label}: SKIPPED - Databento cannot resolve the symbol for that date; nothing charged")
         return 0.0
@@ -205,10 +177,10 @@ def _priced_buy(params, out, day, tag, key, max_cost, dry, label):
     except ore.NotYetHistorical as e:
         print(f"    not yet historical ({e}); nothing charged")
         return 0.0
-    LAB_DIR.mkdir(parents=True, exist_ok=True)
-    out.write_bytes(r.content)
-    with LEDGER_LOCK, LEDGER.open("a", newline="") as f:
-        csv.writer(f).writerow([datetime.now(timezone.utc).isoformat(timespec="seconds"), day, tag, f"{cost:.6f}"])
+    with LEDGER_LOCK:                          # buy_days.py buys in parallel: one ledger row at a time
+        ore.record_spend(day, tag, cost, path=LEDGER)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    ore.write_atomic(out, r.content)
     print(f"    fetched {len(r.content):,} bytes -> {out}")
     return cost
 

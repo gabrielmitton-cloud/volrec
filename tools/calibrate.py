@@ -247,9 +247,10 @@ def opra_identity():
     print("\n-- the OPRA comparison against our own quotes, in OPRA's layout (H5f)")
     import contextlib, io, tempfile
     import opra_reference as o
+    name = "the OPRA comparison returns our own lift from our own quotes"
     day = next((d for d, s in reversed(o.wide_days()) if s == "USO"), None)
-    if not day:
-        print("  INFO  no wide USO day recorded yet; nothing to check against")
+    if not day:              # 3 Dec 2026 (Astra, confirmed by Vega): this was an INFO line; nothing compared is no pass
+        check(False, name, "no wide USO day in data/surface_wide.csv, so there is nothing to compare")
         return
     saved = o.DATA_DIR
     with tempfile.TemporaryDirectory() as tmp:
@@ -271,14 +272,18 @@ def opra_identity():
                 lifts = o.compare(day, "USO")
         finally:
             o.DATA_DIR = saved
+    # 3 Dec 2026 (Astra, confirmed by Vega): two empty lists compared equal and read PASS, and a missing lift crashed
+    # the line below before the FAIL was recorded. All three estimators (as registered / Cboe rule / skip) must come
+    # back on both sides; a lift missing on one side is a failure, and is printed as missing.
     worst = math.inf
-    if lifts and len(lifts["free"]) == len(lifts["OPRA"]):      # a lift missing on one side is a failure too
+    if lifts and len(lifts["free"]) == len(lifts["OPRA"]) == 3:
         worst = 0.0
         for a, b in zip(lifts["free"], lifts["OPRA"]):
             worst = worse(worst, None if a is None or b is None else abs(a - b))
-    check(worst < 1e-9, "the OPRA comparison returns our own lift from our own quotes",
+    shown = lambda v: "missing" if v is None else f"{v:+.2f}"
+    check(worst < 1e-9, name,
           f"USO {day}: as registered / Cboe rule / skip "
-          + " / ".join(f"{v:+.2f}" for v in lifts["free"]) + f"; worst difference {worst:.1e}"
+          + " / ".join(shown(v) for v in lifts["free"]) + f"; worst difference {worst:.1e}"
           if lifts else "no lift computed")
 
 
