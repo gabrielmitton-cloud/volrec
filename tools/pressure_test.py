@@ -772,12 +772,16 @@ _clast = (_c.stderr.strip().splitlines() or _c.stdout.strip().splitlines() or ["
 _CAL_MIN = 9
 _cdone = "RESULT: 0 uncalibrated instrument(s) - all calibrated" in _c.stdout.splitlines()
 _cok = _c.returncode == 0 and not _cfail and _cdone and _cpass >= _CAL_MIN
-ok(_cok,
-   f"all instruments calibrated ({_cpass} checks)" if _cok
-   else f"UNCALIBRATED: {'; '.join(_cfail)}" if _cfail
-   else f"calibrate.py stopped (exit {_c.returncode}) before naming a result: {_clast[:160]}" if _c.returncode
-   else f"calibrate.py ended short of its result ({_cpass} of at least {_CAL_MIN} checks; its RESULT line "
-        f"{'printed' if _cdone else 'missing'})")
+# The label was a different sentence on each outcome, so no audit mutant could name it (the audit needs a check's
+# line in the unbroken run and the broken one alike; calibrate-silent-exit and calibrate-check-dropped read
+# INCONCLUSIVE, 3 Dec 2026). One statement now, the outcome in brackets.
+_cdetail = (f"{_cpass} checks" if _cok
+            else f"UNCALIBRATED: {'; '.join(_cfail)}" if _cfail
+            else f"calibrate.py stopped (exit {_c.returncode}) before naming a result: {_clast[:160]}" if _c.returncode
+            else f"calibrate.py ended short of its result: {_cpass} of at least {_CAL_MIN} checks; its RESULT line "
+                 f"{'printed' if _cdone else 'missing'}")
+ok(_cok, f"every instrument is calibrated: calibrate.py names its result after at least {_CAL_MIN} checks, none "
+         f"failing ({_cdetail})")
 # 3 Dec 2026 (Ergo, confirmed here): max(0.0, nan) is 0.0, so an error that came out NaN left calibrate's worst
 # value at zero and the identity read PASS, and an inversion that found nothing was skipped. Fed a pricer that
 # returns NaN, both Black-76 identities must FAIL; fed an inversion that finds nothing, the round-trip must FAIL.
