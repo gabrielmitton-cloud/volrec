@@ -245,7 +245,7 @@ def opra_identity():
     Added 23 Sep 2026, after that tool's first version read every timestamp as local
     time and only a dry run caught it."""
     print("\n-- the OPRA comparison against our own quotes, in OPRA's layout (H5f)")
-    import contextlib, io, tempfile
+    import contextlib, io, re, tempfile
     import opra_reference as o
     name = "the OPRA comparison returns our own lift from our own quotes"
     day = next((d for d, s in reversed(o.wide_days()) if s == "USO"), None)
@@ -268,22 +268,28 @@ def opra_identity():
                 w.writerow([t.strftime("%Y-%m-%dT%H:%M:%S.000000000Z"), "", 193, 30, 1, "N", "", 0, 0,
                             bid, r["ask"], 0, 0, 0, 0, osi])
         try:
-            with contextlib.redirect_stdout(io.StringIO()):
+            with contextlib.redirect_stdout(io.StringIO()) as said:
                 lifts = o.compare(day, "USO")
         finally:
             o.DATA_DIR = saved
+    # 3 Dec 2026 (Astra's follow-up, confirmed by Vega): with no wide contract on the day, the lift is zero on both
+    # sides and the identity held over nothing. compare() prints how many wide contracts each wing compared; at least
+    # one is required.
+    wide_n = sum(int(n) for n in re.findall(r"(?:put|call) wing\s+n=(\d+)", said.getvalue()))
     # 3 Dec 2026 (Astra, confirmed by Vega): two empty lists compared equal and read PASS, and a missing lift crashed
     # the line below before the FAIL was recorded. All three estimators (as registered / Cboe rule / skip) must come
-    # back on both sides; a lift missing on one side is a failure, and is printed as missing.
+    # back on both sides; a lift missing on one side is a failure, and is printed as missing (both sides are shown
+    # since Astra's follow-up: the free side alone hid a lift missing on OPRA's).
     worst = math.inf
-    if lifts and len(lifts["free"]) == len(lifts["OPRA"]) == 3:
+    if lifts and wide_n and len(lifts["free"]) == len(lifts["OPRA"]) == 3:
         worst = 0.0
         for a, b in zip(lifts["free"], lifts["OPRA"]):
             worst = worse(worst, None if a is None or b is None else abs(a - b))
     shown = lambda v: "missing" if v is None else f"{v:+.2f}"
     check(worst < 1e-9, name,
-          f"USO {day}: as registered / Cboe rule / skip "
-          + " / ".join(shown(v) for v in lifts["free"]) + f"; worst difference {worst:.1e}"
+          f"USO {day}, {wide_n} wide contract(s) compared - as registered / Cboe rule / skip: free "
+          + " / ".join(shown(v) for v in lifts["free"]) + "; OPRA " + " / ".join(shown(v) for v in lifts["OPRA"])
+          + f"; worst difference {worst:.1e}"
           if lifts else "no lift computed")
 
 

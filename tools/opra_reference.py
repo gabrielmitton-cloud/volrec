@@ -33,12 +33,14 @@ USAGE
   python3 tools/opra_reference.py --all --dry-run                 # every wide day recorded so far
 """
 import argparse
+import contextlib
 import csv
 import math
 import os
 import re
 import statistics as st
 import sys
+import tempfile
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -160,11 +162,15 @@ def ledger_rows(path=None):
         rows = list(rd)
     # 3 Dec 2026 (Astra, confirmed by Vega): every total skipped a blank amount and added a negative or NaN one, so one
     # bad row moved every cap. Every row must be whole and its amount a finite, non-negative number (8,583 rows of the
-    # real ledger on 3 Dec: none failed; 15 were $0, which is allowed).
-    bad = [n for n, r in enumerate(rows, start=2) if None in r or None in r.values() or _amount(r["usd"]) is None]
+    # real ledger on 3 Dec: none failed; 15 were $0, which is allowed). Then (Astra's follow-up, confirmed by Vega): a
+    # row with an empty label counted toward the lifetime cap but toward no project's own cap (H7 and H8 sum their own
+    # labels), so its label must not be blank either (the real ledger has none).
+    bad = [n for n, r in enumerate(rows, start=2)
+           if None in r or None in r.values() or _amount(r["usd"]) is None or not r["symbol"].strip()]
     if bad:
-        sys.exit(f"Refusing to trust {path}: {len(bad)} row(s), first at line {bad[0]}, are not whole or carry an "
-                 f"amount that is not a finite, non-negative number. Fix the file by hand before buying anything.")
+        sys.exit(f"Refusing to trust {path}: {len(bad)} row(s), first at line {bad[0]}, are not whole, have no "
+                 f"label or carry an amount that is not a finite, non-negative number. Fix the file by hand before "
+                 f"buying anything.")
     return rows
 
 
@@ -201,13 +207,20 @@ def stale_ledger(env=None):
 
 def write_atomic(path, data):
     """Write the whole file or nothing (16 Oct bug hunt: a kill mid-write left a truncated OPRA file
-    that 'already on disk' then kept forever)."""
-    tmp = path.with_name(path.name + ".part")
-    if isinstance(data, str):
-        tmp.write_text(data)
-    else:
-        tmp.write_bytes(data)
-    os.replace(tmp, path)
+    that 'already on disk' then kept forever). 3 Dec 2026 (Astra's follow-up, confirmed by Vega): the temporary file
+    had a fixed name, the file's own plus .part, so a link planted at that name was written through - into the
+    repository, if it pointed there. It is now a new file of its own in the destination's folder, created exclusively
+    (never through a link), written through its own descriptor, then moved into place."""
+    data = data.encode() if isinstance(data, str) else data
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=path.name + ".", suffix=".part")
+    try:
+        with os.fdopen(fd, "wb") as f:
+            f.write(data)
+        os.replace(tmp, path)
+    except BaseException:
+        with contextlib.suppress(FileNotFoundError):
+            os.unlink(tmp)
+        raise
 
 
 def ledger_total():
@@ -221,12 +234,22 @@ def is_money(x):
 
 
 def price_of(reply):
-    """Databento's get_cost reply as dollars, or NaN - which every cap refuses - when it is not a plain number. 3 Dec
-    2026 (Astra, confirmed by Vega): float(reply) read a JSON `false` as $0 and stopped the run on `null`."""
+    """Databento's get_cost reply as dollars. 3 Dec 2026 (Astra, confirmed by Vega): float(reply) read a JSON `false`
+    as $0, a free purchase, and crashed on `null`. Then (Astra's follow-up, confirmed by Vega): a reply that is not a
+    number came back as NaN, which every cap refused - silently, because the private nightly turns red only on the
+    refusals its log check names. A reply that is not a finite, non-negative plain number is a fault in the price
+    service, not a price: it stops the run before anything is bought, loud as the old crash, and names only the
+    reply's type, never its content (a log is no place for provider data)."""
     if isinstance(reply, bool) or not isinstance(reply, (int, float)):
-        print(f"    the price reply was {str(reply)[:80]!r}, not a number; refused")
-        return math.nan
-    return float(reply)
+        sys.exit(f"Databento's price reply was a {type(reply).__name__}, not a number; "
+                 f"stopping before buying anything.")
+    try:
+        cost = float(reply)
+    except OverflowError:                  # an int too large for a float
+        cost = math.inf
+    if not is_money(cost):
+        sys.exit("Databento's price reply was not a finite, non-negative number; stopping before buying anything.")
+    return cost
 
 
 def budget_ok(cost, max_cost, spent):
@@ -638,6 +661,11 @@ def main():
     ap.add_argument("--max-cost", type=float, default=DEFAULT_MAX_COST, help="per-request cap, USD")
     ap.add_argument("--refetch", action="store_true", help="buy a day again even if its file is on disk")
     a = ap.parse_args()
+    # 3 Dec 2026 (Astra's follow-up, confirmed by Vega): --definitions was checked before --compare, so a run asked
+    # only to read the files on disk (--compare) bought listings when --definitions came with it. A compare-only run
+    # never buys.
+    if a.compare and a.definitions:
+        ap.error("--compare reads only what is on disk and --definitions buys listings; run them separately")
 
     pairs = ([(d, s) for d, s in wide_days() if s in a.symbols] if a.all
              else [(d, s) for d, s in monthly_days() if s in a.symbols] if a.monthly
