@@ -706,9 +706,11 @@ def main():
     # 3 Dec 2026 (Gabriel's yes): a request a cap refused ended the run with exit 0, so the private nightly - red only
     # on the refusals its log check names - stayed green on H7's and H8's caps and on a cap that is not a number. Every
     # refusal now ends the run with REFUSED_EXIT, after every request the caps allow has been made. A dry run a cap
-    # would refuse ends the same way, as the nightly's log check already fails a priced-only run.
+    # would refuse ends the same way, as the nightly's log check already fails a priced-only run. Its summary says what
+    # it priced against, nothing more: a real run skips the days already on disk (Astra's review, 3 Dec 2026).
     if refused:
-        print(f"\nREFUSED by a cap{' (priced only; a real run would refuse the same)' if a.dry_run else ''}: "
+        priced = " (priced only, against this run's ledger; a real run skips days already on disk)" if a.dry_run else ""
+        print(f"\nREFUSED by a cap{priced}: "
               f"{len(refused)} request(s), nothing bought for them; exit {REFUSED_EXIT}, so the run turns red")
         for r in refused:
             print(f"  {r}")

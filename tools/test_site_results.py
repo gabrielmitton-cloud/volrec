@@ -399,6 +399,15 @@ check("H3: the disclosure written twice is refused, never read from its first co
 _h3other = got(lambda: SR.h3_record(mut(H3N, "** H3c's pooled test", "** H5e's pooled test"))) or {}
 check("H3: a disclosure about another hypothesis's test is not read as H3c's",
       "c_disclosed" in _h3other and _h3other["c_disclosed"] is None)
+# 3 Dec 2026 (Astra's review): the note was read from anywhere in the file, so a sole copy moved into the adjustment log
+# still reached the page as standing beside the reading of record; and every case above dates it 3 Dec 2026, so a date
+# typed into the generator would have passed them (the ledger's own case for another date is below).
+H3M = mut(H3, "\n## Adjustment log", "\n## Adjustment log\n" + H3_NOTE)
+check("H3: the disclosure standing anywhere but beside the reading of record (moved into the adjustment log) is "
+      "refused, never read as if it stood there", raises(lambda: SR.h3_record(H3M), "outside"))
+H3J = mut(H3N, "Disclosed 3 Dec 2026", "Disclosed 4 Jan 2027")
+check("H3: a disclosure dated 4 Jan 2027 is read with that date",
+      (got(lambda: SR.h3_record(H3J)) or {}).get("c_disclosed") == "4 Jan 2027")
 
 # ---------------- H5e ----------------
 # Astra's follow-up, 13 Nov 2026: H5e's FINAL block was read by the poster's parser and nothing held it to its rule
@@ -617,6 +626,10 @@ check("the ledger's H3 row ends with the dated disclosure after Benjamini-Hochbe
       "not by date as the project's rule asks; disclosed 3 Dec 2026, the verdict stands"
       and _resn.get("H3", {}).get("ev", [""])[0] == LEDGER["H3"]["ev"][0]
       and {k: v for k, v in _resn.items() if k != "H3"} == {k: v for k, v in LEDGER.items() if k != "H3"})
+_resj = got(lambda: json.loads(SR.ledger(dict(rec, h3=SR.h3_record(H3J)))[len("const RESULTS = "):-1])) or {}
+check("...and a disclosure dated 4 Jan 2027 reaches the ledger with that date, never one the generator holds",
+      _resj.get("H3", {}).get("ev", ["", ""])[1] == LEDGER["H3"]["ev"][1] + ". H3c's pooled test clusters by fund, "
+      "not by date as the project's rule asks; disclosed 4 Jan 2027, the verdict stands")
 _ev = lambda k, i: RES.get(k, {}).get("ev", ["", ""])[i] if isinstance(RES.get(k, {}).get("ev"), list) else ""
 check("H3's row: tested and holding, with the pooled figure, its readings and days as recorded",
       RES.get("H3", {}).get("st") == ["tested", "Tested, holds"] and "0.708" in _ev("H3", 0)

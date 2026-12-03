@@ -230,11 +230,19 @@ def h3_record(text):
            # The bar is "under 1.0", so a fund at or over 1.0 is over it: a comparison, not a new figure.
            "over": [f for f in FUNDS if float(per[f][0]) >= HS.H3A_BAR]}
     _finite(who, rec["mae"], rec["mean"], rec["slope"], rec["t"], rec["p"], *(x for f in FUNDS for x in per[f]))
-    # The disclosure stands beside the block, not in it: read from the whole file, once or not at all.
-    notes = H3_C_DISCLOSED.findall(_flat(text))
-    if len(notes) > 1:
-        raise Unrecognised(f"{who}: its disclosure about H3c's clusters is written {len(notes)} times; the page "
+    # The disclosure stands beside the block, not in it: read once or not at all, and only from the reading of record's
+    # own section (its mark to the next "## " heading). 3 Dec 2026 (Astra's review): it was read from the whole file,
+    # so a sole copy moved into the adjustment log reached the page as if it stood beside the reading of record.
+    i = text.find(MARK_H3)
+    j = text.find("\n## ", i)
+    everywhere = H3_C_DISCLOSED.findall(_flat(text))
+    notes = H3_C_DISCLOSED.findall(_flat(text[i:] if j < 0 else text[i:j]))
+    if len(everywhere) > 1:
+        raise Unrecognised(f"{who}: its disclosure about H3c's clusters is written {len(everywhere)} times; the page "
                            "reads it exactly once - it will not guess.")
+    if len(notes) != len(everywhere):
+        raise Unrecognised(f"{who}: its disclosure about H3c's clusters stands outside the reading of record's section; "
+                           "the page reads it only there - it will not guess.")
     rec["c_disclosed"] = notes[0] if notes else None
     problems = _h3_contradictions(rec)
     if problems:

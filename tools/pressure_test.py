@@ -2707,23 +2707,26 @@ ok(_cd_said == "refused (exit 2)" and not _cd_steps,
 # caps allow has been made, and names what was refused; a dry run a cap would refuse exits 3 too, as the nightly's log
 # check already fails a priced-only run. Each case runs main() on one synthetic day with Databento stubbed.
 def _cap_run(argv, price, spent=0.0, h7_spent=0.0, h8_spent=0.0):
-    """opra_reference.main() for one synthetic day, every outside step stubbed: how it ended, its steps, its output."""
+    """opra_reference.main() for synthetic days, every outside step stubbed: how it ended, its steps, its output.
+    `price` is one price for every request or {fund: price}; each step names its fund (3 Dec 2026, Astra's review)."""
     steps, buf = [], _ion.StringIO()
     saved = (sys.argv, _opm.api_key, _opm.call, _opm.ledger_total, _opm.record_spend, _opm.write_atomic,
              _opm.check_listed, _opm.DATA_DIR, _opm.stale_ledger, _opm.recorded, _opm.monthly_recorded,
              _opm.monthly_days, _opm.monthly_spent, _opm.h8_days, _opm.h8_spent, _opm.h8_trims)
     def fake_call(endpoint, data, key, method="post", _fn=None):
-        steps.append(endpoint)
+        fund = str((data or {}).get("symbols", "")).split(".")[0]
+        steps.append(endpoint if endpoint == "metadata.list_schemas" else f"{endpoint} {fund}")
         return {"metadata.list_schemas": _RT(200, data=[_opm.SCHEMA]),
-                "metadata.get_cost": _RT(200, data=price)}.get(endpoint, _PriceResp(200, data=None))
+                "metadata.get_cost": _RT(200, data=price.get(fund) if isinstance(price, dict) else price)
+                }.get(endpoint, _PriceResp(200, data=None))
     day = [("2026-11-05", "TSLA")]
     with _tfl.TemporaryDirectory() as tdir:
         try:
             sys.argv = ["opra_reference.py"] + argv
             _opm.api_key, _opm.call, _opm.DATA_DIR = (lambda: "k"), fake_call, Path(tdir)
             _opm.ledger_total, _opm.stale_ledger = (lambda: spent), (lambda *a, **k: False)
-            _opm.record_spend = lambda *a, **k: steps.append("record_spend")
-            _opm.write_atomic = lambda *a, **k: steps.append("write_atomic")
+            _opm.record_spend = lambda d, s, *a, **k: steps.append(f"record_spend {s}")
+            _opm.write_atomic = lambda out, *a, **k: steps.append(f"write_atomic {Path(out).stem}")
             _opm.check_listed = lambda *a, **k: steps.append("check_listed")
             _opm.recorded = _opm.monthly_recorded = lambda d, s: [{"quote_time": "2026-11-05T19:40:31Z"}]
             _opm.monthly_days, _opm.h8_days = (lambda: day), (lambda: day)
@@ -2740,6 +2743,27 @@ def _cap_run(argv, price, spent=0.0, h7_spent=0.0, h8_spent=0.0):
              _opm.check_listed, _opm.DATA_DIR, _opm.stale_ledger, _opm.recorded, _opm.monthly_recorded,
              _opm.monthly_days, _opm.monthly_spent, _opm.h8_days, _opm.h8_spent, _opm.h8_trims) = saved
     return said, steps, buf.getvalue()
+def _cap_summary(out):
+    """The lines of the run's closing refusal summary, from its REFUSED line on ([] when there is none)."""
+    return out[out.find("REFUSED"):].splitlines() if "REFUSED" in out else []
+def _entry_status(ret):
+    """The exit status opra_reference's own `if __name__ == "__main__":` block gives the process when main() returns
+    `ret` (3 Dec 2026, Astra's review: the check called main() directly, so an entry point that dropped main()'s
+    status - the process exiting 0 - passed it)."""
+    guards = [n for n in _ast.parse(Path(_opm.__file__).read_text()).body if isinstance(n, _ast.If)
+              and _ast.unparse(n.test) in ("__name__ == '__main__'", '__name__ == "__main__"')]
+    if len(guards) != 1:
+        return f"{len(guards)} entry points"
+    class _Sys:
+        @staticmethod
+        def exit(code=0):
+            raise SystemExit(code)
+    try:
+        exec(compile(_ast.Module(body=guards[0].body, type_ignores=[]), "opra_reference.py", "exec"),
+             {"main": lambda: ret, "sys": _Sys, "__name__": "__main__"})
+    except SystemExit as e:
+        return e.code
+    return 0                                    # the block ended without an exit status: the process exits 0
 _D, _CAPS = ["--date", "2026-11-05", "--symbols", "TSLA"], ["--max-cost", "0.50"]
 _cap_refused = {   # case -> (arguments, price, spend so far, H7's, H8's, the reason the summary must name)
     "per-request": (_D + _CAPS, 0.60, 0.0, 0.0, 0.0, "over the per-request cap"),
@@ -2750,22 +2774,45 @@ _cap_refused = {   # case -> (arguments, price, spend so far, H7's, H8's, the re
     "listings": (_D + _CAPS + ["--definitions"], 0.60, 0.0, 0.0, 0.0, "over the per-request cap"),
     "a dry run": (_D + _CAPS + ["--dry-run"], 0.60, 0.0, 0.0, 0.0, "over the per-request cap")}
 _BUY = ("timeseries.get_range", "record_spend", "write_atomic")
+def _buys(st):
+    return [x for x in st if x.startswith(_BUY)]
 _cap_bad = []
 for _k, (_argv, _price, _sp, _s7, _s8, _why) in _cap_refused.items():
     _s, _st, _out = _cap_run(_argv, _price, _sp, _s7, _s8)
-    _tail = _out[_out.find("REFUSED"):] if "REFUSED" in _out else ""
-    if _s != "exit 3" or any(x in _st for x in _BUY) or "metadata.get_cost" not in _st or _why not in _tail:
-        _cap_bad.append(f"{_k}: {_s}, bought {[x for x in _st if x in _BUY]}, summary {'names' if _why in _tail else 'misses'} "
+    _tail = _cap_summary(_out)
+    if (_s != "exit 3" or _buys(_st) or "metadata.get_cost TSLA" not in _st
+            or not any(x.startswith("  TSLA 2026-11-05") and _why in x for x in _tail)):
+        _cap_bad.append(f"{_k}: {_s}, bought {_buys(_st)}, summary {'names' if any(_why in x for x in _tail) else 'misses'} "
                         f"the reason")
-for _k, (_argv, _bought) in {"within every cap": (_D + _CAPS, True), "H8 within its cap": (["--h8"] + _CAPS, True),
-                             "a dry run within the cap": (_D + _CAPS + ["--dry-run"], False)}.items():
+# One run of three requests - refused, allowed, refused: the allowed one is bought once (a range request, then the
+# ledger, then the file), the run goes on past each refusal, and the summary names both refusals by fund and date.
+_s, _st, _out = _cap_run(["--date", "2026-11-05", "--symbols", "TSLA", "USO", "SPY"] + _CAPS,
+                         {"TSLA": 0.60, "USO": 0.01, "SPY": 0.70})
+_tail = _cap_summary(_out)
+_named = {f: [x for x in _tail if x.startswith(f"  {f} 2026-11-05: ")] for f in ("TSLA", "USO", "SPY")}
+if (_s != "exit 3" or _buys(_st) != ["timeseries.get_range USO", "record_spend USO", "write_atomic OPRA_USO_2026-11-05"]
+        or "metadata.get_cost SPY" not in _st or not _tail or "2 request(s)" not in _tail[0]
+        or [len(_named[f]) for f in ("TSLA", "USO", "SPY")] != [1, 0, 1]
+        or not all("over the per-request cap" in x for f in ("TSLA", "SPY") for x in _named[f])):
+    _cap_bad.append(f"a batch (refused, allowed, refused): {_s}, bought {_buys(_st)}, summary {_tail[:3]}")
+for _k, (_argv, _want) in {
+        "within every cap": (_D + _CAPS, ["timeseries.get_range TSLA", "record_spend TSLA",
+                                          "write_atomic OPRA_TSLA_2026-11-05"]),
+        "H8 within its cap": (["--h8"] + _CAPS, ["timeseries.get_range TSLA", "record_spend TSLA-h8",
+                                                 "write_atomic OPRA_TSLA_2026-11-05"]),
+        "a dry run within the cap": (_D + _CAPS + ["--dry-run"], [])}.items():
     _s, _st, _out = _cap_run(_argv, 0.01, 1.0, 0.0, 1.0)
-    if _s != "exit 0" or all(x in _st for x in _BUY) != _bought or "REFUSED" in _out:
+    if _s != "exit 0" or _buys(_st) != _want or "metadata.get_cost TSLA" not in _st or "REFUSED" in _out:
         _cap_bad.append(f"{_k} (a control): {_s}, steps {', '.join(_st)}")
+_ep = (_entry_status(3), _entry_status(0))
+if _ep != (3, 0):
+    _cap_bad.append(f"the entry point: main() returning 3 / 0 gives the process {_ep[0]} / {_ep[1]}")
 ok(not _cap_bad,
-   "every purchase a cap refuses turns the run red: opra_reference exits 3 and names it, nothing bought or charged "
-   "(per-request, lifetime, H7's, H8's, a cap that is not a number, listings, a dry run); within every cap it buys, or "
-   f"prices, and exits 0 ({'; '.join(_cap_bad[:4]) or f'{len(_cap_refused)} refused, 3 controls clean'})")
+   "every purchase a cap refuses turns the run red: opra_reference exits 3, through its own entry point, and names each "
+   "refusal by fund and date; nothing refused is bought or charged (per-request, lifetime, H7's, H8's, a cap that is "
+   "not a number, listings, a dry run); in one run the requests the caps allow are still made, once each; within every "
+   "cap it buys (the data, then the ledger, then the file) or, priced only, asks for the price alone, and exits 0 "
+   f"({'; '.join(_cap_bad[:4]) or f'{len(_cap_refused)} refused, a batch, the entry point and 3 controls clean'})")
 # lab/ (complete since 14 Oct; its buyer shares the private ledger with the nightly run): its own ledger reader had no
 # header check (a headerless file read as $0 spent), it wrote each file before recording the charge, and its listings
 # purchase had no repository check. Every lab purchase now goes through one path that checks the folder before pricing,

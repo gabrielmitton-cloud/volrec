@@ -1015,6 +1015,21 @@ check("a zero-byte day file counts as in for the wait, so on 30 Jan the reading 
       and txt.count("(OPRA file empty)") == 1)
 if msg:
     print(f"        the reading said: {msg[:160]}")
+# 3 Dec 2026 (Astra's review of the guard above): when every due file is empty, no fund has a measured day and the
+# reading refuses before any fund's lines are printed - so the refusal itself must name the empty files.
+troot, topra = window_tree({("SPY", D7): "empty"})
+code, txt, msg = run_tree(troot, topra, date(2027, 1, 30))
+check("the only window file is zero bytes: the reading refuses (no measured day), and the refusal names the empty file "
+      "with its reason - on disk, so in for the wait, but no reading",
+      code is None and msg is not None and "no fund has a measured day" in msg
+      and f"OPRA files empty (on disk, so in for the wait, but no reading): 1 (SPY {D7})." in msg)
+if code is not None or not msg or "OPRA files empty" not in msg:
+    print(f"        the reading said: {(msg or txt)[-220:]}")
+troot, topra = window_tree({("SPY", D7): None})
+code, txt, msg = run_tree(troot, topra, date(2027, 2, 12))
+check("...and a refusal with no empty file says nothing about empty files (12 Feb, the one file missing: it is named "
+      "as not on disk instead)", code is None and msg is not None and "no fund has a measured day" in msg
+      and f"OPRA files not on disk: 1 of 1 (SPY {D7})." in msg and "OPRA files empty" not in msg)
 
 print(f"\n{len(fails)} failure(s)")
 sys.exit(1 if fails else 0)

@@ -118,10 +118,11 @@ show equivalence.
 ## Instrument readiness
 
 (PROTOCOL.md, step 2.)
-- **Finished Wed 2 Dec 2026**: the window, the reading (`--window`), and items 5 and 7 over the window. The cold
-  re-read is due on the day of registration, at least one calendar day later.
-- **Known-answer tests.** `tools/test_h8.py`, 128 cases (49 until 2 Dec; 87 before the outside review that day; 110
-  before its follow-up):
+- **Finished Wed 2 Dec 2026**: the window, the reading (`--window`), and items 5 and 7 over the window; last changed
+  Thu 3 Dec (the empty-file guard, in the adjustment log). The cold re-read is due on the day of registration, at least
+  one calendar day after that last change.
+- **Known-answer tests.** `tools/test_h8.py`, 131 cases (49 until 2 Dec; 87 before the outside review that day; 110
+  before its follow-up; 128 before 3 Dec's empty-file cases):
   identical quotes give a gap of exactly 0; a uniform 2-cent OPRA premium reads with the right sign; stale quotes are
   handled both ways; n_eff, the smallest detectable effect and the two one-sided tests against hand-computed values;
   the lag rule; fixed-b against t at
@@ -142,7 +143,9 @@ show equivalence.
   a calendar read once, a refused empty reading naming the files still missing, each outside source counted apart
   (the rate, the free inventory, the fund-days), the command line's own dispatch, item 5's fixture with nanosecond
   stamps and a contract whose swap would show, item 7's two orders told apart, and two funds of different length
-  reaching the null with their own T and lag. `tools/test_h8_index.py`, 57 cases (47 before the review, 55 before its
+  reaching the null with their own T and lag. On 3 Dec: a day file of zero bytes (a purchase that came back empty) in
+  for the wait but not measured, named "OPRA file empty" among the days not measured and, when no fund has a measured
+  day, in the refusal itself. `tools/test_h8_index.py`, 57 cases (47 before the review, 55 before its
   follow-up, 56 before the 3 Dec fix) on synthetic files in Databento's index layout.
 - **Real-format fixtures.** Databento's own header and padded OSI symbols, a BLANK for no bid; the free surface's own
   columns and number formats (moneyness to six places, whole days, a blank vega, a zero bid written "0",
@@ -166,7 +169,8 @@ show equivalence.
   -calendar-one-pass, -nonfinite-feed-unnamed, -absent-hides-nonfinite, -inventory-read-early,
   -cli-window-runs-calibration and -cli-unknown-flag-runs, with six re-aimed at the lines it rewrote
   (h8-window-ignored, h8-window-one-feed-day, h8-window-nonfinite-kept, h8-descriptive-pilot-days,
-  h8index-one-feed-day, h8index-nonfinite-estimate); and on 3 Dec, h8index-uncovered-hides-estimate: 89 in all.
+  h8index-one-feed-day, h8index-nonfinite-estimate); and on 3 Dec, h8index-uncovered-hides-estimate, h8-zero-byte-read,
+  h8-empty-unnamed and h8-empty-reading-hides-empty: 92 in all.
   *(The auditor's full count goes here at registration.)*
 - **Data in hand.** OPRA for all eight funds every recorded day since 9 Oct 2026: $4.45 of H8's $15.00 cap spent by
   30 Nov, about $0.13 a trading day lately, so about $5 more to 29 Jan; the lifetime total was $88.02 of $120 on
@@ -283,6 +287,14 @@ its band or the rate; items 5, 6 and 7 as evidence for or against H8 (they descr
   8, 9 and 10 above say so (item 10: the index reading runs on or after Sat 30 Jan 2027, as its gate already did). No
   bound, window, minimum, lag, draw count or estimator changed; the calibration report printed the same, byte for
   byte, before and after.
+- **Thu 3 Dec 2026, before any window data existed - an empty day file.** A purchase that comes back empty leaves a
+  file of zero bytes, and the reader stopped on it with a traceback (`StopIteration` in the shared loader) instead of
+  reading on. Such a file still counts as in for item 9's wait (file presence alone decides, as written); its day is
+  not measured and is named "OPRA file empty" among the days not measured, and in the refusal itself when no fund
+  has a measured day (Astra's review of the fix, the same day). Found by an outside reader (Amazon's Ergo) on 2 Dec;
+  decided by Vega under Gabriel's go-ahead (his to veto). The shared loader, which H5f and H7 also read, is
+  unchanged. No bound, window, minimum, lag, draw count or estimator changed; the calibration report printed the same,
+  byte for byte, before and after (29 lines, the same sha256, on the pilot days on this Mac).
 
 ## Result
 
@@ -303,8 +315,8 @@ its band or the rate; items 5, 6 and 7 as evidence for or against H8 (they descr
    recorded; or pause it from 7 Dec to 29 Jan (an edit to the private nightly run, on a weekend). *Recommended: keep
    it, as written.*
 5. **Freeze on OSF** before Mon 7 Dec (your browser; I will give click-by-click steps).
-6. **The site** still says "1 December to 29 January ... registered before its window opens" (`index.html`). I will
-   show you a preview and a screenshot of the corrected line.
+6. **The site** said "1 December to 29 January ... registered before its window opens" (`index.html`). *Done 3 Dec
+   (your yes to the preview):* it now reads 7 December to 29 January, with a dated correction beside it.
 7. **The matching rule** (an outside review, 3 Dec). Item 3 takes OPRA's record nearest T within 120 s, so when the
    record for T's own minute is missing, a record up to two minutes after T can be taken. H5f and H7 used the same
    rule; how often H8 would take a later record has not been measured. *Recommended: keep it as written*, the rule

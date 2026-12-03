@@ -517,6 +517,12 @@ def window_main(today=None, reps=H8_REPS):
     groups = window_reading(days, why_absent=absent)
     still = (f"OPRA files not on disk: {len(gone)} of {len(due)} (" + ", ".join(f"{s} {d}" for s, d in sorted(gone))
              + ")." if gone else f"All {len(due)} window fund-days' OPRA files are on disk.")
+    # 3 Dec 2026 (Astra's review): with every due file empty, the refusal below comes before any fund's lines, so it
+    # names the empty files itself.
+    empty = [(s, d) for s, d in due if absent(s, d) == "OPRA file empty"]
+    if empty:
+        still += (f" OPRA files empty (on disk, so in for the wait, but no reading): {len(empty)} ("
+                  + ", ".join(f"{s} {d}" for s, d in empty) + ").")
     if not any(g["gaps"] for g in groups.values()):
         raise SystemExit("h8_quotes --window: no fund has a measured day in H8's window (is VOLREC_DATABENTO_DIR "
                          "set?); an empty reading is not 0 of 8 - nothing to report. " + still)
