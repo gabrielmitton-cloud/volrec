@@ -144,7 +144,7 @@
         </div>
       </div>
       <figcaption class="fig-cap">
-        <p>Absolute gap between the model-free estimate and Cboe's index, in volatility points, at the three strike bands calibrated on 11 September. The worst reading at ±10% and at ±30% was USO. The model line is computed, not fitted.</p>
+        <p>Absolute gap between the model-free estimate and Cboe's index, in volatility points, at the three strike bands calibrated on 11 September. The worst reading at ±10% and at ±30% was USO. The model line is computed, not fitted. <i>Clarified 3 December 2026: the chart draws sizes. In the table beneath it, the mean is of absolute gaps, while the worst reading and the model keep their sign: negative means the estimate sat below Cboe's index.</i></p>
         <div class="src">Measured: <a href="https://github.com/gabrielmitton-cloud/volrec/blob/main/hypotheses/2026-09-12-h3-free-data-model-free.md">hypotheses/H3</a>, calibration table.<br>Model: <a href="https://github.com/gabrielmitton-cloud/volrec/blob/main/tools/volrec.js">tools/volrec.js</a>, OVX close of 58.92.</div>
       </figcaption>
     </figure>
@@ -169,12 +169,12 @@
           <tr><td>15 Sep</td><td>USO</td><td>40</td><td>0.64*</td><td>–</td><td>–</td></tr>
           <tr><td>18 Sep</td><td>USO</td><td>97</td><td>0.25</td><td>0.07</td><td>0.40</td></tr>
           <tr><td>22 Sep</td><td>USO</td><td>113</td><td>0.39</td><td>0.06</td><td>0.00</td></tr>
-          <tr><td>22 Sep</td><td>TSLA</td><td>98</td><td>0.87*</td><td>1.00</td><td>1.00</td></tr>
+          <tr><td>22 Sep</td><td>TSLA</td><td>98</td><td>0.87*</td><td>1.00*</td><td>1.00*</td></tr>
           <tr><td>23 Sep</td><td>USO</td><td>133</td><td>0.31</td><td>0.00</td><td>0.19</td></tr>
-          <tr><td>23 Sep</td><td>TSLA</td><td>87</td><td>0.28</td><td>0.50</td><td>0.83</td></tr>
+          <tr><td>23 Sep</td><td>TSLA</td><td>87</td><td>0.28</td><td>0.50</td><td>0.83*</td></tr>
         </tbody>
       </table></div>
-      <p class="src">* Over half a spread. Both coincide with the underlying moving between the two snapshots, and TSLA's options trade a cent or two wide, so a one-cent difference counts as a whole spread. Far strikes lie beyond ±30% of spot and were recorded from 18 September. On 23 September the two captures were under five minutes apart; the rows show the recorder's nearer expiry, and its second expiry agrees (0.20 for both underlyings). Three rows were corrected on 11 November 2026 for the spreadsheet-reader bug fixed on 17 October, which had dropped some put rows: 22 Sep USO first read 107 contracts and 0.09 on far puts, 23 Sep USO 0.01 on far puts, and 23 Sep TSLA 86 contracts and 0.33 on far puts.</p>
+      <p class="src">* Over half a spread. Both coincide with the underlying moving between the two snapshots, and TSLA's options trade a cent or two wide, so a one-cent difference counts as a whole spread. Far strikes lie beyond ±30% of spot and were recorded from 18 September. On 23 September the two captures were under five minutes apart; the rows show the recorder's nearer expiry, and its second expiry agrees (0.20 for both underlyings). Three rows were corrected on 11 November 2026 for the spreadsheet-reader bug fixed on 17 October, which had dropped some put rows: 22 Sep USO first read 107 contracts and 0.09 on far puts, 23 Sep USO 0.01 on far puts, and 23 Sep TSLA 86 contracts and 0.33 on far puts. <i>Corrected 3 December 2026, beside the original: three far-strike readings over half a spread had no star and now carry one (22 Sep TSLA, far puts and far calls; 23 Sep TSLA, far calls). "Both" above refers to the two starred readings inside ±30%.</i></p>
       <div class="src">Source: Bloomberg Finance L.P. Derived aggregates only: no Bloomberg quote, price or implied volatility is reproduced here, and none is stored in this repository.</div>
     </div>
     <div class="prose" style="margin-top:28px">
@@ -330,7 +330,7 @@
     <h2>What comes next</h2>
     <ul class="limits">
       <li><b>12 and 13 November 2026.</b> H5e and H7 were read once, in wording fixed before the data, by the unattended workflow. Their results are in the ledger above, failures included.</li>
-      <li><b>1 December to 29 January.</b> A confirmatory test of the free feed's quotes against the consolidated feed across all eight recorded funds, written down under the project's research protocol and registered before its window opens.</li>
+      <li><b>7 December to 29 January.</b> A confirmatory test of the free feed's quotes against the consolidated feed across all eight recorded funds, written down under the project's research protocol and registered before its window opens. <i>Corrected 3 December 2026: the window was first set to open on 1 December; it moved because the registration had not yet been made.</i></li>
       <li><b>February 2027.</b> The write-up, failures included.</li>
     </ul>
   </section>
@@ -817,7 +817,7 @@
         { v: String(r.n), k: "independent windows" }]]);
     });
   });
-  table($("forest-table"), ["pair", "N", "mean premium", "t", "p"], H1s.map(r => [r.pair, r.n, V.sgn(r.mean, 2), r.t.toFixed(2), r.p.toFixed(4)]));
+  table($("forest-table"), ["pair", "N", "mean premium", "t", "p"], H1s.map(r => [r.pair, r.n, V.sgn(r.mean, 2), r.t.toFixed(2), r.p < 0.0001 ? "< 0.0001" : r.p.toFixed(4)]));
 
   /* ------------------------------------------------------------ the ledger */
 
@@ -831,7 +831,7 @@
       : surf.h4ready ? ["ready", "Testable now", surf.h4] : ["waiting", "Waiting for data", surf.h4 || surf.msg];
     // H3, H5e, H7 and the timing measurement are generated from their hypothesis files by tools/site_results.py
     // (13 Nov 2026): edit the records and re-run it, never the figures here (the pressure test compares them).
-    /* results:ledger */const RESULTS = {"H3": {"st": ["tested", "Tested, holds"], "ev": ["0.708 mean absolute gap over 205 readings on 41 days, against a 1.0 limit: the reading of record, to 11 Nov 2026", "H3b and H3c hold; H3a holds for 4 of 5 funds after Benjamini-Hochberg, and crude oil (USO) reads 1.767"]}, "H5": {"st": ["tested", "Partly tested; H5e fails"], "ev": "H5e FAILS at its final reading: 0.91 against a 0.5 bar; closer than the registered estimate on 26 of 35 days"}, "H7": {"st": ["tested", "Tested; H7a fails, H7b holds"], "ev": ["H7a FAILS: the free and full-market rebuilds differ by 0.316 on oil and 0.034 on gold, over 24 days (bar 0.25 each)", "H7b holds: gold's free rebuild sits 0.172 from GVZ's close (bar 0.30). On the strikes both feeds carry, oil's rebuilds differ by 0.132: a companion reading, not the test"]}, "timing": {"st": ["tested", "Read once, descriptive"], "ev": ["At the snapshot minute, Cboe's method on the full market's quotes sits 0.021 points from OVX and 0.010 from GVZ", "the indices then move a mean absolute 0.630 (OVX) and 0.207 (GVZ) before the close; 16 days, 21 Oct to 11 Nov 2026"]}};/* /results:ledger */
+    /* results:ledger */const RESULTS = {"H3": {"st": ["tested", "Tested, holds"], "ev": ["0.708 mean absolute gap over 205 readings on 41 days, against a 1.0 limit: the reading of record, to 11 Nov 2026", "H3b and H3c hold; H3a holds for 4 of 5 funds after Benjamini-Hochberg, and crude oil (USO) reads 1.767. H3c's pooled test clusters by fund, not by date as the project's rule asks; disclosed 3 Dec 2026, the verdict stands"]}, "H5": {"st": ["tested", "Partly tested; H5e fails"], "ev": "H5e FAILS at its final reading: 0.91 against a 0.5 bar; closer than the registered estimate on 26 of 35 days"}, "H7": {"st": ["tested", "Tested; H7a fails, H7b holds"], "ev": ["H7a FAILS: the free and full-market rebuilds differ by 0.316 on oil and 0.034 on gold, over 24 days (bar 0.25 each)", "H7b holds: gold's free rebuild sits 0.172 from GVZ's close (bar 0.30). On the strikes both feeds carry, oil's rebuilds differ by 0.132: a companion reading, not the test"]}, "timing": {"st": ["tested", "Read once, descriptive"], "ev": ["At the snapshot minute, Cboe's method on the full market's quotes sits 0.021 points from OVX and 0.010 from GVZ", "the indices then move a mean absolute 0.630 (OVX) and 0.207 (GVZ) before the close; 16 days, 21 Oct to 11 Nov 2026"]}};/* /results:ledger */
     const rows = [
       ["H1", "The volatility risk premium is positive on the Cboe index family, 2016 to 2026.", "6 Sep 2026", ["tested", "Tested, holds"], ["9 of 11 pairs survive FDR control (8 under the stricter Benjamini-Yekutieli)", "VIX/SPY t = 5.14, weakest survivor adj p = 0.019 (0.059 under BY)"], "2026-09-06-h1-vrp-long-sample.md"],
       ["H2", "The premium is better measured in variance than in volatility, following Carr and Wu (2009).", "9 Sep 2026", ["tested", "Tested, not adopted"], ["log variance t = 16.26", "volatility 9.28, raw variance 2.14"], "2026-09-09-h2-variance-formulation.md"],

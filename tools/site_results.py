@@ -90,6 +90,12 @@ H3_C = re.compile(r"- \*\*H3c (HOLDS|FAILS):\*\* pooled slope of the absolute ga
                   r"([+-]\d+\.\d{4}) per point, t (-?\d+\.\d{2}), one-sided p (\d\.\d{4}) \(")
 H3_BH = re.compile(r"H3a holds on (\d) of 5, and H3c's slope is positive and significant on (\d) of 5\.")
 H3_PER = re.compile(r"\b(GLD|IWM|QQQ|SPY|USO) (\d+\.\d{3}), (\d\.\d{4}); ([+-]\d+\.\d{4}), (\d\.\d{4})\.")
+# 3 Dec 2026 (Ergo's review, confirmed by Vega): the dated note H3's file carries beside the reading of record - H3c's
+# pooled test clusters on the five funds, not on date as the project's pooling rule (hypotheses/README.md, rule 5)
+# asks. The ledger repeats it with the file's own date; no figure or verdict changes.
+H3_C_DISCLOSED = re.compile(r"\*\*Disclosed (\d{1,2} [A-Z][a-z]{2} \d{4}), beside the reading of record above "
+                            r"\([^)]*\); no number or verdict changes\.\*\* H3c's pooled test clusters on the five "
+                            r"underlyings")
 
 COMP_MATCHED = re.compile(r"the two replicas differ by a mean absolute (\d+\.\d{3}) points for USO and (\d+\.\d{3}) "
                           r"for GLD, over (\d+) days each, against the registered (\d+\.\d{3}) and (\d+\.\d{3}) on "
@@ -224,6 +230,12 @@ def h3_record(text):
            # The bar is "under 1.0", so a fund at or over 1.0 is over it: a comparison, not a new figure.
            "over": [f for f in FUNDS if float(per[f][0]) >= HS.H3A_BAR]}
     _finite(who, rec["mae"], rec["mean"], rec["slope"], rec["t"], rec["p"], *(x for f in FUNDS for x in per[f]))
+    # The disclosure stands beside the block, not in it: read from the whole file, once or not at all.
+    notes = H3_C_DISCLOSED.findall(_flat(text))
+    if len(notes) > 1:
+        raise Unrecognised(f"{who}: its disclosure about H3c's clusters is written {len(notes)} times; the page "
+                           "reads it exactly once - it will not guess.")
+    rec["c_disclosed"] = notes[0] if notes else None
     problems = _h3_contradictions(rec)
     if problems:
         raise Unrecognised(f"{who}: " + "; ".join(problems) + " - the page will not guess.")
@@ -436,6 +448,9 @@ def ledger(rec):
     bc = (f"H3b and H3c {h3['b'].lower()[:-1]}" if h3["b"] == h3["c"]
           else f"H3b {h3['b'].lower()}, H3c {h3['c'].lower()}")
     over = "".join(f", and {NAME[f]} ({f}) reads {h3['per'][f][0]}" for f in h3["over"])
+    if h3.get("c_disclosed"):
+        over += (f". H3c's pooled test clusters by fund, not by date as the project's rule asks; disclosed "
+                 f"{h3['c_disclosed']}, the verdict stands")
     h7_days = h7["uso_n"] if h7["uso_n"] == h7["gld_n"] else f"{h7['uso_n']} and {h7['gld_n']}"
     o, g = tm["r"][("H7 OPRA replica", "OVX")], tm["r"][("H7 OPRA replica", "GVZ")]
     res = {

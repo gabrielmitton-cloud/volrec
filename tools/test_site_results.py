@@ -383,6 +383,22 @@ check("H3: a slope of 309 digits (infinite as a number) is refused",
       raises(lambda: SR.h3_record(mut(H3, "level +0.0455 per", "level +" + "9" * 309 + ".0455 per")), "finite"))
 check("H3: a t of 400 digits is refused",
       raises(lambda: SR.h3_record(mut(H3, "t 20.51,", "t " + "9" * 400 + ".51,")), "finite"))
+# 3 Dec 2026 (Ergo's review, confirmed by Vega): H3's file discloses, beside the reading of record, that H3c's pooled
+# test clusters on the five funds, not on date as the project's pooling rule asks. The ledger says so with the date
+# the file gives, read from the file, never typed; a second copy is refused like any other repeated statement.
+H3_NOTE = ("\n**Disclosed 3 Dec 2026, beside the reading of record above (Ergo's review, confirmed by Vega); no "
+           "number or\nverdict changes.** H3c's pooled test clusters on the five underlyings, as the 17 Oct adjustment "
+           "fixed it.\n")
+H3N = mut(H3, "\n## Adjustment log", H3_NOTE + "\n## Adjustment log")
+check("H3: the file's dated disclosure about H3c's clusters is read, with the date the file gives",
+      (got(lambda: SR.h3_record(H3N)) or {}).get("c_disclosed") == "3 Dec 2026")
+check("H3: a file without the disclosure gives no date for it",
+      "c_disclosed" in (got(lambda: SR.h3_record(H3)) or {}) and SR.h3_record(H3)["c_disclosed"] is None)
+check("H3: the disclosure written twice is refused, never read from its first copy",
+      raises(lambda: SR.h3_record(mut(H3N, H3_NOTE, H3_NOTE + H3_NOTE)), "2 times"))
+_h3other = got(lambda: SR.h3_record(mut(H3N, "** H3c's pooled test", "** H5e's pooled test"))) or {}
+check("H3: a disclosure about another hypothesis's test is not read as H3c's",
+      "c_disclosed" in _h3other and _h3other["c_disclosed"] is None)
 
 # ---------------- H5e ----------------
 # Astra's follow-up, 13 Nov 2026: H5e's FINAL block was read by the poster's parser and nothing held it to its rule
@@ -593,6 +609,14 @@ LEDGER = {
                       "21 Oct to 11 Nov 2026"]},
 }
 check("the ledger, row by row, exactly as typed by hand from the records", RES == LEDGER)
+# 3 Dec 2026: with the disclosure in H3's file, H3's second line ends with it (typed here by hand, as Gabriel approved
+# it in the site preview), and nothing else in the ledger moves.
+_resn = got(lambda: json.loads(SR.ledger(dict(rec, h3=SR.h3_record(H3N)))[len("const RESULTS = "):-1])) or {}
+check("the ledger's H3 row ends with the dated disclosure after Benjamini-Hochberg's count; every other row as before",
+      _resn.get("H3", {}).get("ev", ["", ""])[1] == LEDGER["H3"]["ev"][1] + ". H3c's pooled test clusters by fund, "
+      "not by date as the project's rule asks; disclosed 3 Dec 2026, the verdict stands"
+      and _resn.get("H3", {}).get("ev", [""])[0] == LEDGER["H3"]["ev"][0]
+      and {k: v for k, v in _resn.items() if k != "H3"} == {k: v for k, v in LEDGER.items() if k != "H3"})
 _ev = lambda k, i: RES.get(k, {}).get("ev", ["", ""])[i] if isinstance(RES.get(k, {}).get("ev"), list) else ""
 check("H3's row: tested and holding, with the pooled figure, its readings and days as recorded",
       RES.get("H3", {}).get("st") == ["tested", "Tested, holds"] and "0.708" in _ev("H3", 0)
