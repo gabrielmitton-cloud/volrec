@@ -486,11 +486,12 @@ ok(_ti.returncode == 0 and _ntif == 0 and _ntip >= 98,
 # on SYNTHETIC files. No index file is read here. Since 2 Dec 2026 (the outside review) also: window trading days
 # only (no pilot-day file parsed, no pilot-day fund-day opened, 25 Dec ignored), two fund-days for one day refused,
 # the frozen 3.91% before any file, New York's date, and a folder with no window-day file refused; since the
-# follow-up review, each feed's problem named by h8_quotes' one rule.
+# follow-up review, each feed's problem named by h8_quotes' one rule; since 2 Dec 2026 (night, Ergo) on a day with
+# no index file too, both reasons named.
 _th = _sp.run([sys.executable, str(R / "tools/test_h8_index.py")], capture_output=True, text=True)
 _nthf = sum(1 for _ln in _th.stdout.splitlines() if _ln.strip().startswith("FAIL"))
 _nthp = sum(1 for _ln in _th.stdout.splitlines() if _ln.strip().startswith("PASS"))
-ok(_th.returncode == 0 and _nthf == 0 and _nthp >= 56,
+ok(_th.returncode == 0 and _nthf == 0 and _nthp >= 57,
    f"H8's index reading's tests pass ({_nthp} cases, {_nthf} failures)")
 # lab/ (EXPLORATORY side project, 12 Oct 2026): known answers for costs, integrity and margin; its
 # own purchase cap; its dates (never inside a registered window); its data folder outside this repo.

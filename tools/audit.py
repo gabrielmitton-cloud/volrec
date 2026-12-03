@@ -547,6 +547,12 @@ MUTANTS = [
      lambda w: _sub(w / "tools/h8_index.py", '        why = h8q.estimate_problem(x["free"], x["opra"])\n',
                     '        why = h8q.estimate_problem(x["free"], x["opra"]) if None in (x["free"], x["opra"]) else None\n'),
      "H8's index reading's tests pass"),
+    ("h8index-uncovered-hides-estimate", "H8's index reading hides a bad estimate behind a missing index file",
+     lambda w: _sub(w / "tools/h8_index.py",
+                    "            if why:    # both reasons named, the day still counted once (2 Dec 2026, night: Ergo, "
+                    "confirmed here)\n",
+                    "            if False:\n"),
+     "H8's index reading's tests pass"),
     ("h8index-calendar-ignored", "H8's index reading loses a trading day missing from both its sources",
      lambda w: _sub(w / "tools/h8_index.py", "    expected = set(window_days() if calendar is None else calendar)\n",
                     "    expected = set(days)\n"),

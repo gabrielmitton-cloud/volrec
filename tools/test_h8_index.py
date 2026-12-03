@@ -192,6 +192,13 @@ check("a day with neither estimate (no snapshot minute) is listed once, not fill
       and [d for d, _ in g["SPY"]["missing"]].count(D1) == 1)
 g = hi.measure([rd(D3, "USO", T1, 20.0, 20.0)], idx)
 check("a window day with no index file is listed as not covered", g["USO"]["uncovered"] == [D3])
+# 2 Dec 2026 (night), Ergo, confirmed here on this input: the file check came first, so a bad estimate on a day
+# without an index file went unnamed. Both reasons are named, the day still counted once.
+g = hi.measure([rd(D3, "USO", T1, float("nan"), 20.0)], idx)
+check("a window day with no index file and a bad estimate names both reasons, once",
+      (D3, "the free estimate is not a finite number, and no index file for the day") in g["USO"]["missing"]
+      and D3 not in g["USO"]["uncovered"] and [d for d, _ in g["USO"]["missing"]].count(D3) == 1
+      and not g["USO"]["rows"])
 g = hi.measure([rd(PILOT, "USO", T1 - timedelta(days=3), 20.0, 20.0)], idx)
 check("a fund-day before the window is left out entirely (4 Dec, in the old window, is now a pilot day)",
       not g["USO"]["rows"] and not g["USO"]["uncovered"] and all(d != PILOT for d, _ in g["USO"]["missing"]))

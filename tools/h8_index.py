@@ -112,7 +112,8 @@ def measure(readings, days, calendar=None):
     per fund: measured, not measured with its reason, or not covered. A day off the calendar - a pilot day, or
     25 Dec inside the span - is ignored (2 Dec 2026, Astra); two fund-days for one fund and day are refused. A day
     whose estimates cannot be compared is named by h8_quotes' one rule, estimate_problem: each feed whose estimate is
-    absent or not a finite number (2 Dec 2026, the follow-up review)."""
+    absent or not a finite number (2 Dec 2026, the follow-up review) - on a day with no index file too, where both
+    reasons are named (2 Dec 2026, night: before, the missing file hid the estimate's reason)."""
     expected = set(window_days() if calendar is None else calendar)
     out = {f: {"index": ix, "rows": [], "missing": [], "uncovered": []} for f, ix in PAIRS.items()}
     seen = set()
@@ -123,10 +124,13 @@ def measure(readings, days, calendar=None):
             raise SystemExit(f"h8_index: {x['fund']} has two fund-days for {x['day']}; nothing was reported.")
         g = out[x["fund"]]
         seen.add((x["fund"], x["day"]))
-        if x["day"] not in days:
-            g["uncovered"].append(x["day"])
-            continue
         why = h8q.estimate_problem(x["free"], x["opra"])
+        if x["day"] not in days:
+            if why:    # both reasons named, the day still counted once (2 Dec 2026, night: Ergo, confirmed here)
+                g["missing"].append((x["day"], f"{why}, and no index file for the day"))
+            else:
+                g["uncovered"].append(x["day"])
+            continue
         if why:
             g["missing"].append((x["day"], why))
             continue
