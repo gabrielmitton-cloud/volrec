@@ -627,14 +627,15 @@ def run_window(today, data, free=None, files=None, dirs=(), rate=0.0391, reps=No
     mutant of the code can read a real file. Each source is counted apart (the follow-up review, 2 Dec): the rate
     (`rate`), the free inventory (h8_days: `free`, default every fund-day in `data`) and the loader (fund_days: the
     fund-days in `data` whose canonical OPRA file is a regular file in a new folder and that were not recorded after
-    the close, as the real one reads). The folder holds an empty file for each of `files` (default: every free
-    fund-day) and a folder, not a file, for each of `dirs`; `after` days count as recorded after the close; `clock`
+    the close, as the real one reads). The folder holds a one-line stand-in file for each of `files` (default: every
+    free fund-day; one line, since from 3 Dec 2026 a zero-byte file is named as empty) and a folder, not a file, for
+    each of `dirs`; `after` days count as recorded after the close; `clock`
     replaces the module's date and datetime. -> (exit code or None, printed text, refusal or None, {"rate": n,
     "inventory": n, "loader": [calls]})."""
     seen, folder = {"rate": 0, "inventory": 0, "loader": []}, Path(tempfile.mkdtemp())
     free = sorted({(d, f) for f, xs in data.items() for d, _ in xs} if free is None else free)
     for d, f in (free if files is None else files):
-        (folder / f"OPRA_{f}_{d}.csv").write_text("")
+        (folder / f"OPRA_{f}_{d}.csv").write_text("placeholder\n")
     for d, f in dirs:
         (folder / f"OPRA_{f}_{d}.csv").mkdir()
 
@@ -754,7 +755,7 @@ check("a folder where a day's OPRA file should be is not the file: on 30 Jan the
       "follow-up review, 2 Dec)", code is None and msg is not None and "waiting" in msg and f"SPY {D8}" in msg
       and not seen8["loader"])
 code, txt, msg, seen8 = run_window(date(2027, 2, 12), DATA, files=short, dirs=[(D8, "SPY")], reps=Q)
-check("...and on 12 Feb it is listed under SPY as having no OPRA file, while the empty files on disk count as in",
+check("...and on 12 Feb it is listed under SPY as having no OPRA file, while the other files on disk count as in",
       code == 0 and block(txt, "SPY")[1:] == [f"      not measured (no OPRA file): 1 - {D8}"]
       and "36 of 37 days" in line_in(txt, "SPY") and "37 of 37 days" in line_in(txt, "IWM"))
 iwm9 = [(d, g8(x["S0s"], None) if d == D9 else x) for d, x in iwm]
@@ -895,7 +896,7 @@ h8.ore.recorded = lambda day, sym: seen.append(day) or ([] if day == "2026-12-03
 h8.ore.load_opra = lambda p: seen.append(p.name) or {}
 h8.day_pair = lambda band, opra, r: {"rows": len(band)} if band else None
 for name in ("OPRA_XYZ_2026-12-03.csv", "OPRA_XYZ_2026-12-04.csv", "OPRA_XYZ_copy_2026-12-02.csv", f"OPRA_XYZ_{D7}.csv"):
-    (h8.ore.DATA_DIR / name).write_text("")
+    (h8.ore.DATA_DIR / name).write_text("placeholder\n")   # one line: since 3 Dec a zero-byte file is never opened
 (h8.ore.DATA_DIR / "OPRA_XYZ_2026-12-01.csv").mkdir()
 try:
     got = attempt(h8.fund_days, "XYZ", 0.0, keep=h8.before_window)
@@ -946,14 +947,17 @@ def chain(fund, day):
 def window_tree(spec):
     """A synthetic project for window_main's real inputs (the follow-up review, 2 Dec): data/surface.csv under its
     real header with a chain for each (fund, day) of `spec`, and an OPRA folder in Databento's layout holding, per
-    `spec`, the day's file under its own name ("file"), only a copy under another name ("copy"), or nothing (None)."""
+    `spec`, the day's file under its own name ("file"), only a copy under another name ("copy"), a zero-byte file under
+    its own name ("empty", 3 Dec 2026), or nothing (None)."""
     import csv
     root, opra, rows = Path(tempfile.mkdtemp()), Path(tempfile.mkdtemp()), []
     (root / "data").mkdir()
     for (fund, day), kind in sorted(spec.items()):
         rs, ls = chain(fund, day)
         rows += rs
-        if kind:
+        if kind == "empty":
+            (opra / f"OPRA_{fund}_{day}.csv").write_bytes(b"")
+        elif kind:
             name = f"OPRA_{fund}_{day}.csv" if kind == "file" else f"OPRA_{fund}_copy_{day}.csv"
             (opra / name).write_text("\n".join([OPRA_HEAD] + ls) + "\n")
     with (root / "data" / "surface.csv").open("w", newline="") as fh:
@@ -996,6 +1000,21 @@ check("...and QQQ's 7 Dec, a free snapshot with no file at all, is listed under 
       block(txt, "QQQ")[:2] == ["  QQQ    0 of 37 days   not measured (fewer than 30 measured days)",
                                 f"      not measured (no OPRA file): 1 - {D7}"]
       and txt.count("(no OPRA file)") == 2)
+# 3 Dec 2026 (decided by Vega under Gabriel's "do whatever is the best", before H8 is registered): a zero-byte day file -
+# a purchase that came back empty - raised StopIteration in the loader, so one such file anywhere in the window stopped
+# the whole reading with a traceback. The wait still counts it as in (file presence alone decides, item 9); the reading
+# leaves its day unmeasured and says why, in words.
+troot, topra = window_tree({("SPY", D7): "file", ("SPY", D8): "empty", ("SPY", D9): "file"})
+code, txt, msg = run_tree(troot, topra, date(2027, 1, 30))
+check("a zero-byte day file counts as in for the wait, so on 30 Jan the reading runs; SPY's 8 Dec is listed as not "
+      "measured because its OPRA file is empty, and 7 and 9 Dec are measured - no crash, no traceback",
+      code == 0 and msg is None
+      and block(txt, "SPY") == ["  SPY    2 of 37 days   not measured (fewer than 30 measured days)",
+                                f"      not measured (OPRA file empty): 1 - {D8}",
+                                f"      not measured (no free snapshot): 34 - {', '.join(WD[3:])}"]
+      and txt.count("(OPRA file empty)") == 1)
+if msg:
+    print(f"        the reading said: {msg[:160]}")
 
 print(f"\n{len(fails)} failure(s)")
 sys.exit(1 if fails else 0)

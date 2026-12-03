@@ -267,6 +267,11 @@ def fund_days(sym, r, keep=None):
         band = [x for x in ore.recorded(day, sym) if x["_file"] == "surface.csv"]
         if not band:
             continue
+        # 3 Dec 2026 (decided by Vega under Gabriel's "do whatever is the best", before registration): a zero-byte file
+        # - a purchase that came back empty - raised StopIteration in the loader, so one such file anywhere stopped
+        # the whole reading with a traceback. Its day is not measured; window_main names it ("OPRA file empty").
+        if f.stat().st_size == 0:
+            continue
         got = day_pair(band, ore.load_opra(f), r)
         if got:
             out.append((day, got))
@@ -502,9 +507,12 @@ def window_main(today=None, reps=H8_REPS):
     gone = set(gone)
 
     def absent(sym, day):
-        """The source that is missing on a calendar day with no fund-day for this fund."""
+        """The source that is missing on a calendar day with no fund-day for this fund. An OPRA file of zero bytes is
+        in for the wait but gives no reading, and is named as such (3 Dec 2026)."""
+        f = ore.DATA_DIR / f"OPRA_{sym}_{day}.csv"
         return ("recorded after the close" if day in late else "no free snapshot" if (day, sym) not in free
-                else "no OPRA file" if (sym, day) in gone else "no reading from its files")
+                else "no OPRA file" if (sym, day) in gone
+                else "OPRA file empty" if f.is_file() and f.stat().st_size == 0 else "no reading from its files")
     days = {sym: fund_days(sym, r, keep=in_window) for sym in FUNDS}
     groups = window_reading(days, why_absent=absent)
     still = (f"OPRA files not on disk: {len(gone)} of {len(due)} (" + ", ".join(f"{s} {d}" for s, d in sorted(gone))

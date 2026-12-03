@@ -64,6 +64,7 @@ PRIVATE_LEDGER = Path.home() / "Documents" / "volrec-licensed" / "opra" / "spend
 LEDGER_HEADER = ["utc", "date", "symbol", "usd"]
 LIFETIME_CAP_USD = 120.0              # $100 until 14 Oct 2026; Gabriel raised it to $120 (lab/ bought ~$79)
 DEFAULT_MAX_COST = 0.50
+REFUSED_EXIT = 3                       # 3 Dec 2026: the run's exit when any cap refused a request (main() names them)
 WINDOW_BEFORE, WINDOW_AFTER = 2, 3     # minutes around the snapshot's median quote time
 MATCH_TOLERANCE_S = 120                # a contract with no OPRA record this close is excluded
 ATTRIBUTION = "Data provided by Databento (OPRA consolidated NBBO). Aggregates only."
@@ -425,7 +426,9 @@ def fetch(date, symbol, key, max_cost, dry, monthly=False, h8=False):
     if allowed and h8:
         allowed, why = h8_budget_ok(cost, h8_spent())
     print(f"    costs ${cost:.4f}; spent so far ${spent:.2f} of the ${LIFETIME_CAP_USD:.0f} cap: {why}")
-    if dry or not allowed:
+    if not allowed:          # 3 Dec 2026: main() ends the run with REFUSED_EXIT, so the nightly turns red
+        return why
+    if dry:
         return
     out = DATA_DIR / f"{stem}.csv"
     if inside_repo(out.parent) or inside_repo(out):    # 3 Dec 2026 (Astra): the folder too - a link named like the
@@ -472,7 +475,9 @@ def definitions(date, symbol, key, max_cost, dry):
     spent = ledger_total()
     allowed, why = budget_ok(cost, max_cost, spent)
     print(f"    costs ${cost:.4f}; spent so far ${spent:.2f}: {why}")
-    if dry or not allowed:
+    if not allowed:          # 3 Dec 2026: main() ends the run with REFUSED_EXIT, so the nightly turns red
+        return why
+    if dry:
         return
     out = DATA_DIR / f"DEF_{symbol}_{date}.csv"
     if inside_repo(out.parent) or inside_repo(out):   # 3 Dec 2026 (Ergo, confirmed by Vega): fetch() always refused
@@ -676,13 +681,16 @@ def main():
         sys.exit(f"Refusing to buy: this run's ledger is {LEDGER}, but the real one is {PRIVATE_LEDGER} "
                  f"(every cloud and side-project purchase is there). Pull that repository, then run with "
                  f"VOLREC_DATABENTO_DIR={PRIVATE_LEDGER.parent}. Pricing (--dry-run) still works.")
+    refused = []             # every request a cap refused this run: "SYMBOL DATE: the cap's reason"
     if a.definitions:
         key = api_key()
         for d, s in pairs:
             if not a.dry_run and (DATA_DIR / f"DEF_{s}_{d}.csv").exists():
                 print(f"  {s} {d}: definitions already on disk")
             else:
-                definitions(d, s, key, a.max_cost, a.dry_run)
+                why = definitions(d, s, key, a.max_cost, a.dry_run)
+                if why:
+                    refused.append(f"{s} {d} (listings): {why}")
             if not a.dry_run:
                 check_listed(d, s)
     elif a.compare:
@@ -691,8 +699,20 @@ def main():
     else:
         key = api_key()
         for d, s in pairs:
-            fetch(d, s, key, a.max_cost, a.dry_run, monthly=a.monthly, h8=a.h8)
+            why = fetch(d, s, key, a.max_cost, a.dry_run, monthly=a.monthly, h8=a.h8)
+            if why:
+                refused.append(f"{s} {d}: {why}")
     print(f"\n{ATTRIBUTION}")
+    # 3 Dec 2026 (Gabriel's yes): a request a cap refused ended the run with exit 0, so the private nightly - red only
+    # on the refusals its log check names - stayed green on H7's and H8's caps and on a cap that is not a number. Every
+    # refusal now ends the run with REFUSED_EXIT, after every request the caps allow has been made. A dry run a cap
+    # would refuse ends the same way, as the nightly's log check already fails a priced-only run.
+    if refused:
+        print(f"\nREFUSED by a cap{' (priced only; a real run would refuse the same)' if a.dry_run else ''}: "
+              f"{len(refused)} request(s), nothing bought for them; exit {REFUSED_EXIT}, so the run turns red")
+        for r in refused:
+            print(f"  {r}")
+        return REFUSED_EXIT
     return 0
 
 

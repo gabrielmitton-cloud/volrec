@@ -468,7 +468,7 @@ ok(_t7.returncode == 0 and _n7f == 0 and _n7p >= 22, f"H7's reader tests pass ({
 _t8 = _sp.run([sys.executable, str(R / "tools/test_h8.py")], capture_output=True, text=True)
 _n8f = sum(1 for _ln in _t8.stdout.splitlines() if _ln.strip().startswith("FAIL"))
 _n8p = sum(1 for _ln in _t8.stdout.splitlines() if _ln.strip().startswith("PASS"))
-ok(_t8.returncode == 0 and _n8f == 0 and _n8p >= 128, f"H8's instrument tests pass ({_n8p} cases, {_n8f} failures)")
+ok(_t8.returncode == 0 and _n8f == 0 and _n8p >= 129, f"H8's instrument tests pass ({_n8p} cases, {_n8f} failures)")
 # The index-timing reader (EXPLORATORY, 4 Nov 2026; docs/drafts/2026-11-04-index-timing-plan.md): the seal and
 # every sealed day file present, the ts_event + 1 s <= T rule, the same-day and 60-second rules, OVX and GVZ
 # only, the exact split, the frozen rate and the reference run's exit code, the refusal before both
@@ -2701,6 +2701,71 @@ with _tfl.TemporaryDirectory() as _cd_dir:
 ok(_cd_said == "refused (exit 2)" and not _cd_steps,
    "a compare-only run never buys: --compare with --definitions is refused before any key is read or request made "
    f"({_cd_said}; steps: {', '.join(_cd_steps) or 'none'})")
+# 3 Dec 2026 (Gabriel's yes: "for 3 yes"): a purchase a cap refused ended the run with exit 0, so the private nightly,
+# which turns red only on the refusals its log check names, stayed green on H7's and H8's own caps and on the money
+# guard's refusal of a cap that is not a number. Every refusal now ends the run with exit 3, after every request the
+# caps allow has been made, and names what was refused; a dry run a cap would refuse exits 3 too, as the nightly's log
+# check already fails a priced-only run. Each case runs main() on one synthetic day with Databento stubbed.
+def _cap_run(argv, price, spent=0.0, h7_spent=0.0, h8_spent=0.0):
+    """opra_reference.main() for one synthetic day, every outside step stubbed: how it ended, its steps, its output."""
+    steps, buf = [], _ion.StringIO()
+    saved = (sys.argv, _opm.api_key, _opm.call, _opm.ledger_total, _opm.record_spend, _opm.write_atomic,
+             _opm.check_listed, _opm.DATA_DIR, _opm.stale_ledger, _opm.recorded, _opm.monthly_recorded,
+             _opm.monthly_days, _opm.monthly_spent, _opm.h8_days, _opm.h8_spent, _opm.h8_trims)
+    def fake_call(endpoint, data, key, method="post", _fn=None):
+        steps.append(endpoint)
+        return {"metadata.list_schemas": _RT(200, data=[_opm.SCHEMA]),
+                "metadata.get_cost": _RT(200, data=price)}.get(endpoint, _PriceResp(200, data=None))
+    day = [("2026-11-05", "TSLA")]
+    with _tfl.TemporaryDirectory() as tdir:
+        try:
+            sys.argv = ["opra_reference.py"] + argv
+            _opm.api_key, _opm.call, _opm.DATA_DIR = (lambda: "k"), fake_call, Path(tdir)
+            _opm.ledger_total, _opm.stale_ledger = (lambda: spent), (lambda *a, **k: False)
+            _opm.record_spend = lambda *a, **k: steps.append("record_spend")
+            _opm.write_atomic = lambda *a, **k: steps.append("write_atomic")
+            _opm.check_listed = lambda *a, **k: steps.append("check_listed")
+            _opm.recorded = _opm.monthly_recorded = lambda d, s: [{"quote_time": "2026-11-05T19:40:31Z"}]
+            _opm.monthly_days, _opm.h8_days = (lambda: day), (lambda: day)
+            _opm.monthly_spent, _opm.h8_spent = (lambda: h7_spent), (lambda: h8_spent)
+            _opm.h8_trims = lambda d, s: False
+            with _ctxn.redirect_stdout(buf), _ctxn.redirect_stderr(_ion.StringIO()):
+                said = f"exit {_opm.main()}"
+        except SystemExit as e:
+            said = f"stopped (exit {e.code})"
+        except Exception as e:
+            said = f"raised {type(e).__name__}"
+        finally:
+            (sys.argv, _opm.api_key, _opm.call, _opm.ledger_total, _opm.record_spend, _opm.write_atomic,
+             _opm.check_listed, _opm.DATA_DIR, _opm.stale_ledger, _opm.recorded, _opm.monthly_recorded,
+             _opm.monthly_days, _opm.monthly_spent, _opm.h8_days, _opm.h8_spent, _opm.h8_trims) = saved
+    return said, steps, buf.getvalue()
+_D, _CAPS = ["--date", "2026-11-05", "--symbols", "TSLA"], ["--max-cost", "0.50"]
+_cap_refused = {   # case -> (arguments, price, spend so far, H7's, H8's, the reason the summary must name)
+    "per-request": (_D + _CAPS, 0.60, 0.0, 0.0, 0.0, "over the per-request cap"),
+    "lifetime": (_D + _CAPS, 0.10, 119.95, 0.0, 0.0, "past the $120 cap"),
+    "H7's": (["--monthly", "--symbols", "TSLA"] + _CAPS, 0.10, 0.0, 1.05, 0.0, "past its $1.10 cap"),
+    "H8's": (["--h8"] + _CAPS, 0.10, 0.0, 0.0, 14.95, "past its $15.00 cap"),
+    "a cap that is not a number": (_D + ["--max-cost", "nan"], 0.10, 0.0, 0.0, 0.0, "is not a finite"),
+    "listings": (_D + _CAPS + ["--definitions"], 0.60, 0.0, 0.0, 0.0, "over the per-request cap"),
+    "a dry run": (_D + _CAPS + ["--dry-run"], 0.60, 0.0, 0.0, 0.0, "over the per-request cap")}
+_BUY = ("timeseries.get_range", "record_spend", "write_atomic")
+_cap_bad = []
+for _k, (_argv, _price, _sp, _s7, _s8, _why) in _cap_refused.items():
+    _s, _st, _out = _cap_run(_argv, _price, _sp, _s7, _s8)
+    _tail = _out[_out.find("REFUSED"):] if "REFUSED" in _out else ""
+    if _s != "exit 3" or any(x in _st for x in _BUY) or "metadata.get_cost" not in _st or _why not in _tail:
+        _cap_bad.append(f"{_k}: {_s}, bought {[x for x in _st if x in _BUY]}, summary {'names' if _why in _tail else 'misses'} "
+                        f"the reason")
+for _k, (_argv, _bought) in {"within every cap": (_D + _CAPS, True), "H8 within its cap": (["--h8"] + _CAPS, True),
+                             "a dry run within the cap": (_D + _CAPS + ["--dry-run"], False)}.items():
+    _s, _st, _out = _cap_run(_argv, 0.01, 1.0, 0.0, 1.0)
+    if _s != "exit 0" or all(x in _st for x in _BUY) != _bought or "REFUSED" in _out:
+        _cap_bad.append(f"{_k} (a control): {_s}, steps {', '.join(_st)}")
+ok(not _cap_bad,
+   "every purchase a cap refuses turns the run red: opra_reference exits 3 and names it, nothing bought or charged "
+   "(per-request, lifetime, H7's, H8's, a cap that is not a number, listings, a dry run); within every cap it buys, or "
+   f"prices, and exits 0 ({'; '.join(_cap_bad[:4]) or f'{len(_cap_refused)} refused, 3 controls clean'})")
 # lab/ (complete since 14 Oct; its buyer shares the private ledger with the nightly run): its own ledger reader had no
 # header check (a headerless file read as $0 spent), it wrote each file before recording the charge, and its listings
 # purchase had no repository check. Every lab purchase now goes through one path that checks the folder before pricing,

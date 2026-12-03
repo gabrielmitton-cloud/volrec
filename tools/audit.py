@@ -1301,6 +1301,40 @@ MUTANTS = [
     ("calibrate-opra-missing-opra-unnamed", "the OPRA identity's detail shows the free side only again (Astra, 3 Dec)",
      lambda w: _sub(w / "tools/calibrate.py", ' + "; OPRA " + " / ".join(shown(v) for v in lifts["OPRA"])', ""),
      "the OPRA identity check FAILS - never PASSES or crashes"),
+    # 3 Dec 2026 (Gabriel's yes, "for 3 yes"): a purchase a cap refused ended the run with exit 0, so the private
+    # nightly stayed green on H7's and H8's caps and on a cap that is not a number. Each way back to silence:
+    ("cap-refusal-exits-zero", "a run whose purchases a cap refused exits 0 again, though it names them",
+     lambda w: _sub(w / "tools/opra_reference.py", "        return REFUSED_EXIT\n    return 0\n",
+                    "        return 0\n    return 0\n"),
+     "every purchase a cap refuses turns the run red"),
+    ("fetch-refusal-silent", "the quotes purchase stops reporting a cap's refusal to main()",
+     lambda w: _sub(w / "tools/opra_reference.py",
+                    '        return why\n    if dry:\n        return\n    out = DATA_DIR / f"{stem}.csv"\n',
+                    '        return\n    if dry:\n        return\n    out = DATA_DIR / f"{stem}.csv"\n'),
+     "every purchase a cap refuses turns the run red"),
+    ("definitions-refusal-silent", "the listings purchase stops reporting a cap's refusal to main()",
+     lambda w: _sub(w / "tools/opra_reference.py",
+                    '        return why\n    if dry:\n        return\n    out = DATA_DIR / f"DEF_{symbol}_{date}.csv"\n',
+                    '        return\n    if dry:\n        return\n    out = DATA_DIR / f"DEF_{symbol}_{date}.csv"\n'),
+     "every purchase a cap refuses turns the run red"),
+    ("dry-run-refusal-silent", "a dry run returns before the cap's verdict is reported, so a priced-only refusal exits 0",
+     lambda w: _sub(w / "tools/opra_reference.py",
+                    "    if not allowed:          # 3 Dec 2026: main() ends the run with REFUSED_EXIT, so the nightly turns "
+                    'red\n        return why\n    if dry:\n        return\n    out = DATA_DIR / f"{stem}.csv"\n',
+                    '    if dry:\n        return\n    if not allowed:\n        return why\n    out = DATA_DIR / f"{stem}.csv"\n'),
+     "every purchase a cap refuses turns the run red"),
+    # 3 Dec 2026 (decided by Vega under Gabriel's "do whatever is the best", before H8's registration): a zero-byte day
+    # file raised StopIteration in the loader and stopped H8's whole reading with a traceback. Its day is now not
+    # measured, and the reading names it.
+    ("h8-zero-byte-read", "H8's reader opens a zero-byte day file again, so the loader's StopIteration stops the reading",
+     lambda w: _sub(w / "tools/h8_quotes.py", "        if f.stat().st_size == 0:\n            continue\n", ""),
+     "H8's instrument tests pass"),
+    ("h8-empty-unnamed", "a day whose OPRA file is empty is reported as giving no reading, not as empty",
+     lambda w: _sub(w / "tools/h8_quotes.py",
+                    '                else "OPRA file empty" if f.is_file() and f.stat().st_size == 0 '
+                    'else "no reading from its files")',
+                    '                else "no reading from its files")'),
+     "H8's instrument tests pass"),
     ("side-job-writes-fred-cache", "a pressure-test side job writes data/fred_cache.json (calibrate did, with a real key)",
      lambda w: _sub(w / "tools/calibrate.py", "def main():\n",
                     'def main():\n    (ROOT / "data" / "fred_cache.json").write_text("{}")\n'),
