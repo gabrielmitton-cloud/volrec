@@ -1886,10 +1886,11 @@ useful: SPY's 221 strikes span -61% to +32% of forward, TSLA's 50 span ±34%, an
 every decision. This section is the only one guaranteed current. Read it, run
 `tools/daily.py`, and open section 17 only when a task needs the why.
 
-### System status, checked 3 Dec 2026 (Thu: Ergo's full pass checked and its safeguard findings fixed locally; Astra's 16 findings on those fixes answered in one more local commit, and its follow-up's 16 in two more; site corrections held for Gabriel; the data on time)
+### System status, checked 3 Dec 2026 (Thu: Ergo's full pass checked and its safeguard findings fixed; Astra's two reviews of those fixes answered; pushed at 12:47; the site corrections, the nightly alarm and H8's empty-file guard built, Astra's 9 findings on them answered; the data on time)
 
 | check | result |
 |---|---|
+| diagnostic, 3 Dec (afternoon and evening) | `c647f30..50f2c6c` pushed 17:47 UTC after **407 of 407**, Pages green; 3 Dec recorded 19:30 / 19:40 UTC. Three local commits (site corrections, the nightly alarm with H8's empty-file guard, Astra's 9 findings answered: 6 fixed, 3 no change) rebased onto the recorders' commits: pressure test 0 fail, 2 warn (the standing two); 17 suites pass; `test_h8.py` 131; site check VERIFIED; H8's calibration report identical byte for byte; 420 mutants dry-applied (418 + the 2 ignored-file ones); new mutants 5 of 5 and 2 of 2 alone. Follow-up review not run (ChatGPT usage limit). Reminder `trig_013BTGeUqiFKMpH3uUAUNeBk` (Wed 9 Dec). |
 | diagnostic, 3 Dec (morning) | Astra's review of `ff9af7e`, `308c88b`, `0fc7b25`: 16 findings, 13 true, fixed in local `b7dab53` except three parts recorded (the 3 Dec morning entry). Pressure test 0 fail, 2 warn (the standing two; 7 fail on the code before); 17 suites pass; calibration's output unchanged; 394 mutants, all dry-applied, the 20 new or re-aimed KILLED (20 of 20). Local, not pushed: `ed15e87`, `ff9af7e`, `308c88b`, `0fc7b25`, `7c03946`, `b7dab53`. Astra's follow-up: 16 findings, 14 fixed (two in part) in two further local commits ("Safeguards (Astra's follow-up)" and the calibration check's label), the rest recorded; pressure test 0 fail, 2 warn (6 fail before); 17 suites pass; 407 mutants, all dry-applied; the 28 new or changed ones 28 of 28 KILLED. The full audit then read 407 of 407 (61 min at J=3) on the commit before this note, which changes HANDOFF only (pressure test 0 fail on it). Still to do: the push (his call) |
 | diagnostic, 3 Dec | `daily.py` **ALL CLEAR** at 05:50 New York (2 Dec landed 19:31 / 19:40 UTC); pressure test 0 fail, 2 warn (the standing two); 17 suites pass; site and lab pages match their records. Ergo's full pass: 44 parts, 42 answered, $7.9873 in all by the ledger, under his $12; 90 findings, 59 true. Local, not pushed: `ed15e87` (the 2 Dec night entry), `ff9af7e`, `308c88b`, `0fc7b25` (378 mutants, all dry-applied; the three new ones KILLED) and the dated notes; five site corrections held as a preview |
 | diagnostic, 2 Dec (night) | `0fd3c77..c647f30` pushed 01:47 UTC on 3 Dec after **371 of 371**; hook 0 fail, 2 warn, lab check SKIP at his answer; Pages green. Ergo (Amazon) set up as a second outside reader, local-only (`.codex-reviews/ergo/`): narrow calls answer, whole chunks came back empty; one H8 reporting defect confirmed, to fix before pinning. Spend $0.8967 by the ledger, under his $1.99 |
@@ -5152,6 +5153,77 @@ Global Markets. Aggregates only.*
   full audit runs next, on these commits; nothing is pushed until it reads N of N and Gabriel says push. *Then:*
   407 of 407, in 61 minutes at J=3 (11:20-12:21 New York), on the code as committed here; its output is kept
   locally (`.codex-reviews/held/audit_full_3dec.txt`). Nothing pushed.
+
+**Thu 3 Dec 2026 (afternoon and evening, New York) - his answers; the 12:47 push; five site corrections, the nightly alarm and H8's empty-file guard; Astra's review of them (9 findings: 6 fixed, 3 needing no change, its high one recorded for him); its follow-up stopped by the ChatGPT usage limit**
+
+- *His words (chat, 3 Dec):* "how did ergo do?, what are the questions? u can make the site changes, the poster doesn't
+  matter anymore. for 3 yes but like idrc. for 4 done all 3 set to 24 hours. u can push it whenever. then for 6 do
+  whatever is the best". Read: Ergo's pass reported to him and H8's seven decisions listed for him (not yet answered);
+  the site corrections approved from the preview; the poster's open item dropped; item 3 yes (every purchase a cap
+  refuses turns the private nightly red); item 4 done by him (Grace Time 24 h on all three healthchecks.io checks);
+  pushing approved; item 6 left to Vega.
+- *The 12:47 push:* `c647f30..50f2c6c` at 12:47 New York (17:47 UTC), a fast-forward, after 407 of 407; the hook read
+  0 fail, 2 warn, its lab purchase check skipped at his answer for that push alone (3,439 of the 8,073 lab purchase
+  files, 8.87 GB, are evicted by iCloud, and reading them stalls the check; `daily.py` read ALL CLEAR this afternoon
+  with that check skipped). Pages deployed green at 17:47 UTC. 3 Dec recorded on time: record 19:30 UTC (`68f8531`),
+  surface 19:40 UTC (`42bd655`), both green; the guard and freshness runs green.
+- *Site (local commit "Site: five corrections Gabriel approved from the 3 Dec preview"):* H8's line now "7 December to
+  29 January", with a dated correction; Fig. 3's caption says the chart draws sizes while the table keeps signs
+  (dated); three far-strike readings over half a spread carry the footnote's star, with a dated note; H1's p prints
+  "< 0.0001"; the results ledger's H3 line ends with the disclosure, generated by `tools/site_results.py` from H3's own
+  dated note. The page equals the approved preview except `<base href="/">`; `--check` VERIFIED; looked at in a
+  browser at 1280 x 900 and 375 x 812, console clean; in the 17 rows of the two spread tables every value over 0.5
+  carries the star and none at or under does.
+- *The alarm (local commit "Safeguards: a purchase any cap refuses ends the run with exit 3 ..."):*
+  `tools/opra_reference.py` ends a run whose purchases a cap refused with exit 3, after every request the caps allow,
+  naming each refusal; a priced-only run a cap would refuse exits 3 too. In the private nightly such a step now fails,
+  and GitHub skips the steps after it, as it already did on the per-request and lifetime refusals (its log check); the
+  save step, the index purchase and the failure alert still run. The private workflow was not edited.
+- *H8's empty-file guard (the same commit; item 6, decided by Vega):* a day file of zero bytes stopped H8's reading
+  with a traceback; its day is now not measured and named "OPRA file empty", the wait still counting the file as in;
+  the shared loader unchanged. The draft's adjustment log records it, dated.
+- *Astra's review* (gpt-6.2-astra, ultra, 18:01-18:06 UTC; "incomplete" because `tools/h8_index.py`'s counting code
+  was not in its bundle): 9 findings, 1 high, 5 medium, 3 low. Each checked here against the code:
+  - #1 (high): a refusal on H7's cap would fail its step and skip H8's purchases and the verdict step, night after
+    night. Not reachable as the data stand: all 48 of H7's monthly days to 11 Nov have their files at the private
+    repository's tip, so the scheduled run asks no price for H7. Spent: H7 $0.8334 of its $1.10 (its largest day
+    $0.0226), H8 $4.5738 of $15.00 (largest $0.0389), $88.1659 of the $120 lifetime cap (8,583 ledger rows). The
+    property itself (a refused step skips the steps after it) predates today for the per-request and lifetime
+    refusals; changing it is an edit to the private workflow, his call (below).
+  - Fixed (local commit "Safeguards after Astra's review ..."), each new test seen failing first, or its mutants seen
+    surviving the old check: #2, H3's disclosure is read only from its reading of record's section (a copy elsewhere
+    refused; a note with another date reaches the ledger with that date); #3, a refused empty H8 reading names its
+    empty files; #4, the alarm's check runs the script's own entry point; #5, a run of three requests (refused,
+    allowed, refused): the allowed one bought once, both refusals named by fund and date; #6, the controls need their
+    exact purchase steps, a priced-only run the price alone; #8, the priced-only summary says what it priced against.
+  - No change: #7 (a later fatal error loses the closing summary): each refusal is printed when it happens, and the run
+    is red either way. #9 (the H8 line's "registered before its window opens"): it states the rule the window follows,
+    in the line he approved today; if registration slips past Sun 6 Dec, the window moves and the line is corrected
+    beside the original. Its open question, whether the index reading loses a day an empty file drops, answered by
+    running `h8_index.measure`: the day is listed once, "no fund-day from H8's files" (already in its suite).
+- *Checks on the rebased commits (today's data in):* pressure test 0 fail, 2 warn (the standing two); 17 suites pass;
+  `test_h8.py` 131, `test_h8_index.py` 57; `site_results.py --check` VERIFIED. H8's calibration report, with the
+  reader before today's changes and after, on the pilot days in this Mac's private clone (its 103 evicted OPRA files,
+  317 MB, read back first): identical, byte for byte (29 lines, the same sha256). 420 mutants (7 new), all
+  dry-applied: 418 change a tracked file and parse, 2 write ignored files, as before. The four new alarm mutants
+  survived the old check (subset: 1 of 5) and are killed by the new one (5 of 5); the two site mutants, 2 of 2.
+- *The follow-up review (the one allowed), 21:04 UTC:* no review. Astra stopped on the ChatGPT usage limit ("try
+  again at 2:15 PM"); and its worktree, made before the recorders' commits, lacked 3 Dec, so its pressure test read
+  one DATA fail (panel_health: no 3 Dec rows), gone once rebased. To be run again after the full audit, never beside it.
+- *Decided 3 Dec 2026 (Vega, under Gabriel's go-ahead; his to veto):* the empty-file guard as built (not measured,
+  named; the wait unchanged); a priced-only run a cap would refuse exits 3 like a real one; the faster auditor
+  (`audit.py --changed`) is built after H8 is registered, a full audit before every push until then; reminder
+  `trig_013BTGeUqiFKMpH3uUAUNeBk` (Wed 9 Dec 17:00 UTC = 09:00 Pacific; read-only, no connectors, read back). #1's
+  workflow edit not made.
+- *Needs him:* H8's seven decisions (the draft's last section; "all as recommended" is enough) and the OSF freeze,
+  both before Mon 7 Dec, when the window opens; the lab check for tonight's push (skip it again, or restore the 8.87 GB
+  first); the Gamma Lab text (Ergo's lab-5 #1-#3: public teaching text in `gamma-lab-v2.html`). His call, not urgent:
+  make the private nightly's purchase steps independent (`continue-on-error` on each, then a last step that fails the
+  run if any did), an edit to the private workflow, on a weekend; recommended: not now (H7 has nothing left to buy,
+  H8 is far from its cap).
+- *Not done:* Ergo's direction notes (`direction.md`, ten wording points) read, not yet checked against the pages.
+  This Mac's private clone stays behind its remote (`8762c3a`; read with `git show origin/main:`).
+- *The push:* tonight, after the full audit reads N of N on these commits; GitHub's IDs go in the next entry.
 
 ### Prompt for the next session
 
