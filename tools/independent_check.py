@@ -15,7 +15,8 @@ the recorded quotes) are shared on purpose; the arithmetic is what is being chec
 
   FRED_KEY=use-cache python tools/independent_check.py [--through YYYY-MM-DD] [--opra DIR]
 Exit 0 when every value agrees, 3 on any disagreement, 4 when no numeric comparison was made at all (28 Oct
-2026, outside review R6); a crash exits 1, Python's own code - so they are never confused. Data provided by Databento (OPRA consolidated NBBO) for H7.
+2026, outside review R6), 5 when the rate is not the frozen 3.910% and nothing was compared (3 Dec 2026); a crash
+exits 1, Python's own code - so they are never confused. Data provided by Databento (OPRA consolidated NBBO) for H7.
 """
 import argparse
 import math
@@ -107,10 +108,16 @@ def main(argv=None):
     ap.add_argument("--through", help="only days on or before this date")
     ap.add_argument("--opra", default=os.environ.get("VOLREC_DATABENTO_DIR"), help="OPRA files (licensed) for H7")
     a = ap.parse_args(argv)
-    r = M.risk_free()
+    # 3 Dec 2026 (Ergo, confirmed here): a rate other than the frozen 3.910% printed a NOTE and the check went on, so
+    # "every value agrees" could be said of numbers that are not the registered ones (r = 0 in a clone without
+    # data/fred_cache.json). The rate is read and judged by h8_quotes.frozen_rate, the project's one rule for it.
+    import h8_quotes
+    try:
+        r = h8_quotes.frozen_rate("independent_check")
+    except SystemExit as e:
+        print(e)
+        return 5
     print(f"Independent re-implementation check - r = {r * 100:.3f}%, agreement within {TOL} points")
-    if abs(r * 100 - IR.FROZEN_RATE_PCT) > 0.0005:
-        print(f"  NOTE: the rate is not the frozen {IR.FROZEN_RATE_PCT}% - both sides still use the same input")
     fams = h3_pairs(r, a.through)
     if a.opra and Path(a.opra).is_dir():
         fams.update(h7_pairs(r, a.opra, a.through))

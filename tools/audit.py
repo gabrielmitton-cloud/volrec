@@ -1139,6 +1139,19 @@ MUTANTS = [
                     "          python tools/daily.py --no-pull | tee report.txt\n          git commit -am report\n"),
      "health is read-only and never commits"),
     # 3 Nov 2026 - the deep audit's fixes (Gabriel: "check everything"). Each new check must be caught.
+    # 3 Dec 2026 - Ergo's findings, each confirmed by Vega before the fix: two safeguards that could read PASS on a
+    # broken number. Each new check must be caught.
+    ("calibrate-nan-passes", "calibration drops a NaN error and skips a failed inversion again (Ergo, 3 Dec)",
+     lambda w: _sub(w / "tools/calibrate.py", "    if err is None or not math.isfinite(err):\n        return math.inf\n",
+                    "    if err is None:\n        return worst\n"),
+     "calibration reads an error that is NaN, or an inversion that finds nothing, as a FAIL - never a PASS"),
+    ("calibrate-site-plain-max", "one calibration check tracks its worst error with plain max() again (Ergo, 3 Dec)",
+     lambda w: _sub(w / "tools/calibrate.py", "        worst = worse(worst, abs(bias))\n", "        worst = max(worst, abs(bias))\n"),
+     "calibration reads an error that is NaN, or an inversion that finds nothing, as a FAIL - never a PASS"),
+    ("independent-wrong-rate-compares", "the independent check compares at a rate that is not the frozen one (Ergo, 3 Dec)",
+     lambda w: _sub(w / "tools/independent_check.py", "    except SystemExit as e:\n        print(e)\n        return 5\n",
+                    "    except SystemExit as e:\n        print(e)\n        r = M.risk_free()\n"),
+     "the independent check refuses a rate that is not the frozen 3.910% before comparing anything (exit 5)"),
     ("side-job-writes-fred-cache", "a pressure-test side job writes data/fred_cache.json (calibrate did, with a real key)",
      lambda w: _sub(w / "tools/calibrate.py", "def main():\n",
                     'def main():\n    (ROOT / "data" / "fred_cache.json").write_text("{}")\n'),

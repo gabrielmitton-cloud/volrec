@@ -542,6 +542,22 @@ _c0, _c1 = _icm.compare([]), _icm.compare([("x", None, None)])
 _c2 = _icm.compare([("x", float("nan"), 1.0), ("y", 1.0, 1.0)])
 ok(_c0[:2] == (0, 0) and _c1[:2] == (0, 0) and _c1[4] == 1 and _c2[:2] == (2, 1) and len(_c2[3]) == 1,
    "the independent check counts only finite pairs as agreement: an empty or all-missing comparison checks nothing")
+# 3 Dec 2026 (Ergo, confirmed here): a rate other than the frozen 3.910% printed a NOTE and the comparison went on, so
+# "every value agrees" could be said of numbers that are not the registered ones (r = 0 in a clone without the rate
+# cache). At r = 0 it must refuse (exit 5) before comparing anything; at the frozen rate it must go on to compare.
+import modelfree as _mfr
+_ic_saved, _ic_calls, _ic_rc = (_mfr.risk_free, _icm.h3_pairs, _icm.h7_pairs), [], []
+try:
+    _icm.h3_pairs = lambda *a, **k: _ic_calls.append(a) or {}
+    _icm.h7_pairs = lambda *a, **k: {}                       # never the licensed files, whatever the environment says
+    for _rate in (0.0, 0.0391):
+        _mfr.risk_free = lambda _r=_rate: _r
+        with _ctx2.redirect_stdout(_io2.StringIO()):
+            _ic_rc.append((_icm.main([]), len(_ic_calls)))
+finally:
+    _mfr.risk_free, _icm.h3_pairs, _icm.h7_pairs = _ic_saved
+ok(_ic_rc == [(5, 0), (4, 1)],
+   "the independent check refuses a rate that is not the frozen 3.910% before comparing anything (exit 5)")
 _tind = _sp.run([sys.executable, str(R / "tools/test_independent.py")], capture_output=True, text=True)
 _nif = sum(1 for _ln in _tind.stdout.splitlines() if _ln.strip().startswith("FAIL"))
 _nip = sum(1 for _ln in _tind.stdout.splitlines() if _ln.strip().startswith("PASS"))
@@ -747,6 +763,28 @@ _cpass = sum(1 for ln in _c.stdout.splitlines() if ln.strip().startswith("PASS")
 ok(_c.returncode == 0 and not _cfail,
    f"all instruments calibrated ({_cpass} checks)" if not _cfail
    else f"UNCALIBRATED: {'; '.join(_cfail)}")
+# 3 Dec 2026 (Ergo, confirmed here): max(0.0, nan) is 0.0, so an error that came out NaN left calibrate's worst
+# value at zero and the identity read PASS, and an inversion that found nothing was skipped. Fed a pricer that
+# returns NaN, both Black-76 identities must FAIL; fed an inversion that finds nothing, the round-trip must FAIL.
+_cls = _iu.spec_from_file_location("calibrate_nan", R / "tools/calibrate.py")
+_clm = _iu.module_from_spec(_cls)
+_cls.loader.exec_module(_clm)
+_cl_saved = (_clm.black76, _clm.implied_vol)
+_cl_got = []
+try:
+    for _b76, _inv in ((lambda *a, **k: float("nan"), _cl_saved[1]), (_cl_saved[0], lambda *a, **k: None)):
+        _clm.fails.clear()
+        _clm.black76, _clm.implied_vol = _b76, _inv
+        with _ctx3.redirect_stdout(_io3.StringIO()):
+            _clm.black76_identities()
+        _cl_got.append(sorted(_clm.fails))
+finally:
+    _clm.black76, _clm.implied_vol = _cl_saved
+    _clm.fails.clear()
+ok(_cl_got == [["inversion round-trip: price -> vol -> price", "put-call parity: C - P = e^(-rT)(F - K)"],
+               ["inversion round-trip: price -> vol -> price"]]
+   and "max(worst" not in (R / "tools/calibrate.py").read_text(),
+   "calibration reads an error that is NaN, or an inversion that finds nothing, as a FAIL - never a PASS")
 _hsrc = (R / "hedged.py").read_text()
 ok("iv_history" not in _hsrc, "hedged.py never touches the ATM panel")
 ok("cluster" in _hsrc.lower() and "demean" in _hsrc.lower(),

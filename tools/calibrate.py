@@ -68,6 +68,16 @@ H3A_BUDGET = 1.0            # H3a's registered threshold, in volatility points
 fails = []
 
 
+def worse(worst, err):
+    """The larger of two errors, where an error that is missing or not a finite number counts as infinitely large.
+    3 Dec 2026 (Ergo, confirmed here): max(0.0, nan) is 0.0, so a NaN error left `worst` at zero and the check read
+    PASS, and an inversion that found nothing was skipped. Every check below that tracks a worst error goes through
+    this; tools/pressure_test.py feeds it a NaN pricer and a failed inversion and requires both to FAIL."""
+    if err is None or not math.isfinite(err):
+        return math.inf
+    return err if err > worst else worst
+
+
 def check(ok, name, detail):
     print(f"  {'PASS' if ok else 'FAIL'}  {name}")
     print(f"        {detail}")
@@ -81,11 +91,10 @@ def black76_identities():
     for F, K, T, r, s in [(100, 80, 30 / 365, 0.04, 0.5), (100, 100, 0.25, 0.039, 0.15),
                           (360, 450, 66 / 365, 0.0426, 0.45), (760, 700, 22 / 365, 0.039, 0.13)]:
         c, p = black76("C", F, K, T, r, s), black76("P", F, K, T, r, s)
-        worst_parity = max(worst_parity, abs((c - p) - math.exp(-r * T) * (F - K)))
+        worst_parity = worse(worst_parity, abs((c - p) - math.exp(-r * T) * (F - K)))
         for kind, px in (("C", c), ("P", p)):
-            iv = implied_vol(kind, px, F, K, T, r)
-            if iv is not None:
-                worst_trip = max(worst_trip, abs(black76(kind, F, K, T, r, iv) - px))
+            iv = implied_vol(kind, px, F, K, T, r)       # an inversion that finds nothing is a failure, not a skip
+            worst_trip = worse(worst_trip, None if iv is None else abs(black76(kind, F, K, T, r, iv) - px))
     check(worst_parity < 1e-9, "put-call parity: C - P = e^(-rT)(F - K)",
           f"worst violation {worst_parity:.2e} across four contracts")
     check(worst_trip < 1e-7, "inversion round-trip: price -> vol -> price",
@@ -108,7 +117,7 @@ def modelfree_method():
                              "mid": str(black76(kind, F, K, T, r, sigma))})
         s2, _, _ = modelfree.variance_one_expiry(rows, r)
         err = math.sqrt(s2) * 100 - sigma * 100
-        worst = max(worst, abs(err))
+        worst = worse(worst, abs(err))
         parts.append(f"{sigma * 100:.0f}% -> {err:+.2f}")
     check(worst <= H3A_BUDGET / 2,
           f"method error at +/-30% stays under half of H3a's {H3A_BUDGET:.1f}-point budget",
@@ -125,7 +134,7 @@ def realised_vol():
         est = [analyze.realized_vol([rng.gauss(0, sd) for _ in range(21)])
                for _ in range(8000)]
         bias = 100 * (sum(est) / len(est) / sigma - 1)
-        worst = max(worst, abs(bias))
+        worst = worse(worst, abs(bias))
         parts.append(f"{sigma * 100:.0f}% -> {bias:+.2f}%")
     check(worst <= 0.5, "c4 correction removes the small-sample bias",
           f"relative bias after c4(21)={analyze.c4(21):.5f}: {', '.join(parts)}")
@@ -219,7 +228,7 @@ def wide_lift_identity():
             base = modelfree.model_free_30d(inner, r)[0]
             measured = modelfree.model_free_30d(inner + wide, r)[0] - base
             truth = modelfree.model_free_30d(inner + every, r)[0] - base
-            worst = max(worst, abs(measured - truth))
+            worst = worse(worst, abs(measured - truth))
             parts.append(f"{layout}: {measured:+.3f} vs {truth:+.3f}")
     finally:
         surface.wide_chain, surface.PACE = saved
@@ -262,7 +271,11 @@ def opra_identity():
                 lifts = o.compare(day, "USO")
         finally:
             o.DATA_DIR = saved
-    worst = max(abs(a - b) for a, b in zip(lifts["free"], lifts["OPRA"])) if lifts else float("inf")
+    worst = math.inf
+    if lifts and len(lifts["free"]) == len(lifts["OPRA"]):      # a lift missing on one side is a failure too
+        worst = 0.0
+        for a, b in zip(lifts["free"], lifts["OPRA"]):
+            worst = worse(worst, None if a is None or b is None else abs(a - b))
     check(worst < 1e-9, "the OPRA comparison returns our own lift from our own quotes",
           f"USO {day}: as registered / Cboe rule / skip "
           + " / ".join(f"{v:+.2f}" for v in lifts["free"]) + f"; worst difference {worst:.1e}"
