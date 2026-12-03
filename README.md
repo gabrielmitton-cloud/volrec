@@ -51,6 +51,10 @@ At-the-money and ~30 days is deliberate: that's where gamma is highest and where
 implied volatility is most reliably quoted, which keeps snapshots comparable as
 contracts roll.
 
+*Corrected 3 Dec 2026, beside the original (an outside review): at the money is where gamma is highest for a given
+expiry, but it keeps rising as expiry shortens, so ~30 days is not gamma's peak. The 30-day choice is for comparable,
+reliably quoted snapshots.*
+
 ## The universe
 
 109 tickers chosen for *spread*, not count — 109 correlated tech names would be
@@ -99,6 +103,10 @@ every row would report significance on pure noise — simulated at 65–89% fals
 positives against this exact design. The effective sample size is roughly the
 number of *non-overlapping* windows, not the number of rows. `HANDOFF.md` §4
 carries the corrected method.
+
+*Corrected 3 Dec 2026, beside the original: `analyze.py --simulate` (seeded, 400 replications per case) prints 63.8%
+with no market factor and 93.0% with one (rho 0.5), so read the range as 64-93%; the passage below quotes the first
+case.*
 
 ## Companion pages
 
@@ -194,7 +202,8 @@ two samples running **identical code**:
   implied-vol measure, 2016-2026, ~127 non-overlapping episodes per pair. This
   is where the method is validated. Tested 7 Sep 2026: the premium is
   significantly positive on **9 of 11** underlyings, VIX/SPY at +3.52
-  volatility points, t = 5.14.
+  volatility points, t = 5.14. *(Clarified 3 Dec 2026: 9 of 11 before adjustment and under Benjamini-Hochberg's,
+  8 of 11 under Benjamini-Yekutieli's adjustment for the eleven tests, as H1's file records.)*
 - **Sample B** (`samples/panel/`) is `data/iv_history.csv`, N ≈ 6. The same
   frozen code runs on it and the result is reported with its sample size
   stated.
@@ -204,6 +213,12 @@ the collected panel: Cboe's indices are variance-swap-style and integrate the
 whole strike surface, while this project records at-the-money implied vol. The
 measured gap across four matched pairs on 4 Sep 2026 was 3.61 volatility
 points, and that gap is the skew premium.
+
+*Corrected 3 Dec 2026, beside the original: "is the skew premium" says more than one day's comparison measured.
+The 3.61 is the mean signed gap, each Cboe index minus this project's at-the-money volatility, over QQQ, IWM, USO
+and GLD on 4 Sep 2026 (all four positive). It mixes the smile, which the index integrates and an at-the-money
+reading leaves out, with the index-versus-fund difference on QQQ and IWM and, on every pair, the time between the
+snapshot and the index's close; nothing here separates the parts. Index values: Cboe Global Markets.*
 
 ## The strike surface, and what free data actually costs
 
@@ -230,6 +245,10 @@ tracks it (dividends, settlement style, a different set of listed options).
 Nobody with a research budget
 measures what free data costs, because they buy OptionMetrics instead.
 
+*Corrected 3 Dec 2026, beside the original: as the paper states it, to our knowledge no study benchmarks a free
+retail options feed against OPRA or Cboe's indices (dated searches of 9 Oct 2026, the paper's Appendix D). Why
+others have not is a guess, not a finding.*
+
 Calibrated 11 September 2026, implementing Cboe's own methodology:
 
 | strike band | mean absolute gap vs Cboe | worst |
@@ -237,6 +256,9 @@ Calibrated 11 September 2026, implementing Cboe's own methodology:
 | +/-10% x 20 strikes | 3.97 vol pts | -12.37 |
 | +/-20% x 30 strikes | 1.31 | -4.39 |
 | **+/-30% x 40 strikes** | **0.59** | **-1.84** |
+
+*Clarified 3 Dec 2026: "worst" is the day's largest gap in size, shown with its sign (this project's estimate minus
+Cboe's index).*
 
 At the widest band **SPY comes in at 15.83 against a published VIX of 15.84.**
 
@@ -246,6 +268,12 @@ deviations on a 16-vol name but only 0.6 on 59-vol crude oil, which is why USO
 was twelve points light. **Any study using a fixed percentage strike band is
 therefore most biased on exactly the high-volatility names most likely to be
 interesting.**
+
+*Corrected 3 Dec 2026, beside the original: "never data quality" says more than this one day measured. Widening
+the band cut that day's mean absolute gap from 3.97 to 0.59 points, so truncation was most of it. The registered
+comparison of the quotes themselves later found a data effect on oil: H7a fails - rebuilt with Cboe's own rules
+from the same minute's quotes, the free feed and OPRA differ by a mean absolute 0.316 points on USO over 24 days,
+against a 0.25 bar (GLD 0.034). Data provided by Databento (OPRA consolidated NBBO).*
 
 ### Measuring the premium across strikes, without cancelling it
 
@@ -259,7 +287,8 @@ So the outcome here is **strike-specific**: the delta-hedged gain of Bakshi &
 Kapadia (2003). Buy the option, short delta shares, rebalance daily, see what is
 left. The hedging path depends on the contract's own gamma, so it does not
 cancel. A negative hedged gain means the buyer paid for more movement than
-arrived, which is a positive variance risk premium.
+arrived, which is a positive variance risk premium. *(Clarified 3 Dec 2026: on average over many independent
+windows; one window's negative gain can be a quiet month, not a premium.)*
 
 ### Repo structure
 
@@ -323,6 +352,14 @@ FRED_KEY=use-cache python hedged.py             # H4
 Checked 10 Oct 2026: a fresh clone of this repository printed all three byte-for-byte identical
 to the registered runs. Running without `FRED_KEY` uses r = 0, and with a real key today's rate,
 so the numbers move slightly; that is the frozen input missing, not a different result.
+
+Re-checked 3 Dec 2026, after the November readings: a fresh clone of the public repository (`c647f30`), seeded
+as above, printed `modelfree.py` and `modelfree.py --wide` with `--through 2026-11-11`, and `hedged.py`,
+byte-for-byte identical to the working checkout. In that clone the frozen H3 scorer (`tools/h3_scorer.py`) prints
+H3's reading of record exactly (0.708 over 205 readings; H3c's p 0.0104), and the frozen writer's own scoring of
+the `--wide` output gives H5e's FINAL reading again (0.905 over 35 days, closer on 26, FAILS). H7 needs the
+licensed OPRA files and was not re-run this way. A run past 11 Nov can differ in its newest rows until the local
+copy of Cboe's closes is refreshed. Index closes: Cboe Global Markets.
 
 ## Status
 

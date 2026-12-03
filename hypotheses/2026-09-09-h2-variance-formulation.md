@@ -119,6 +119,10 @@ Equity indices pooled (n=508). Positive = insurance overpriced, our convention.
 volatility t = 9.28, variance t = 2.14 on the equity indices, exactly as recorded. EVZ and VXXLE now come
 from FRED (Cboe withdrew the files); their rows move slightly, for the reason given in H1's note.
 
+**Clarified 3 Dec 2026 (Ergo's review, confirmed by Vega from `samples/long/test_h2_variance.py`; no number
+changes).** The table's means are scaled: volatility in points (x 100), raw variance in squared volatility points
+(decimal variance x 10,000), log variance as 100 x ln(IV^2 / RV^2). A t-statistic does not depend on the scale.
+
 ## H2a — HOLDS, but with a result that was not anticipated
 
 *Robustness, 17 Oct 2026 - added after the verdict; the verdict is unchanged.* An independent
@@ -143,6 +147,11 @@ exactly the kind of fragility worth knowing about before building on it.
 
 So "move to variance" is too coarse an instruction. **In levels it is worse than
 what this project already does. In logs it is much better.**
+
+**Narrowed 3 Dec 2026, beside the original (Ergo's review, confirmed by Vega; the verdicts stand).** The three
+t-statistics test three different quantities - a mean volatility gap, a mean variance gap and a mean log ratio - so
+a larger t shows a steadier sign across windows, not a better estimate of one premium. "Worse" and "much better"
+above mean only that: the raw-variance mean rests on a few spike windows, and the log form does not.
 
 ## H2b — NOT SUPPORTED, and the reason is informative
 

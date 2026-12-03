@@ -114,6 +114,14 @@ trailing range rule wins; as a signal of how volatility is moving, implied volat
 That second sentence is exploratory and in-sample: it would need its own registration and data
 H6 did not use before it could be claimed.
 
+**Disclosed 3 Dec 2026, beside the exploratory reading above (Ergo's review, confirmed by Vega; nothing is re-run
+and neither verdict changes).** Both forecasts are built as expected ranges - implied volatility through
+Parkinson's E[ln(H/L)] relation, ATR as an average of past true ranges - while the registered loss takes the log
+of the range. The mean of a log lies below the log of the mean (Jensen's inequality), so part of each forecast's
+measured log bias above is mechanical. That part depends only on the next day's range, so on any day it is the
+same for both forecasts: it sits inside IV's +0.45 to +0.84 and ATR's +0.17 to +0.42 alike and leaves the gap
+between them unchanged. The registered verdicts compare the two fixed rules as specified.
+
 ## Adjustment log
 
 - **2026-10-09 — implementation details fixed BEFORE any data was fetched or joined (not a

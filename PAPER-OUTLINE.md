@@ -134,7 +134,7 @@ with an interval.
 - 5.5 *A reconciliation, not a finding* (16 Oct: a FOOTNOTE, not a section). Implied volatilities differ by a day-count convention
   (252 vs 365 days), which is textbook.
 
-**5b. What the data gap costs a retail investor (exploratory side study).** *Decided 16 Oct (Vega, delegated):
+**5b. What trading costs a retail volatility seller (exploratory side study).** *(Retitled 3 Dec 2026 after an outside review, beside the original "What the data gap costs a retail investor": the study prices frictions from OPRA quotes and does not turn the volatility gaps into dollars.)* *Decided 16 Oct (Vega, delegated):
 HALF A PAGE in the main text - the headline (a retail seller keeps 90-95 cents per paper dollar on the liquid
 funds; the risk is crash months, not costs) and the two lessons that serve the main question (the strike strip
 costs 2.1-3.3x the ATM straddle, held fixed; data filters flattered GLD's results - corrected 28 Oct: not USO's). Everything below moves to an appendix. Why:

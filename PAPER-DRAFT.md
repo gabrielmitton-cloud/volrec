@@ -17,7 +17,9 @@ placeholder, never a guess. Sections 5.1-5.4 and 7 are not drafted.
 
 Researchers, students and individual investors without a data budget work from free options quotes: feeds
 that brokers and data sites offer at no charge. The alternative - OPRA's consolidated feed, a Bloomberg
-terminal, OptionMetrics - is priced for institutions. Nobody has measured what the free route costs. If a
+terminal, OptionMetrics - is priced for institutions. To our knowledge, no study has measured what the free
+route costs (Appendix D). *(Corrected 3 Dec 2026 after an outside review: it read "Nobody has measured", more than
+a literature search can show.)* If a
 free feed's quotes sit close to the market's, volatility measures built on them can be trusted; if they do
 not, every result built on them carries an error its author cannot see.
 
@@ -100,9 +102,11 @@ September 2025). These are staff statements, not contractual terms. The feed is 
 deliberately altered copy of the consolidated market, and the question of this paper is what that
 alteration costs once quotes are turned into a volatility number.
 
-Three recorders capture it, each once per trading day at 14:30 New York (started by an outside trigger;
-before 1 October 2026 GitHub's own scheduler ran later and unevenly, a change the results report
-separately):
+Two recorders capture it, started each trading day by an outside trigger at 14:30 New York (the
+at-the-money panel) and 14:40 (the strike surface; before 1 October 2026 GitHub's own scheduler ran them
+later and unevenly, a change the results report separately). *(Corrected 3 Dec 2026 after an outside review:
+it read "Three recorders ... each ... at 14:30"; the monthly expiries below are a pass of the surface
+recorder.)* They record:
 
 - an at-the-money panel of 109 tickers, chosen for spread across sectors rather than count, with the
   call nearest 30 days and nearest the money (from 4 September 2026);
@@ -144,7 +148,9 @@ A measurement of error is only as good as the instrument, so each instrument is 
 a case whose answer is known.
 
 **The pricer.** The Black-76 pricer satisfies put-call parity to 1.4e-14 and inverts its own prices to
-1.8e-15 across the test contracts.
+1.8e-15 across the test contracts. *(Clarified 3 Dec 2026 after an outside review: each is the largest absolute
+error in price units - parity's over four test contracts, the inversion's after price -> volatility -> price;
+`tools/calibrate.py` prints both.)*
 
 **The volatility estimator.** Cboe's model-free formula, applied to prices generated from a known
 volatility and truncated at ±30% of spot, recovers that volatility to within 0.20 points across true
@@ -156,6 +162,9 @@ strikes it integrates. On 11 September 2026, against Cboe's published closes:
 | ±10% (20 strikes) | 3.97 points | -12.37 |
 | ±20% (30 strikes) | 1.31 | -4.39 |
 | ±30% (40 strikes) | 0.59 | -1.84 |
+
+*(Clarified 3 Dec 2026 after an outside review: "worst" is the day's largest gap in size, shown with its sign -
+this project's estimate minus Cboe's index.)*
 
 At the widest band the free feed's SPY estimate was 15.83 against a published VIX of 15.84. Most of the
 gap was truncation: a fixed ±10% band spans about 2.2 standard deviations on a 16-volatility fund but 0.6
@@ -181,14 +190,18 @@ Benjamini-Hochberg control and 8 the dependence-robust Benjamini-Yekutieli corre
 a well-documented result where it should, which is the precondition for trusting what it says about two
 months of new data.
 
-## 5b. What the data gap costs a retail investor (an exploratory side study)
+## 5b. What trading costs a retail volatility seller (an exploratory side study)
 
-The main results measure precision in volatility points. A reader may fairly ask what that means in
-dollars. A side study answers the question for the trade most associated with selling volatility: a
+The main results measure precision in volatility points. A reader may fairly ask what selling volatility
+costs a retail investor in dollars. A side study measures that for the trade most associated with it: a
 short one-month at-the-money straddle on SPY, QQQ, IWM, GLD and USO, entered after each monthly
-expiry and held to the next, every month from January 2016 to August 2026. Its rules, cost cases and
-five predictions were committed before any data was bought (lab/REGISTRATION.md); it is exploratory and
-changes no registered result.
+expiry and held to the next, every month from January 2016 to August 2026. It prices the trade from
+consolidated OPRA quotes, so it measures trading frictions - spreads, margin and forced exits - and, in its
+last finding, how far the free feed's quotes misjudge them; it does not turn the main results'
+volatility-point gaps into dollars. *(Corrected 3 Dec 2026 after an outside review: the title read "What
+the data gap costs a retail investor", and the text said the study answers what the main results mean in
+dollars, which it does not measure.)* Its rules, cost cases and five predictions were committed before
+any data was bought (lab/REGISTRATION.md); it is exploratory and changes no registered result.
 
 **Design.** Entry prices are consolidated OPRA quotes at 14:30 New York (8,073 files, each checked for
 completeness, sensible spreads and put-call parity against OPRA's own listings); settlement uses the
@@ -216,7 +229,9 @@ which the frictions can be added - the same answer the main decomposition gives 
 - *The risk is one month.* The trade entered 24 February 2020 cost 26% of capital on SPY and 35% on IWM
   at the modest size. Across 10,000 simulated decades the median worst drawdown is 27-48% and the
   chance of losing half the account 2-35%, conditional on the crashes in the sample.
-- *No fear level at which costs eat the premium.* Spreads widen in stress - SPY's cost roughly doubles
+- *No fear level, in this sample, at which costs eat the premium.* *(Scoped 3 Dec 2026 after an outside review:
+  the registered break-even reading is "no reliable break-even", which cannot rule one out beyond the sample.)*
+  Spreads widen in stress - SPY's cost roughly doubles
   from calm to stressed markets - but stay a few hundredths of a volatility point against monthly swings
   of several. As a fraction of the premium, the cost rises significantly with the index only on GLD (P4
   failed, 1 of 5); on the other four the slope's interval includes zero. *(Narrowed 4 Nov 2026 after an
@@ -249,8 +264,9 @@ These limitations bound every result above, and they belong in the main text rat
 strike surface. Another free feed, a calmer or rougher market, or other underlyings could read differently:
 the study measures this feed, in this period.
 
-**Timing.** The free snapshot is taken about 80 minutes before the index's close, so every comparison with a
-closing value includes the market's move in between. That distance is measured, not assumed: on 25
+**Timing.** The free snapshot is taken about 80 minutes before the index's close (the surface recorder's, at
+14:40 New York; the at-the-money panel's, at 14:30, about 90), so every comparison with a closing value includes
+the market's move in between. *(Clarified 3 Dec 2026 after an outside review.)* That distance is measured, not assumed: on 25
 stress-month days per fund (lab/ OPRA data, 2016-2026) the estimator moved a median 0.53 volatility points
 between 14:30 and 15:55 (GLD 0.14), large beside H7's bars of 0.25-0.30. The snapshot's time of day also
 changed inside H5e's and H7's windows (GitHub's delayed scheduler until 30 September 2026, an outside 14:30
@@ -273,6 +289,11 @@ the protocol (PROTOCOL.md) existed were set without a measured noise floor, and 
 intervals and n_eff printed beside each verdict were added after registration and are descriptive; each
 verdict is read only against its registered bar. [Section 5's table: the Holm-adjusted column, as
 disclosure.]
+H3c's pooled test clusters on the five underlyings, not on date as the project's own pooling rule asks
+(hypotheses/README.md, rule 5, written before H3): it allows for persistence within a fund but not for a
+market-wide day that moves all five gaps together, and five clusters are few. The per-underlying tests find
+the slope on three funds of five (QQQ, SPY and USO; not GLD or IWM), and H3c is read beside that count.
+*(Disclosed 3 Dec 2026 after an outside review; the registered verdict is unchanged.)*
 
 **The reference itself.** Cboe's methodology changes inside the ten-year validation sample of section 4
 (PROTOCOL.md lists the breaks), so that section validates the method's recovery of a known result, not a
@@ -306,6 +327,8 @@ before submission.*
 - **FRED (Federal Reserve Bank of St. Louis).** The one-month Treasury rate (DGS1MO), cached; FRED's notice is
   carried in the repository.
 - **Code.** MIT licence, covering the code and documentation only, not third-party data. A fresh clone
-  reproduces the registered readings byte for byte after `tools/seed_frozen_rate.py` (checked 10 Oct 2026).
+  reproduces the registered readings byte for byte after `tools/seed_frozen_rate.py` (checked 10 Oct 2026;
+  re-checked 3 Dec 2026 after the November readings, for H3's reading of record, H5e's FINAL reading and H4 -
+  H7 needs the licensed files).
 - **Human subjects.** None; IRB review not required.
 

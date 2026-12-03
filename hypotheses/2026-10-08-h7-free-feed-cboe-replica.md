@@ -99,6 +99,12 @@ UTC), which ran once, after both final readings were recorded.
 
 *Data provided by Databento (OPRA consolidated NBBO). Index closes: Cboe Global Markets. Aggregates only.*
 
+**Clarified 3 Dec 2026, beside the companion above (Ergo's review, confirmed by Vega from the code; no number is
+re-run and no verdict changes).** The companion's H7a GLD mean, 0.035, and the verdict's 0.034 cover the same 24
+days. `tools/describe.py` averages the reader's per-day differences as printed, rounded to 0.01; the verdict
+(`h7_reader.summarise`) averages them at full precision. The verdict's 0.034 is the reading of record; each companion
+mean and interval carries the same rounding, at most 0.005.
+
 ## Adjustment log
 
 **1. 9 Oct 2026, ~18:00 UTC - BEFORE any H7 data (the first monthly row lands 18:40 UTC today, its

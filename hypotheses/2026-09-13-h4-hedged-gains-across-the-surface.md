@@ -369,3 +369,12 @@ called significant.**
   the after-close days H4 itself drops (`AFTER_CLOSE_DAYS`), so its runs could bridge a day H4 splits on; it now
   drops them (pressure check + auditor mutant `delta-keeps-after-close`). It is a descriptive sensitivity beside
   H4, never H4's reading.
+
+- **2026-12-03 — a note from an outside review (Ergo), NOT an adjustment and NOT a strike (no bucket bound,
+  threshold, window or computation of H4 moves; H4 has not been read).** *Ties in the volume terciles.* The
+  specification says the terciles are computed within the pooled sample and gives no rule for ties. `hedged.py`,
+  unchanged in this since 12 Sep (`3ec9c42`, before the registration), sorts the pooled run-start volumes, takes
+  the values at positions n//3 and 2n//3 as the two cuts, and calls a run low when its volume is at or below the
+  first cut, high when above the second, and mid otherwise. Ties at a cut therefore go to the lower group, and the
+  three groups need not be equal (the first run's were 340, 328 and 330). The reading uses that rule as written;
+  this note records it before the reading.

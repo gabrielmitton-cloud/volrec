@@ -36,7 +36,8 @@ is how many of the eight show equivalence.
   and less than one in GLD, USO, TSLA, NVDA and AAPL. The trading-cost reason therefore supports
   0.10 for the less liquid funds only; for SPY and QQQ it is a looser bar than first stated.
 - It is at least twice the largest noise floor measured (USO, 0.051; the others 0.004–0.016). This
-  reason is unchanged.
+  reason is unchanged. *(Corrected 3 Dec 2026, beside the original (Ergo's review, confirmed by Vega): 0.10 / 0.051 = 1.96, so about
+  twice, not at least twice.)*
 - The alternative, ±0.25, would pass trivially on the pilot (every fund's mean |gap| is under 0.10)
   and so would test little. **Stated plainly:** the pilot shows a small positive lean (free reads
   high on 7 of 8 funds, +0.01 to +0.09), so at ±0.10 some funds, IWM above all, may genuinely
@@ -108,7 +109,9 @@ the snapshot minute, 17 Sep – 9 Oct. **OPRA (the real market) / the free feed:
 
 The yardstick is OPRA's column. Over ten years (lab/ weekly samples, 2016-2026, nearest-30-day ATM;
 lab/main_links.py) OPRA's median is SPY 0.028, QQQ 0.051, IWM 0.080, GLD 0.121, USO 0.737 - SPY's
-pilot is typical, while GLD's and USO's 2026 spreads run about 2.8x their decade medians. The first draft (10 Oct) quoted the free column on 17 Sep – 8 Oct
+pilot is typical, while GLD's and USO's 2026 spreads run about 2.8x their decade medians. *(Corrected 3 Dec 2026,
+beside the original (Ergo's review, confirmed by Vega): on the medians printed here GLD's run about 2.6x (0.315 / 0.121)
+and USO's about 1.8x (1.331 / 0.737).)* The first draft (10 Oct) quoted the free column on 17 Sep – 8 Oct
 (USO then 1.42); it overstated SPY's real half-spread about twofold. *Data provided by Databento
 (OPRA consolidated NBBO). Aggregates only.*
 

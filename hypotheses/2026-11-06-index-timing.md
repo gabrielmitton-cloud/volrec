@@ -314,3 +314,12 @@ In plain words (descriptive; it changes no verdict, and it does not divide absol
 - These are the windows' last 16 days, when OVX rose (see "Stated in advance"); they describe those days only.
 
 *Data provided by Databento. Index closes: Cboe Global Markets. Aggregates only.*
+
+**Clarified 3 Dec 2026, beside the result above (an outside review by Ergo, confirmed by Vega from the code; nothing
+was re-run and no number changes).** In the four H7 blocks, the OPRA replica and the free-feed replica print the same
+"quote times around T" lines because both come from the free feed's recorded rows. `tools/h7_reader.py` computes both
+replicas at the snapshot minute of the free feed's rows (`day_reading`: `when = ore.snapshot_minute(rows)`), and the
+OPRA replica reads OPRA's quotes nearest that minute, within 120 s (`ovx_replicate.chain_at`,
+`opra_reference.MATCH_TOLERANCE_S`). So T is the same minute for both readings, as H7's reader defines them, and every
+E, I(T) and C figure above stands. The spreads printed under the two OPRA blocks describe the free feed's quotes, not
+OPRA's: OPRA's own quotes sit within 120 s of T by that rule, and their spread was not printed.

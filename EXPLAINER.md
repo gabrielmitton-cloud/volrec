@@ -35,6 +35,9 @@ after the fact from daily price changes. Not a forecast. A fact.
 
 - Positive means the insurance was overpriced. The forecast was higher than
   reality, so the seller profited.
+  *(Corrected 3 Dec 2026, beside the original, after an outside review: "the seller profited" holds, roughly,
+  for a seller who hedged the day-to-day price moves. A seller who did not hedge can still lose: one large move
+  can cost more than the premium even in a calm month. IV minus RV measures the premium, not anyone's profit.)*
 - Negative means the buyer got a bargain.
 
 Averaged over many periods, the literature says this is positive. Sellers of
@@ -164,7 +167,8 @@ Cheap to change now. Expensive in November, because it redefines every number.
 
 **2. Can the discarded data be recovered?**
 To keep windows independent, the analysis steps forward 21 trading days at a
-time and throws away everything between, roughly **95% of the rows**. There may
+time and throws away everything between, roughly **95% of the rows**. *(Clarified 3 Dec 2026: the rows are the
+window start dates; the daily prices inside each kept window are all used.)* There may
 be a standard statistical correction that allows keeping them without lying
 about significance. If so, that is a large amount of data back for free.
 

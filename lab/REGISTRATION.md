@@ -350,3 +350,9 @@ liquidations under margin; Q5 bootstrap tails; Q6 the free-data estimate error (
   fixed the cash in lieu, USO1 = 0.12 x USO + cash, not exactly 0.125 x USO; the final cash memo could not be read, and
   with the review's unverified $8.18 per contract the one affected trade's settlement moves $0.030 a share and USO's
   added-back mean by 0.00017 - immaterial. Mutant `lab-strip-crossed-costs-zero`.
+- 2026-12-03, clarified beside the log above after an outside review (Ergo), each point confirmed by Vega from the
+  code; nothing was re-run, and no number or verdict changes: (a) P2 ranks each fund's leaks by their Shapley values in
+  account terms (`report.predictions`), which exist for every fund. GLD has no paper profit at 5%, so its leaks have no
+  share per paper dollar; counted over the four funds with a paper profit, P2 holds on 4 of 4, so "holds as written"
+  stands either way. (b) Audit item 2's "30 expiry days" are fund-expiries (one fund on one expiry), as
+  `audit_numbers.check_settlement` prints, and its median 0.098% is taken over them.

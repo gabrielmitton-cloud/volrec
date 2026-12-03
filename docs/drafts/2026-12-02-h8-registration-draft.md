@@ -44,9 +44,10 @@ show equivalence.
    and TSLA through 11 Nov, bought as whole chains while H7's and H5f's windows ran. Every file in the window is
    trimmed, and the reading selects the recorded band's contracts either way.
 2. **Days.** The window's trading days under the project's one calendar (`panel_health.US_MARKET_HOLIDAYS`): 37, of
-   which 18 in December and 19 in January. Thu 24 Dec (a 1:00 pm close; the recorders run before it) is a
-   trading day; 25 Dec, 1 Jan and Mon 18 Jan are holidays. A day recorded after the close
-   (`panel_health.AFTER_CLOSE_DAYS`) is not measured. Days before 7 Dec are pilot days and never enter the reading.
+   which 18 in December and 19 in January. Thu 24 Dec (a 1:00 pm close; the recorders run before it, at 11:30 and
+   11:40 New York, `record.EARLY_CLOSES`) is a trading day; 25 Dec, 1 Jan and Mon 18 Jan are holidays. A day
+   recorded after the close (`panel_health.AFTER_CLOSE_DAYS`) is not measured. Days before 7 Dec are pilot days and
+   never enter the reading.
 3. **The daily gap** (`h8_quotes.day_pair`). The snapshot minute T is the median of the fund's free quote times that
    day, cut to the minute. For each contract in the fund's recorded band, OPRA's record nearest T within 120 s; a
    blank OPRA bid is a zero bid (the free feed writes 0), and a record with no ask is no quote. The contracts OPRA
@@ -64,18 +65,22 @@ show equivalence.
    showing equivalence.
 6. **The test** (`h8_quotes.verdict` and `tost`). Two one-sided tests at 5% on the mean gap. Newey-West (Bartlett)
    standard error at lag L, the whole number nearest 1.3√T, T being the fund's measured days (8 at T = 37, 7 at
-   T = 30). Each one-sided p-value is fixed-b: the share of `analyze.fixed_b_null(T, L, 200000)`'s seeded draws
-   (seed 20261008) at or beyond the statistic, in the direction tested; a draw equal to it counts. A fund shows
+   T = 30), taken in date order with a day not measured simply absent: nothing is filled, and the days either side
+   become neighbours. Each one-sided p-value is fixed-b: the share of `analyze.fixed_b_null(T, L, 200000)`'s seeded
+   draws (seed 20261008) at or beyond the statistic, in the direction tested; a draw equal to it counts. A fund shows
    equivalence when both p-values are below 0.05 (0.05 itself is not below). Student's t(T-1) one-sided p-values are
-   printed beside, never in place. A fund whose gaps do not vary has no standard error and does not show equivalence;
-   nor does a fund whose Newey-West standard error is not a positive finite number. Its line says which.
+   printed beside, never in place. A fund whose gaps do not vary has no standard error and does not show equivalence -
+   a rule, not an outcome of the test: gaps that never move mean a broken instrument, not perfect agreement; its days
+   still count as measured. Nor does a fund whose Newey-West standard error is not a positive finite number. Its line
+   says which.
    For scale only (simulated 2 Dec 2026 from the seeded null, no data): the one-sided 5% points are -2.161 and
    +2.156 at T = 37, L = 8, and -2.214 and +2.200 at T = 30, L = 7. At 200,000 draws a p-value near 0.05 carries a
    simulation error of about 0.0005.
-7. **The headline**, in fixed wording: "H8: k of 8 funds show equivalence within +/-0.10 points (m measured)." It is a
-   tally of eight separate tests, not a joint 95% statement about all eight. Each fund's line gives its measured days,
-   mean, Newey-West standard error, lag, both fixed-b p-values (to six places: 200,000 draws give steps of 0.000005)
-   and both t(T-1) p-values, then its days not measured.
+7. **The headline**, in fixed wording: "H8: k of 8 funds show equivalence within +/-0.10 points (m measured)." m is
+   the number of funds with at least 30 measured days (item 5). It is a tally of eight separate tests, not a joint 95%
+   statement about all eight. Each fund's line gives its measured days, mean, Newey-West standard error, lag, both
+   fixed-b p-values (to six places: 200,000 draws give steps of 0.000005) and both t(T-1) p-values, then its days not
+   measured.
 8. **The run.** `VOLREC_DATABENTO_DIR=~/Documents/volrec-licensed/opra python tools/h8_quotes.py --window`, on or after
    Sat 30 Jan 2027 (New York's date, whatever the host's clock says). It refuses to read anything before then; refuses
    a rate other than the frozen 3.91%, read from the cache only, before anything is read; waits as item 9 says; and
@@ -92,8 +97,9 @@ show equivalence.
     - *Item 5 - free minus OPRA at the money, bid / ask / mid* (`h8_quotes.quote_gaps`, `quote_line`; printed by the
       same run after the verdict lines). Contracts with the free row's moneyness (strike / spot) from 0.98 to 1.02,
       20 to 45 days to expiry and a positive free vega, which OPRA quotes at the free quote's own time (within 120 s,
-      a blank bid read as zero). For each: (free - OPRA) / the free vega, in volatility points, for the bid, the ask
-      and the mid (each feed's (bid + ask) / 2). Per fund, the median of each, pooled over contracts, with the count.
+      a blank bid read as zero). For each: (free - OPRA) / the free vega (per volatility point, as the feed gives
+      it), in volatility points, for the bid, the ask and the mid (each feed's (bid + ask) / 2). Per fund, the median
+      of each, pooled over contracts, with the count.
     - *Item 7 - the snapshot gap split by side* (`h8_quotes.sides`, `side_line`; same run). On the fund-days where
       S0s, S1s and the two mixed estimates are finite: puts swapped first (put part S0s - MPs, call part MPs - S1s) and
       calls swapped first (call part S0s - MCs, put part MCs - S1s), each order's means and mean absolutes beside the
@@ -136,8 +142,8 @@ show equivalence.
   a calendar read once, a refused empty reading naming the files still missing, each outside source counted apart
   (the rate, the free inventory, the fund-days), the command line's own dispatch, item 5's fixture with nanosecond
   stamps and a contract whose swap would show, item 7's two orders told apart, and two funds of different length
-  reaching the null with their own T and lag. `tools/test_h8_index.py`, 56 cases (47 before the review, 55 before its
-  follow-up) on synthetic files in Databento's index layout.
+  reaching the null with their own T and lag. `tools/test_h8_index.py`, 57 cases (47 before the review, 55 before its
+  follow-up, 56 before the 3 Dec fix) on synthetic files in Databento's index layout.
 - **Real-format fixtures.** Databento's own header and padded OSI symbols, a BLANK for no bid; the free surface's own
   columns and number formats (moneyness to six places, whole days, a blank vega, a zero bid written "0",
   nanosecond quote stamps), copied from the recorded file on 2 Dec.
@@ -160,8 +166,8 @@ show equivalence.
   -calendar-one-pass, -nonfinite-feed-unnamed, -absent-hides-nonfinite, -inventory-read-early,
   -cli-window-runs-calibration and -cli-unknown-flag-runs, with six re-aimed at the lines it rewrote
   (h8-window-ignored, h8-window-one-feed-day, h8-window-nonfinite-kept, h8-descriptive-pilot-days,
-  h8index-one-feed-day, h8index-nonfinite-estimate): 88 in all. *(The auditor's full count goes here at
-  registration.)*
+  h8index-one-feed-day, h8index-nonfinite-estimate); and on 3 Dec, h8index-uncovered-hides-estimate: 89 in all.
+  *(The auditor's full count goes here at registration.)*
 - **Data in hand.** OPRA for all eight funds every recorded day since 9 Oct 2026: $4.45 of H8's $15.00 cap spent by
   30 Nov, about $0.13 a trading day lately, so about $5 more to 29 Jan; the lifetime total was $88.02 of $120 on
   2 Dec. Index files (item 6): none bought yet; the first is 7 Dec's, on the night of Tue 8 Dec.
@@ -170,7 +176,7 @@ show equivalence.
 
 (PROTOCOL.md, step 3.) OPRA against itself one minute later, same contracts, registered estimator (mean
 |S1n - S1b|), calibration 17 Sep - 8 Oct 2026: SPY 0.010, QQQ 0.009, IWM 0.007, GLD 0.004, USO 0.051, TSLA 0.015,
-NVDA 0.014, AAPL 0.016 points. The bound of 0.10 is 2x the largest floor and 6-25x the rest.
+NVDA 0.014, AAPL 0.016 points. The bound of 0.10 is about 2x the largest floor (1.96x) and 6-25x the rest.
 
 Practical yardstick: the median at-the-money (±2%, 20-45 days) half-spread in volatility points (half-spread / the
 free feed's vega), at the snapshot minute, 17 Sep - 9 Oct 2026, OPRA (the real market) / the free feed:
@@ -193,13 +199,17 @@ holds for all eight. The alternative, ±0.25, would pass trivially on the pilot 
 
 ## Smallest detectable effect
 
-(PROTOCOL.md, step 4.) Calibration (S0m - S1, 14-16 days per fund): day-to-day sd 0.011-0.052, lag-1 autocorrelation
+(PROTOCOL.md, step 4.) Calibration (S0m - S1, 14-16 days per fund - a close relative of the tested gap S0s - S1s,
+not the same series, so the figures below are a guide): day-to-day sd 0.011-0.052, lag-1 autocorrelation
 between -0.34 and +0.23. Over the window's 37 days the same sd and autocorrelation give n_eff = T(1 - ρ)/(1 + ρ) of
 about 23 to 37 (negative ρ given no credit) and a smallest effect found 80% of the time, 2.8 sd/√n_eff, of 0.005 to
 0.030 points (computed 2 Dec 2026 with `h8_quotes.n_eff` and `mde` from those published ranges, no new data). For the
 equivalence test, roughly: with a standard error near sd/√n_eff (0.002-0.011) and 5% points near ±2.16, a fund shows
-equivalence when its mean gap lies inside about ±0.077 (the noisiest) to ±0.096 (the quietest). The sample is long
-enough for the question; a fund whose true mean sits near the bound can fail, which is what makes it a test.
+equivalence when its mean gap lies inside about ±0.077 (the noisiest) to ±0.096 (the quietest). The 2.8 sd/√n_eff
+figure is the protocol's, for a test of a zero mean; what decides this test is where a fund's true mean sits: at the
+edge of its region it shows equivalence about half the time, more often inside it, less often beyond (added 3 Dec
+2026 after Ergo's review). The sample is long enough for the question; a fund whose true mean sits near the bound can
+fail, which is what makes it a test.
 *Data provided by Databento (OPRA consolidated NBBO). Aggregates only.*
 
 ## Prior looks (every series and date range already seen)
@@ -295,3 +305,7 @@ its band or the rate; items 5, 6 and 7 as evidence for or against H8 (they descr
 5. **Freeze on OSF** before Mon 7 Dec (your browser; I will give click-by-click steps).
 6. **The site** still says "1 December to 29 January ... registered before its window opens" (`index.html`). I will
    show you a preview and a screenshot of the corrected line.
+7. **The matching rule** (an outside review, 3 Dec). Item 3 takes OPRA's record nearest T within 120 s, so when the
+   record for T's own minute is missing, a record up to two minutes after T can be taken. H5f and H7 used the same
+   rule; how often H8 would take a later record has not been measured. *Recommended: keep it as written*, the rule
+   every earlier reading used. The alternative is "the last record at or before T, within 120 s".

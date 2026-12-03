@@ -130,6 +130,14 @@ the whole listed chain. This project truncates USO at **two standard deviations 
 the upside** and SPY at eight. That is exactly the mechanism H3c predicts, and the
 gap column above is what it costs.
 
+**Corrected 3 Dec 2026, beside the original (an outside review by Amazon's Ergo model, confirmed by Vega).** The
+"30d 1-sigma" column above is ATM IV x sqrt(22/365): 22 trading days over a 365-day year. A 30-calendar-day sigma is
+ATM IV x sqrt(30/365), larger by sqrt(30/22) = 1.168 - SPY 3.8%, not 3.2%; USO 14.6%, not 12.5%. Every "sigmas
+covered" figure is that much too high: divided by 1.168, USO's upside is about 1.7 standard deviations, not 2.0, and
+SPY's downside about 9.4, not 11.0. The point stands - the fixed band reaches far less of USO's wings than of SPY's -
+and no registered figure used this table: the recorder's wide band scales by each contract's own days
+(`surface.wide_band`).
+
 **Nothing has been changed in response.** The +/-30% x 40 grid is the frozen
 specification and it stays frozen; this is recorded as a measurement, not as a
 reason to re-cut anything mid-series. The open question - whether to *record* a
@@ -710,6 +718,10 @@ Predicted lift at each name's own band, 17 Sep, flat / linear total variance / S
 USO +0.93/+1.77/+1.91, TSLA +0.52/+1.31/+2.49, NVDA +0.27/+0.85/+1.50, AAPL
 +0.03/+0.07/+0.05, GLD +0.04/+0.05/+0.05.
 
+**Corrected 3 Dec 2026, beside the original (Ergo's review, confirmed by Vega).** "The 40-day window" in part 3
+above holds 39 trading days, Fri 18 Sep to Wed 11 Nov 2026, as part 1 of the same registration says; the window
+is defined by those dates, so no reading changes.
+
 ### 4. SPY's half of the prediction holds by construction
 
 SPY's band is max(30%, 5 sigma) and 5 sigma is about 19%, so SPY is never widened and
@@ -983,6 +995,16 @@ that output; nothing re-cut. The running readings in the sections above (23 Sep 
   SPY 0.443, 0.0092; +0.2040, 0.0000. USO 1.767, 0.9155; +0.1979, 0.0000. USO is the one fund over the bar.
 
 *Index closes: Cboe Global Markets. Derived aggregates only.*
+
+**Disclosed 3 Dec 2026, beside the reading of record above (Ergo's review, confirmed by Vega); no number or
+verdict changes.** H3c's pooled test clusters on the five underlyings, as the 17 Oct adjustment fixed it. This
+project's own pooling rule (hypotheses/README.md, rule 5, written 6 Sep, before H3) demeans the cross-section by
+date and clusters on date, and the 17 Oct entry called its choices the house methods without naming the
+departure. What each choice covers: clustering on the underlyings allows any persistence within a fund, the main
+dependence in daily gaps; it does not allow for a market-wide day that moves all five readings together, which
+rule 5 exists for, and five clusters are few for any cluster-robust test. The per-underlying tests (Newey-West,
+fixed-b) pool nothing: they find the slope on three of the five, QQQ, SPY and USO, not on GLD or IWM. Read the
+pooled H3c verdict beside that count.
 
 ## Adjustment log
 

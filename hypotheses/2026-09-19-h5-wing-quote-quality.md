@@ -533,3 +533,10 @@ step (13 Nov 2026, 03:28 UTC; `tools/describe.py` on the registered days; Newey-
   the two.
 
 *Data provided by Databento. Index closes: Cboe Global Markets. Aggregates only.*
+
+**Corrected 3 Dec 2026, beside the original (Ergo's review, confirmed by Vega).** The companion interval for the
+share of days closer than the registered estimate, 0.372 to 1.114, runs past 1, which a share cannot reach: it is
+the Newey-West interval with the fixed-b value, not kept inside 0 to 1. Read its upper end as 1.000. The share
+(0.743, 26 of 35 days), its one-sided p (0.082), the registered count and the verdict are unchanged.
+
+*Index closes: Cboe Global Markets. Aggregates only.*

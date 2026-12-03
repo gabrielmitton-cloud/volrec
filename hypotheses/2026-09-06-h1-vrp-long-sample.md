@@ -167,6 +167,10 @@ a reader can judge it rather than take my word for it.
 Run: `samples/long/build_sample_a.py`, via a temporary workflow against the live
 API, dataset md5 asserted unchanged. Window 2016-01-04 to 2026-07-16 (the last
 usable observation is 21 trading days before the data ends, by construction).
+*Corrected 3 Dec 2026, beside the original (Ergo's review, confirmed by Vega with the project calendar): 16 July is
+36 trading days before the last session in the data (Fri 4 Sep). The last usable observation is the last point on
+the 21-day grid whose whole forward window fits, so it falls 21 to 41 trading days before the data ends; no count or
+premium changes.*
 
 | pair | N | mean premium | t | p | positive |
 |---|---|---|---|---|---|
