@@ -5225,6 +5225,39 @@ Global Markets. Aggregates only.*
   This Mac's private clone stays behind its remote (`8762c3a`; read with `git show origin/main:`).
 - *The push:* tonight, after the full audit reads N of N on these commits; GitHub's IDs go in the next entry.
 
+**Thu 3 Dec 2026 (night, New York) - the evening push; his yes to H8's seven decisions; Astra's follow-up dropped for usage**
+
+- *His words (chat, 3 Dec, evening):* to the lab-check question, "Skip it again (Recommended)"; to H8's seven
+  decisions (the draft's last section), "Yes, all as recommended (Recommended)". Then: "don't worry about the astra
+  review, somehow ur already at 86% weekly so finish the audit commit and push. give me the run down from todays work
+  and what needs to be done tommorroww with instructions. i just want this thing optimal and fixed it shouldnt be
+  using this much usage or time i feel"; and, of the audit's length, "damn that long speed up or smth its prolly
+  right".
+- *The audit:* full, on `c52731e`, `-j 3`, lab files skipped: "RESULT: 420 of 420 safeguards proven to fail when
+  broken" (16:08-17:10 New York). A push tried before it finished, on his "its prolly right", was refused by Claude
+  Code's own safety check, so the push waited for the result.
+- *Pushed:* 17:10 New York, through the gate, the pre-push hook's lab-file check skipped for this push only (his
+  answer; `VOLREC_LICENSED_DIR` set to a missing folder). GitHub's IDs: `478f1fd` (Site: five corrections Gabriel
+  approved from the 3 Dec pre...); `13fe7da` (Safeguards: a purchase any cap refuses ends the run with e...);
+  `81b53c9` (Safeguards after Astra's review of the afternoon's changes...); `c52731e` (HANDOFF 18, 3 Dec (afternoon
+  and evening): his answers, th...). Pages: its latest build reads "built" for `c52731e`. The live index.html matched
+  the pushed one byte for byte (sha256 6282c74c24c1...).
+- *Dropped at his word:* Astra's follow-up review of the fixes (`81b53c9`); its worktree removed. The fixes stand on
+  their own tests and mutants, each seen failing first, and the full audit above.
+- *Proposed to him, his call (to cut usage and time):* (1) Astra reviews only for code that writes a registered
+  verdict or reads licensed data; (2) after H8's registration, the changed-files audit (`audit.py --changed`, already
+  planned; reminder `trig_013BTGeUqiFKMpH3uUAUNeBk`) before routine pushes, the full audit once a week and before a
+  verdict; (3) turn off, for this project, the connectors and plugins it never uses: their tool lists ride along with
+  every step.
+- *Tomorrow, Fri 4 Dec (reminder `trig_01THveZL4RJSkH4sFpDDDJAX`, 09:00 Pacific):* H8's cold re-read (a calendar day
+  after the 3 Dec change), then the registration commit as the draft's last section plans (the decisions section
+  replaced by his answers, the sha256 of `tools/h8_quotes.py` and `tools/h8_index.py` pinned, the auditor count), the
+  full audit, a push outside 13:45-16:10 New York. Then he freezes it on OSF ("Preregistration Template for Secondary
+  Data Analysis", in the 10 Oct project https://osf.io/n8y3z) before Mon 7 Dec, when the window opens; OSF makes it
+  public on his email approval, or by itself after 48 hours.
+- *Needs him:* the OSF freeze (tomorrow, after the push). Undated, his call: the Gamma Lab text (Ergo lab-5 #1-#3) and
+  the private-workflow edit (the high finding; recommended not now).
+
 ### Prompt for the next session
 
 > Read `CLAUDE.md`, then `SESSION-START.md`, then HANDOFF section 18 - section 17 is history. Run
