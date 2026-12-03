@@ -211,16 +211,21 @@ check("the window's trading days come from the project's one calendar: 37 (18 in
 g = hi.measure([rd(D1, "USO", T1, 23.0, 22.5), rd(D3, "USO", T1, 20.0, 20.0)], idx, calendar=[D1, D2, D3])
 check("a trading day with neither a fund-day nor an index file is listed, not lost",
       (D3, "neither a fund-day from H8's files nor an index file") in g["GLD"]["missing"])
-check("each expected day is in exactly one place for every fund (measured, not measured, or not covered)",
-      all(len(x["rows"]) + len(x["missing"]) + len(x["uncovered"]) == 3 for x in g.values())
-      and all(sorted([d for d, _ in x["missing"]] + x["uncovered"]) == sorted(set([d for d, _ in x["missing"]] + x["uncovered"]))
-              for x in g.values()))
+acct = {f: (len(x["rows"]), sorted(d for d, _ in x["missing"]), list(x["uncovered"])) for f, x in g.items()}
+check("each expected day is in exactly one place for every fund, counted with repeats kept (the follow-up review, 2 "
+      "Dec): USO measured on 7 Dec, not measured on 8 Dec, not covered on 9 Dec; every other fund not measured on all "
+      "three", acct["USO"] == (1, [D2], [D3]) and all(acct[f] == (0, [D1, D2, D3], []) for f in g if f != "USO"))
 g = hi.measure([], idx)
 check("with no fund-day at all, every fund lists all 37 window trading days, each once",
       all(len(x["missing"]) == 37 and len({d for d, _ in x["missing"]}) == 37 for x in g.values()))
-g = hi.measure([rd(D1, "USO", T1, float("nan"), 22.5), rd(D2, "USO", T2, 21.0, float("inf"))], idx, calendar=[D1, D2])
-check("an estimate that is not a finite number leaves the day not measured",
-      not g["USO"]["rows"] and [w for _, w in g["USO"]["missing"]].count("an estimate is not a finite number") == 2)
+g = hi.measure([rd(D1, "USO", T1, float("nan"), 22.5), rd(D2, "USO", T2, 21.0, float("inf")),
+                rd(D3, "USO", T2, None, float("nan"))], dict(idx, **{D3: {}}), calendar=[D1, D2, D3])
+check("an estimate that is not a finite number leaves the day not measured, each feed named with what is wrong with its "
+      "estimate, by h8_quotes' one rule (the follow-up review, 2 Dec)", not g["USO"]["rows"]
+      and g["USO"]["missing"] == [(D1, "the free estimate is not a finite number"),
+                                  (D2, "the OPRA estimate is not a finite number"),
+                                  (D3, "no free estimate at the snapshot minute, and the OPRA estimate is not a finite "
+                                       "number")])
 nan_idx = {D1: {"OVX": [(T1 - 16 * S, 20.0), (T1 - S, float("nan"))]}}
 g = hi.measure([rd(D1, "USO", T1, 23.0, 22.5)], nan_idx, calendar=[D1])
 check("an index close at T that is not a finite number: not measured, and the earlier bar never stands in",
@@ -236,7 +241,8 @@ g = hi.measure([rd(XMAS, "USO", TX, 23.0, 22.5)], dict(idx, **{XMAS: {"OVX": [(T
 check("a finite fund-day and an index file dated 25 Dec (inside the span, not a trading day) are never measured or "
       "listed (Astra, 2 Dec 2026)", not g["USO"]["rows"]
       and all(d != XMAS for x in g.values() for d in [d for d, _ in x["missing"]] + x["uncovered"])
-      and all(len({d for d, _ in x["missing"]} | set(x["uncovered"])) + len(x["rows"]) == 37 for x in g.values()))
+      and all(sorted([d for d, _ in x["missing"]] + x["uncovered"]) == hi.window_days() and not x["rows"]
+              for x in g.values()))
 check("two fund-days for one fund and day are refused, naming them (Astra, 2 Dec 2026)",
       "two fund-days for" in (raises(hi.measure, [rd(D1, "USO", T1, 23.0, 22.5), rd(D1, "USO", T1, 20.0, 20.0)], idx)
                               or ""))
@@ -266,6 +272,14 @@ msg = raises(hi.main, today=date(2027, 1, 30))
 hi.modelfree.risk_free = lambda: 0.0391
 check("a rate other than the frozen 3.91% is refused before any file is opened (Astra, 2 Dec 2026)",
       msg is not None and "frozen" in msg)
+n0, msgs = len(calls), []
+for bad_rate in (0.039104, float("nan"), "3.91", None):
+    hi.modelfree.risk_free = lambda bad_rate=bad_rate: bad_rate
+    msgs.append(raises(hi.main, today=date(2027, 1, 30)))
+hi.modelfree.risk_free = lambda: 0.0391
+check("...as is 3.9104% (3.910 to three places), a rate that is not a number, the text '3.91' and nothing at all: each "
+      "refused in words, no fund-day asked for and no index file opened (the follow-up review, 2 Dec)",
+      all(m is not None and "frozen" in m and not m.startswith("CRASH") for m in msgs) and len(calls) == n0)
 
 
 class UTCHostDate(date):

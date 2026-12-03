@@ -57,7 +57,7 @@ show equivalence.
 4. **Measured days.** A fund-day counts when S0s and S1s both exist and are finite numbers. Otherwise it is not
    measured: listed by date with its reason, never filled. Every window trading day is accounted for exactly once per
    fund. A day with no fund-day names the source that is missing: recorded after the close, no free snapshot, no OPRA
-   file, or no reading from its files; a day with a fund-day names the estimate that is missing or not finite. The
+   file, or no reading from its files; a day with a fund-day names each feed whose estimate is missing or not finite. The
    window is its trading-day calendar, not the span between its ends: a reading dated on any other day (a pilot day,
    25 Dec) is never counted, and two readings for one fund and day stop the reading.
 5. **Minimum.** A fund with fewer than 30 measured days is reported as not measured and is not counted among those
@@ -78,14 +78,16 @@ show equivalence.
    and both t(T-1) p-values, then its days not measured.
 8. **The run.** `VOLREC_DATABENTO_DIR=~/Documents/volrec-licensed/opra python tools/h8_quotes.py --window`, on or after
    Sat 30 Jan 2027 (New York's date, whatever the host's clock says). It refuses to read anything before then; refuses
-   a rate other than the frozen 3.91% before anything is read; waits as item 9 says; and refuses a reading in which no
-   fund has a measured day. The files that print it are pinned below.
+   a rate other than the frozen 3.91%, read from the cache only, before anything is read; waits as item 9 says; and
+   refuses a reading in which no fund has a measured day. Any other flag is a usage error and runs nothing. The files
+   that print it are pinned below.
 9. **When it is read.** On the first day from Sat 30 Jan 2027 on which every window fund-day's OPRA file is on disk -
    each window day with a free snapshot, for each of the eight funds, except a day recorded after the close - and no
    later than Fri 12 Feb 2027 with whatever is in by then (a day still missing is listed as having no OPRA file). The
    run enforces this itself (`h8_quotes.READ_BY`): before 12 Feb, while a file is missing, it names the files it is
-   waiting for and reads nothing. A file on disk counts as in whether or not it gives an estimate; that is item 4's
-   business. The output is copied into Result verbatim. *(How it is copied is decision 3 below.)*
+   waiting for and reads nothing; a refused empty reading names them too. A day's file is `OPRA_<fund>_<date>.csv`
+   and a regular file: a copy under another name, or a folder of that name, is never read. A file on disk counts as in
+   whether or not it gives an estimate; that is item 4's business. The output is copied into Result verbatim. *(How it is copied is decision 3 below.)*
 10. **Descriptive readings** (no bar, no test, never part of the verdict), over the same window fund-days:
     - *Item 5 - free minus OPRA at the money, bid / ask / mid* (`h8_quotes.quote_gaps`, `quote_line`; printed by the
       same run after the verdict lines). Contracts with the free row's moneyness (strike / spot) from 0.98 to 1.02,
@@ -96,8 +98,8 @@ show equivalence.
       S0s, S1s and the two mixed estimates are finite: puts swapped first (put part S0s - MPs, call part MPs - S1s) and
       calls swapped first (call part S0s - MCs, put part MCs - S1s), each order's means and mean absolutes beside the
       mean gap; the distance between the orders is the interaction, given to neither side.
-    - *Item 6 - both feeds against Cboe's index at the snapshot minute* (`tools/h8_index.py`, run after 30 Jan, New
-      York's date, at the frozen rate, over the window's trading days only: a pilot day's file is never parsed; its own
+    - *Item 6 - both feeds against Cboe's index at the snapshot minute* (`tools/h8_index.py`, run on or after Sat 30 Jan
+      2027, New York's date, at the frozen rate, over the window's trading days only: a pilot day's file is never parsed; its own
       definition in `H8-DRAFT.md` item 6; its own $1.00 cap, ledger tag `-h8dbix`). USO/OVX, GLD/GVZ, AAPL/VXAPL,
       SPY/VIX, QQQ/VXN, IWM/RVX; the index files are bought and sealed nightly, each day priced first, and read only
       after the window closes. Its caveat stands: this project's estimator is not Cboe's, so a gap there mixes method
@@ -112,7 +114,8 @@ show equivalence.
 (PROTOCOL.md, step 2.)
 - **Finished Wed 2 Dec 2026**: the window, the reading (`--window`), and items 5 and 7 over the window. The cold
   re-read is due on the day of registration, at least one calendar day later.
-- **Known-answer tests.** `tools/test_h8.py`, 110 cases (49 until 2 Dec; 87 before the outside review that day):
+- **Known-answer tests.** `tools/test_h8.py`, 128 cases (49 until 2 Dec; 87 before the outside review that day; 110
+  before its follow-up):
   identical quotes give a gap of exactly 0; a uniform 2-cent OPRA premium reads with the right sign; stale quotes are
   handled both ways; n_eff, the smallest detectable effect and the two one-sided tests against hand-computed values;
   the lag rule; fixed-b against t at
@@ -126,7 +129,15 @@ show equivalence.
   reaching the null from the run, a constant gap series told apart from one with no valid error, p-values to six
   places (9,999 and 10,000 tail draws), item 5 read from a real-layout surface file with own-time and snapshot-minute
   prices that differ and OPRA records 120 s and 121 s away, and one fund's descriptive lines in a full run worked by
-  hand. `tools/test_h8_index.py`, 55 cases (47 before the review) on synthetic files in Databento's index layout.
+  hand. After the follow-up review (2 Dec, evening): 3.9104% (3.910 to three places) and the text "3.91" refused as
+  rates, the rate read from the cache whatever the caller's environment holds, a copy of a day's file under another
+  name and a folder of a file's name never read, a day with no free band never opening its OPRA file, each feed
+  named with what is wrong with its estimate, two readings dated 25 Dec set aside before they could stop the reading,
+  a calendar read once, a refused empty reading naming the files still missing, each outside source counted apart
+  (the rate, the free inventory, the fund-days), the command line's own dispatch, item 5's fixture with nanosecond
+  stamps and a contract whose swap would show, item 7's two orders told apart, and two funds of different length
+  reaching the null with their own T and lag. `tools/test_h8_index.py`, 56 cases (47 before the review, 55 before its
+  follow-up) on synthetic files in Databento's index layout.
 - **Real-format fixtures.** Databento's own header and padded OSI symbols, a BLANK for no bid; the free surface's own
   columns and number formats (moneyness to six places, whole days, a blank vega, a zero bid written "0",
   nanosecond quote stamps), copied from the recorded file on 2 Dec.
@@ -144,7 +155,13 @@ show equivalence.
   h8-absent-generic, h8-tost-se-threshold, h8-no-se-reason-merged, h8-pvalue-4dp, h8-window-run-reps-hardcoded,
   h8-ny-clock, h8-rate-unchecked, h8-window-not-ready, h8-ready-deadline-late, h8-ready-waits-after-close,
   h8-quotes-snapshot-price, h8index-duplicate-kept, -pilot-fund-days, -pilot-bars, -utc-clock, -rate-unchecked and
-  -no-window-file: 74 in all. *(The auditor's full count goes here at registration.)*
+  -no-window-file; and after the follow-up review: h8-rate-rounded, -rate-source-inherited, -copy-file-read,
+  -dir-read-as-file, -empty-band-opens-opra, -ready-dir-counts, -empty-reading-unlisted, -dup-off-calendar-refused,
+  -calendar-one-pass, -nonfinite-feed-unnamed, -absent-hides-nonfinite, -inventory-read-early,
+  -cli-window-runs-calibration and -cli-unknown-flag-runs, with six re-aimed at the lines it rewrote
+  (h8-window-ignored, h8-window-one-feed-day, h8-window-nonfinite-kept, h8-descriptive-pilot-days,
+  h8index-one-feed-day, h8index-nonfinite-estimate): 88 in all. *(The auditor's full count goes here at
+  registration.)*
 - **Data in hand.** OPRA for all eight funds every recorded day since 9 Oct 2026: $4.45 of H8's $15.00 cap spent by
   30 Nov, about $0.13 a trading day lately, so about $5 more to 29 Jan; the lifetime total was $88.02 of $120 on
   2 Dec. Index files (item 6): none bought yet; the first is 7 Dec's, on the night of Tue 8 Dec.
@@ -247,6 +264,15 @@ its band or the rate; items 5, 6 and 7 as evidence for or against H8 (they descr
   specification), and an invalid one is named apart from a constant one; p-values print to six places; the index
   reading reads New York's date, the frozen rate and window days only; item 1 records the whole-chain exception. Items
   1, 4, 6, 7, 8 and 9 above say so. No bound, window, minimum, lag, draw count or estimator changed.
+- **Wed 2 Dec 2026 (evening), before any window data existed - the follow-up review** (the one allowed;
+  gpt-6.2-astra, reasoning ultra; 17 findings: 15 fixed, one wording fixed here, one needing no change). The run now
+  takes the rate from the cache only and refuses one that merely rounds to 3.910%; reads a day's OPRA file only under
+  its exact name and as a file (a copy under another name could stand in for a missing day); names each feed whose
+  estimate is absent or not finite; sets readings off the calendar aside before refusing two for one day; reads a
+  calendar once; lists the files still missing when it refuses an empty reading; and refuses an unknown flag. Items 4,
+  8, 9 and 10 above say so (item 10: the index reading runs on or after Sat 30 Jan 2027, as its gate already did). No
+  bound, window, minimum, lag, draw count or estimator changed; the calibration report printed the same, byte for
+  byte, before and after.
 
 ## Result
 

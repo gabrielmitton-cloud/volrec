@@ -38,7 +38,6 @@ index value or an estimate.
   VOLREC_DATABENTO_DIR=~/Documents/volrec-licensed/opra python tools/h8_index.py    # refuses until 30 Jan 2027
 """
 import hashlib
-import math
 import os
 import statistics as st
 import sys
@@ -88,7 +87,9 @@ def sealed_readme(text, name, raw):
 def load_days(folder):
     """{day: {index: [(ts_event, close)]}} for the six indices and H8's window trading days, from H8's own sealed
     folder only. The seal's inventory is checked over every file (it.day_files), but only a window day's file is
-    parsed (2 Dec 2026, Astra): a pilot day's file can neither change nor stop the reading."""
+    parsed (2 Dec 2026, Astra): a pilot day's bars are never read, so they cannot change the reading - though a
+    missing or unsealed day file anywhere in the inventory, a pilot day's included, still stops it (corrected 2 Dec
+    2026, beside the original wording 'can neither change nor stop the reading', after the follow-up review)."""
     folder = Path(folder)
     if folder.resolve() == it.DBIX_DIR.resolve():
         raise SystemExit("h8_index: that is the timing plan's sealed folder; H8 reads only its own - nothing was read")
@@ -109,7 +110,9 @@ def measure(readings, days, calendar=None):
     """-> {fund: {"index", "rows": [(free - I, OPRA - I)], "missing": [(day, why)], "uncovered": [day]}}, over
     H8's trading-day calendar only (window_days, or `calendar`). Every calendar day is accounted for exactly once
     per fund: measured, not measured with its reason, or not covered. A day off the calendar - a pilot day, or
-    25 Dec inside the span - is ignored (2 Dec 2026, Astra); two fund-days for one fund and day are refused."""
+    25 Dec inside the span - is ignored (2 Dec 2026, Astra); two fund-days for one fund and day are refused. A day
+    whose estimates cannot be compared is named by h8_quotes' one rule, estimate_problem: each feed whose estimate is
+    absent or not a finite number (2 Dec 2026, the follow-up review)."""
     expected = set(window_days() if calendar is None else calendar)
     out = {f: {"index": ix, "rows": [], "missing": [], "uncovered": []} for f, ix in PAIRS.items()}
     seen = set()
@@ -123,14 +126,9 @@ def measure(readings, days, calendar=None):
         if x["day"] not in days:
             g["uncovered"].append(x["day"])
             continue
-        if x["free"] is None or x["opra"] is None:
-            g["missing"].append((x["day"], "neither feed has an estimate at the snapshot minute"
-                                 if x["free"] is None and x["opra"] is None else
-                                 "no free estimate at the snapshot minute" if x["free"] is None else
-                                 "no OPRA estimate at the snapshot minute"))
-            continue
-        if not (math.isfinite(x["free"]) and math.isfinite(x["opra"])):
-            g["missing"].append((x["day"], "an estimate is not a finite number"))
+        why = h8q.estimate_problem(x["free"], x["opra"])
+        if why:
+            g["missing"].append((x["day"], why))
             continue
         series = days[x["day"]].get(x["index"])
         if not series:

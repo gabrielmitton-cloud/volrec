@@ -39,6 +39,13 @@ runs at the frozen 3.91% only, and only once every window fund-day's OPRA file i
 2027) with what is in (H8-DRAFT item 9); each day not measured names the source that is missing; gaps that vary are
 tested however close together (only constant gaps have no standard error); the fixed-b p-values print to six places.
 
+The follow-up review the same day (Astra), fixed before any window day existed - again no definition changed: the rate
+must equal the frozen 3.91% unrounded, a number, and come from the cache whatever FRED_KEY the caller set; a day's OPRA
+file is only OPRA_<fund>_<date>.csv, a regular file (a copy under another name, or a folder, is never read), and is not
+opened when the day has no free band; an empty reading names the OPRA files still missing; a day not measured names
+each feed whose estimate is absent or not a finite number; readings off the calendar are set aside before two for one
+day are refused; and the command line's dispatch is a function the tests run (`cli`).
+
     VOLREC_DATABENTO_DIR=~/Documents/volrec-licensed/opra FRED_KEY=use-cache python tools/h8_quotes.py
     VOLREC_DATABENTO_DIR=~/Documents/volrec-licensed/opra python tools/h8_quotes.py --window   # from 30 Jan 2027
 
@@ -46,6 +53,7 @@ Aggregates only. Data provided by Databento (OPRA consolidated NBBO).
 """
 import math
 import os
+import re
 import statistics as st
 import sys
 from datetime import date, datetime, timedelta
@@ -73,6 +81,7 @@ ATM_MONEYNESS, ATM_DTE = (0.98, 1.02), (20, 45)   # item 5's contracts, the 12 O
 NO_FUND_DAY = "no fund-day: no OPRA file, no free snapshot, or recorded after the close"
 READ_BY = "2027-02-12"   # H8-DRAFT item 9 (2 Dec 2026): the reading waits for every window fund-day's OPRA file until
                          # this day (a Friday, two weeks after the window), then reads what is in, listing what is not
+DAY_NAME = re.compile(r"\d{4}-\d{2}-\d{2}")   # a day's OPRA file is OPRA_<fund>_<this>.csv, nothing else (2 Dec 2026)
 
 
 def in_window(day):
@@ -239,16 +248,25 @@ def fund_days(sym, r, keep=None):
     """[(day, day_pair reading)] for one fund, from every OPRA file on disk; days recorded after the close
     are left out (the 23 Sep rule). main() and tools/h8_index.py both read H8's days from here. With `keep`,
     only the days it accepts, chosen by date before anything of a day is read (2 Dec 2026: the calibration
-    report takes the days before the window, the window reading the window's)."""
+    report takes the days before the window, the window reading the window's). A day's file is OPRA_<fund>_<date>.csv
+    and a regular file, the name the reading's wait checks; a copy under another name (OPRA_SPY_copy_<date>.csv) or a
+    folder is never read, and a day with no free band never has its OPRA file opened (2 Dec 2026, the follow-up
+    review: the date was taken from the name's last field, so a copy could stand in for a missing file)."""
     from panel_health import AFTER_CLOSE_DAYS
     out = []
     for f in sorted(ore.DATA_DIR.glob(f"OPRA_{sym}_*.csv")):
-        day = f.stem.split("_")[-1]
+        day = f.stem[len(f"OPRA_{sym}_"):]
+        if not DAY_NAME.fullmatch(day):
+            continue
         if keep is not None and not keep(day):
             continue
         if date.fromisoformat(day) in AFTER_CLOSE_DAYS:
             continue
+        if not f.is_file():
+            continue
         band = [x for x in ore.recorded(day, sym) if x["_file"] == "surface.csv"]
+        if not band:
+            continue
         got = day_pair(band, ore.load_opra(f), r)
         if got:
             out.append((day, got))
@@ -324,13 +342,47 @@ def summarise(sym, days, lag):
 def frozen_rate(who="h8_quotes"):
     """r for H8's readings: the frozen 3.910% (H8-DRAFT item 3), refused before anything is read when the cache gives
     anything else (2 Dec 2026, Astra: without data/fred_cache.json, modelfree.risk_free() returns 0 and stops
-    nothing). record_verdict.rate_ok is the rule's one copy; tools/h8_index.py calls this too, as `who`."""
+    nothing). record_verdict.FROZEN_RATE_PCT is the value's one copy; tools/h8_index.py calls this too, as `who`.
+    The follow-up review, 2 Dec 2026: the rate is read from the cache only (FRED_KEY=use-cache, whatever the caller's
+    environment holds, put back after), and must be a number equal to the frozen value unrounded - rate_ok compares
+    three places, so 3.9104% read as 3.910 and passed."""
     import record_verdict as rv
-    r = modelfree.risk_free()
-    if not rv.rate_ok(f"{100 * r:.3f}"):
-        raise SystemExit(f"{who}: the risk-free rate is {100 * r:.3f}%, not the frozen {rv.FROZEN_RATE_PCT:.3f}%; "
-                         "nothing was read (is data/fred_cache.json there? run tools/seed_frozen_rate.py)")
+    was = os.environ.get("FRED_KEY")
+    os.environ["FRED_KEY"] = "use-cache"
+    try:
+        r = modelfree.risk_free()
+    finally:
+        if was is None:
+            os.environ.pop("FRED_KEY", None)
+        else:
+            os.environ["FRED_KEY"] = was
+    number = isinstance(r, (int, float)) and not isinstance(r, bool) and math.isfinite(r)
+    if not (number and abs(100 * r - rv.FROZEN_RATE_PCT) < 1e-9):
+        raise SystemExit(f"{who}: the risk-free rate is {f'{100 * r:.6f}%' if number else repr(r)}, not the frozen "
+                         f"{rv.FROZEN_RATE_PCT:.3f}%; nothing was read (is data/fred_cache.json there? run "
+                         "tools/seed_frozen_rate.py)")
     return r
+
+
+def estimate_problem(free, opra):
+    """None when both feeds' snapshot-minute estimates are finite numbers; otherwise why the fund-day is not measured,
+    naming each feed whose estimate is absent or not a finite number (2 Dec 2026, the follow-up review: 'an estimate is
+    not a finite number' did not say whose, and an absent estimate hid the other's). tools/h8_index.py uses it too."""
+    bad = {}
+    for feed, v in (("free", free), ("OPRA", opra)):
+        if v is None:
+            bad[feed] = "absent"
+        elif isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v):
+            bad[feed] = "not finite"
+    if not bad:
+        return None
+    if len(bad) == 2 and set(bad.values()) == {"absent"}:
+        return "neither feed has an estimate at the snapshot minute"
+    if len(bad) == 2 and set(bad.values()) == {"not finite"}:
+        return "neither feed's estimate is a finite number"
+    parts = ([f"no {f} estimate at the snapshot minute" for f in bad if bad[f] == "absent"]
+             + [f"the {f} estimate is not a finite number" for f in bad if bad[f] == "not finite"])
+    return ", and ".join(parts)
 
 
 def by_day(sym, pairs):
@@ -350,28 +402,27 @@ def window_reading(days_by_fund, calendar=None, why_absent=None):
     as a series). Every calendar day is accounted for exactly once per fund: measured, or not measured with its
     reason - for a day with no fund-day, `why_absent(fund, day)`, as window_main names the missing source - and
     nothing is filled. A reading on any other day (a pilot day, a holiday) is never counted (2 Dec 2026, Astra), and
-    two for one fund and day are refused. A day counts only when both feeds' snapshot-minute estimates are finite."""
-    expected = window_days() if calendar is None else calendar
+    two for one fund and day are refused. A day counts only when both feeds' snapshot-minute estimates are finite.
+    The follow-up review, 2 Dec 2026: the calendar is read once, whatever kind of sequence it is; readings off it are
+    set aside before two for one day are refused, so two dated 25 Dec cannot stop the reading; and a day not measured
+    names each feed whose estimate is absent or not finite (estimate_problem)."""
+    expected = sorted(set(window_days() if calendar is None else calendar))
+    on = set(expected)
     absent = why_absent or (lambda sym, day: NO_FUND_DAY)
     out = {}
     for sym in FUNDS:
-        got = by_day(sym, days_by_fund.get(sym, ()))
+        got = by_day(sym, [(d, x) for d, x in days_by_fund.get(sym, ()) if d in on])
         g = out[sym] = {"gaps": [], "missing": []}
-        for day in sorted(set(expected)):
+        for day in expected:
             x = got.get(day)
             if x is None:
                 g["missing"].append((day, absent(sym, day)))
                 continue
-            a, b = x.get("S0s"), x.get("S1s")
-            if a is None or b is None:
-                g["missing"].append((day, "neither feed has an estimate at the snapshot minute"
-                                     if a is None and b is None else
-                                     "no free estimate at the snapshot minute" if a is None else
-                                     "no OPRA estimate at the snapshot minute"))
-            elif not all(isinstance(v, (int, float)) and math.isfinite(v) for v in (a, b)):
-                g["missing"].append((day, "an estimate is not a finite number"))
+            why = estimate_problem(x.get("S0s"), x.get("S1s"))
+            if why:
+                g["missing"].append((day, why))
             else:
-                g["gaps"].append((day, a - b))
+                g["gaps"].append((day, x["S0s"] - x["S1s"]))
     return out
 
 
@@ -417,10 +468,11 @@ def window_report(groups, readings, n_days):
 
 def descriptive_report(days_by_fund):
     """H8-DRAFT items 5 and 7 over the window's fund-days, per fund: the bid / ask / mid medians at the money and the
-    snapshot gap split by side. Each keeps its own sample and count, with no minimum; no bar, never the verdict."""
+    snapshot gap split by side. Each keeps its own sample and count, with no minimum; no bar, never the verdict. Days off
+    the window's calendar are set aside before two readings for one day are refused (2 Dec 2026, the follow-up review)."""
     lines = []
     for f in FUNDS:
-        days = [x for d, x in sorted(by_day(f, days_by_fund.get(f, ())).items()) if in_window(d)]
+        days = [x for _, x in sorted(by_day(f, [(d, x) for d, x in days_by_fund.get(f, ()) if in_window(d)]).items())]
         lines += [f"  {f}:", quote_line(days), side_line(days)]
     return "\n".join(lines)
 
@@ -430,7 +482,8 @@ def window_main(today=None, reps=H8_REPS):
     rate; and only once every window fund-day's OPRA file is on disk - a day with a free snapshot (the buyer buys
     those) that was not recorded after the close - or from READ_BY with what is in (H8-DRAFT item 9; 2 Dec 2026,
     Astra). File presence alone decides: whether a file gives an estimate is the reading's business. Each day not
-    measured names the source that is missing."""
+    measured names the source that is missing. The follow-up review, 2 Dec 2026: a file is in only as a regular file
+    (a folder of that name is not), an empty one included; and a refused empty reading names the files still missing."""
     from panel_health import AFTER_CLOSE_DAYS
     today = today or datetime.now(NY).date()
     if today.isoformat() <= WINDOW[1]:
@@ -441,7 +494,7 @@ def window_main(today=None, reps=H8_REPS):
     late = {d for d in cal if date.fromisoformat(d) in AFTER_CLOSE_DAYS}    # recorded after the close: never read
     free = {(d, s) for d, s in ore.h8_days() if d in cal}                    # the free snapshots: what the buyer buys
     due = sorted((s, d) for d, s in free if d not in late)
-    gone = [(s, d) for s, d in due if not (ore.DATA_DIR / f"OPRA_{s}_{d}.csv").exists()]
+    gone = [(s, d) for s, d in due if not (ore.DATA_DIR / f"OPRA_{s}_{d}.csv").is_file()]
     if gone and today.isoformat() < READ_BY:
         raise SystemExit(f"h8_quotes --window: waiting for {len(gone)} of {len(due)} OPRA files ("
                          + ", ".join(f"{s} {d}" for s, d in gone) + "); H8-DRAFT item 9: the reading runs once every "
@@ -454,9 +507,11 @@ def window_main(today=None, reps=H8_REPS):
                 else "no OPRA file" if (sym, day) in gone else "no reading from its files")
     days = {sym: fund_days(sym, r, keep=in_window) for sym in FUNDS}
     groups = window_reading(days, why_absent=absent)
+    still = (f"OPRA files not on disk: {len(gone)} of {len(due)} (" + ", ".join(f"{s} {d}" for s, d in sorted(gone))
+             + ")." if gone else f"All {len(due)} window fund-days' OPRA files are on disk.")
     if not any(g["gaps"] for g in groups.values()):
         raise SystemExit("h8_quotes --window: no fund has a measured day in H8's window (is VOLREC_DATABENTO_DIR "
-                         "set?); an empty reading is not 0 of 8 - nothing to report.")
+                         "set?); an empty reading is not 0 of 8 - nothing to report. " + still)
     readings = {f: verdict(g, reps=reps) for f, g in groups.items()}
     n_days = len(cal)
     print(f"H8, the registered reading: free minus OPRA on the same contracts at the snapshot minute (S0s - S1s), "
@@ -488,7 +543,13 @@ def main():
     print(f"\n{ore.ATTRIBUTION}")
 
 
-if __name__ == "__main__":
-    if sys.argv[1:] not in ([], ["--window"]):
+def cli(argv):
+    """The command line: no flag, the calibration report; --window, H8's reading; anything else a usage error, nothing
+    run. A function so the tests run the dispatch itself with every input replaced (2 Dec 2026, the follow-up review)."""
+    if argv not in ([], ["--window"]):
         raise SystemExit("usage: h8_quotes.py [--window]  (no flag: the calibration report; --window: H8's reading)")
-    sys.exit(window_main() if sys.argv[1:] == ["--window"] else main())
+    return window_main() if argv == ["--window"] else main()
+
+
+if __name__ == "__main__":
+    sys.exit(cli(sys.argv[1:]))
