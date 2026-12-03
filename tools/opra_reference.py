@@ -34,6 +34,7 @@ USAGE
 """
 import argparse
 import csv
+import math
 import os
 import re
 import statistics as st
@@ -197,7 +198,11 @@ def ledger_total():
 
 
 def budget_ok(cost, max_cost, spent):
-    """(allowed, reason). Pure, so the caps are tested without spending anything."""
+    """(allowed, reason). Pure, so the caps are tested without spending anything. 3 Dec 2026 (Ergo, confirmed by
+    Vega): a NaN or negative price, or a NaN ledger total, passed both caps (`nan > cap` is False), so anything
+    that is not a finite, non-negative number is refused first."""
+    if not all(isinstance(x, (int, float)) and math.isfinite(x) and x >= 0 for x in (cost, spent)):
+        return False, f"the price ({cost!r}) or the spend so far ({spent!r}) is not a finite, non-negative number"
     if cost > max_cost:
         return False, f"costs ${cost:.4f}, over the per-request cap ${max_cost:.2f} (--max-cost to raise)"
     if spent + cost > LIFETIME_CAP_USD:
@@ -414,6 +419,8 @@ def definitions(date, symbol, key, max_cost, dry):
     if dry or not allowed:
         return
     out = DATA_DIR / f"DEF_{symbol}_{date}.csv"
+    if inside_repo(out):                          # 3 Dec 2026 (Ergo, confirmed by Vega): fetch() always refused
+        sys.exit("Refusing to write OPRA listings inside the repository.")
     try:
         r = call("timeseries.get_range", dict(params, encoding="csv", compression="none",
                                               pretty_px="true", pretty_ts="true", map_symbols="true"), key)

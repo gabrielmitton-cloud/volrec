@@ -1152,6 +1152,23 @@ MUTANTS = [
      lambda w: _sub(w / "tools/independent_check.py", "    except SystemExit as e:\n        print(e)\n        return 5\n",
                     "    except SystemExit as e:\n        print(e)\n        r = M.risk_free()\n"),
      "the independent check refuses a rate that is not the frozen 3.910% before comparing anything (exit 5)"),
+    ("opra-budget-nan-passes", "the OPRA money guard lets a NaN or negative price through again (Ergo, 3 Dec)",
+     lambda w: _sub(w / "tools/opra_reference.py",
+                    "    if not all(isinstance(x, (int, float)) and math.isfinite(x) and x >= 0 for x in (cost, spent)):\n"
+                    '        return False, f"the price ({cost!r}) or the spend so far ({spent!r}) is not a finite, '
+                    'non-negative number"\n', ""),
+     "the money guard refuses a price or a ledger total that is not a finite, non-negative number"),
+    ("opra-listings-inside-repo", "the listing-file purchase writes inside the repository again (Ergo, 3 Dec)",
+     lambda w: _sub(w / "tools/opra_reference.py",
+                    "    if inside_repo(out):                          # 3 Dec 2026 (Ergo, confirmed by Vega): fetch() "
+                    'always refused\n        sys.exit("Refusing to write OPRA listings inside the repository.")\n', ""),
+     "the listing-file purchase refuses a folder inside the repository before buying, charging or writing anything"),
+    ("lab-budget-nan-passes", "lab/'s money guard lets a NaN or negative price through again (Ergo, 3 Dec)",
+     lambda w: _sub(w / "lab/fetch_lab.py",
+                    "    if not all(isinstance(x, (int, float)) and math.isfinite(x) and x >= 0 for x in (cost, spent)):\n"
+                    "        return False, f\"the price ({cost!r}) or the lab's spend so far ({spent!r}) is not a finite, "
+                    "non-negative number\"\n", ""),
+     "lab/ purchases refuse a price or a ledger total that is not a finite, non-negative number"),
     ("side-job-writes-fred-cache", "a pressure-test side job writes data/fred_cache.json (calibrate did, with a real key)",
      lambda w: _sub(w / "tools/calibrate.py", "def main():\n",
                     'def main():\n    (ROOT / "data" / "fred_cache.json").write_text("{}")\n'),

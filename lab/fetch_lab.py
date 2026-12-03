@@ -12,6 +12,7 @@ committed and pushed after.
 """
 import argparse
 import csv
+import math
 import os
 import subprocess
 import sys
@@ -69,7 +70,10 @@ def spent_lab(rows):
 
 
 def lab_budget_ok(cost, spent):
-    """(allowed, reason). Pure, so the cap is tested without spending anything."""
+    """(allowed, reason). Pure, so the cap is tested without spending anything. 3 Dec 2026 (Ergo, confirmed by
+    Vega): a NaN price or ledger total passed the cap (`nan > cap` is False); refused first."""
+    if not all(isinstance(x, (int, float)) and math.isfinite(x) and x >= 0 for x in (cost, spent)):
+        return False, f"the price ({cost!r}) or the lab's spend so far ({spent!r}) is not a finite, non-negative number"
     if spent + cost > LAB_BUDGET_USD:
         return False, f"would take lab spend to ${spent + cost:.2f}, past its ${LAB_BUDGET_USD:.2f} cap"
     return True, "within the lab's cap"

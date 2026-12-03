@@ -568,6 +568,9 @@ _flm = _iu.module_from_spec(_fls)
 _fls.loader.exec_module(_flm)
 ok(_flm.lab_budget_ok(0.20, 89.70)[0] and not _flm.lab_budget_ok(0.20, 89.90)[0] and _flm.LAB_BUDGET_USD == 90.00,
    "lab/ OPRA purchases stop at their own $90 cap (quotes and listings)")
+ok(not _flm.lab_budget_ok(float("nan"), 0.0)[0] and not _flm.lab_budget_ok(0.10, float("nan"))[0]
+   and not _flm.lab_budget_ok(-0.10, 0.0)[0] and _flm.lab_budget_ok(0.0, 0.0)[0],
+   "lab/ purchases refuse a price or a ledger total that is not a finite, non-negative number (Ergo, 3 Dec 2026)")
 ok(_flm.date_ok("2026-08-31") and not _flm.date_ok("2026-09-01") and not _flm.date_ok("2015-07-31")
    and (_flm.LAB_START, _flm.LAB_END) == ("2015-08-01", "2026-08-31"),
    "lab/ purchases refused outside 1 Aug 2015 - 31 Aug 2026 (clear of every registered window)")
@@ -2188,6 +2191,12 @@ ok(_opm.budget_ok(0.10, 0.50, 0.0)[0] and not _opm.budget_ok(0.60, 0.50, 0.0)[0]
    and not _opm.budget_ok(0.40, 0.50, _opm.LIFETIME_CAP_USD - 0.20)[0] and _opm.budget_ok(0.10, 0.50, _opm.LIFETIME_CAP_USD - 0.20)[0],
    f"the money guard refuses a request over the per-request cap and past the "
    f"${_opm.LIFETIME_CAP_USD:.0f} lifetime cap")
+# 3 Dec 2026 (Ergo, confirmed by Vega): a NaN or negative price, or a NaN ledger total, passed every cap (`nan > cap`
+# is False). Databento has always returned a number; the guard no longer depends on it.
+ok(not _opm.budget_ok(float("nan"), 0.50, 0.0)[0] and not _opm.budget_ok(-0.10, 0.50, 0.0)[0]
+   and not _opm.budget_ok(0.10, 0.50, float("nan"))[0] and not _opm.budget_ok(float("inf"), 0.50, 0.0)[0]
+   and _opm.budget_ok(0.0, 0.50, 0.0)[0],
+   "the money guard refuses a price or a ledger total that is not a finite, non-negative number")
 # H7 (8 Oct 2026): the monthly-leg purchases have their own cap Gabriel approved (~$1), and
 # they never overwrite or retime the files H5f reads.
 ok(_opm.h7_budget_ok(0.03, 1.00)[0] and not _opm.h7_budget_ok(0.03, 1.09)[0] and _opm.H7_BUDGET_USD == 1.10
@@ -2237,6 +2246,35 @@ ok(_fetch2.index("record_spend(") < _fetch2.index("write_atomic(") and "LEDGER.o
    "a purchase is recorded the moment it is charged (before trimming or writing), only through record_spend")
 ok(not _opm.inside_repo(_opm.DATA_DIR) and not _opm.inside_repo(_opm.KEY_FILE),
    "OPRA data and the Databento key live outside the repository")
+# 3 Dec 2026 (Ergo, confirmed by Vega): definitions() wrote its DEF_ files wherever VOLREC_DATABENTO_DIR pointed,
+# with no inside_repo() check (fetch() has one). Run it with every network and file step stubbed and the folder
+# inside the repository: it must refuse after pricing (free) and before buying, charging or writing anything.
+_def_dir, _def_calls = R / "x-opra-listings-test", []
+class _DefResp:
+    content = b"x"
+    def json(self):
+        return 0.01
+def _def_call(what, body, key):
+    _def_calls.append(what)
+    return _DefResp()
+_def_save = (_opm.DATA_DIR, _opm.call, _opm.ledger_total, _opm.record_spend, _opm.write_atomic)
+_def_refused = False
+try:
+    _opm.DATA_DIR, _opm.call, _opm.ledger_total = _def_dir, _def_call, (lambda *a, **k: 0.0)
+    _opm.record_spend = lambda *a, **k: _def_calls.append("record_spend")
+    _opm.write_atomic = lambda *a, **k: _def_calls.append("write_atomic")
+    with _ctx3.redirect_stdout(_io3.StringIO()):
+        _opm.definitions("2026-11-02", "USO", "k", 1.0, False)
+except SystemExit:
+    _def_refused = True
+finally:
+    _opm.DATA_DIR, _opm.call, _opm.ledger_total, _opm.record_spend, _opm.write_atomic = _def_save
+_def_made = _def_dir.is_dir()
+if _def_made:
+    _def_dir.rmdir()                      # empty: the writer was stubbed
+ok(_def_refused and _def_calls == ["metadata.get_cost"] and not _def_made,
+   "the listing-file purchase refuses a folder inside the repository before buying, charging or writing anything "
+   f"(steps run: {', '.join(_def_calls) or 'none'})")
 ok(all(x in _gi_live for x in ("volrec-databento/", "*.key")),
    ".gitignore blocks the OPRA folder and key files")
 # No API key may ever be committed: scan every tracked file for a Databento key.
