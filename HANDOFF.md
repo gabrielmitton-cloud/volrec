@@ -1890,7 +1890,7 @@ every decision. This section is the only one guaranteed current. Read it, run
 
 | check | result |
 |---|---|
-| diagnostic, 4 Dec | **H8 registered** (`hypotheses/2026-12-04-h8-free-feed-vs-opra-quotes.md`; window 7 Dec 2026 - 29 Jan 2027). Cold re-read: no defect. 17 suites pass; pressure test 0 fail, 2 warn (the standing two), lab purchase check skipped (evicted files). Full audit and push: the next entry. OSF: his, before 7 Dec |
+| diagnostic, 4 Dec | **H8 registered** (`hypotheses/2026-12-04-h8-free-feed-vs-opra-quotes.md`; window 7 Dec 2026 - 29 Jan 2027). Cold re-read: no defect. 17 suites pass; pressure test 0 fail, 2 warn (the standing two), lab purchase check skipped (evicted files). Pushed `102c404..decbdfa` 17:17 New York on the quick checks at his word (audit gate lifted, his call; hook 0 fail, 2 warn, lab check skipped). OSF: his, before 7 Dec |
 | diagnostic, 3 Dec (afternoon and evening) | `c647f30..50f2c6c` pushed 17:47 UTC after **407 of 407**, Pages green; 3 Dec recorded 19:30 / 19:40 UTC. Three local commits (site corrections, the nightly alarm with H8's empty-file guard, Astra's 9 findings answered: 6 fixed, 3 no change) rebased onto the recorders' commits: pressure test 0 fail, 2 warn (the standing two); 17 suites pass; `test_h8.py` 131; site check VERIFIED; H8's calibration report identical byte for byte; 420 mutants dry-applied (418 + the 2 ignored-file ones); new mutants 5 of 5 and 2 of 2 alone. Follow-up review not run (ChatGPT usage limit). Reminder `trig_013BTGeUqiFKMpH3uUAUNeBk` (Wed 9 Dec). |
 | diagnostic, 3 Dec (morning) | Astra's review of `ff9af7e`, `308c88b`, `0fc7b25`: 16 findings, 13 true, fixed in local `b7dab53` except three parts recorded (the 3 Dec morning entry). Pressure test 0 fail, 2 warn (the standing two; 7 fail on the code before); 17 suites pass; calibration's output unchanged; 394 mutants, all dry-applied, the 20 new or re-aimed KILLED (20 of 20). Local, not pushed: `ed15e87`, `ff9af7e`, `308c88b`, `0fc7b25`, `7c03946`, `b7dab53`. Astra's follow-up: 16 findings, 14 fixed (two in part) in two further local commits ("Safeguards (Astra's follow-up)" and the calibration check's label), the rest recorded; pressure test 0 fail, 2 warn (6 fail before); 17 suites pass; 407 mutants, all dry-applied; the 28 new or changed ones 28 of 28 KILLED. The full audit then read 407 of 407 (61 min at J=3) on the commit before this note, which changes HANDOFF only (pressure test 0 fail on it). Still to do: the push (his call) |
 | diagnostic, 3 Dec | `daily.py` **ALL CLEAR** at 05:50 New York (2 Dec landed 19:31 / 19:40 UTC); pressure test 0 fail, 2 warn (the standing two); 17 suites pass; site and lab pages match their records. Ergo's full pass: 44 parts, 42 answered, $7.9873 in all by the ledger, under his $12; 90 findings, 59 true. Local, not pushed: `ed15e87` (the 2 Dec night entry), `ff9af7e`, `308c88b`, `0fc7b25` (378 mutants, all dry-applied; the three new ones KILLED) and the dated notes; five site corrections held as a preview |
@@ -5296,6 +5296,27 @@ Global Markets. Aggregates only.*
   through the gate, only on N of N.
 - *Needs him:* the OSF freeze, before Mon 7 Dec (`OSF-REGISTRATION-H8.md`), then the link, which goes into the
   registration file's header. Undated, his call: the Gamma Lab text (Ergo lab-5 #1-#3) and the private-workflow edit.
+
+**Fri 4 Dec 2026 (evening, New York) - pushed on the quick checks at his word; git's index lost again**
+
+- *His words (chat):* to "If this audit fails too, push tonight on the quick checks?", "Yes"; then "real talk speed it
+  up"; asked plainly whether to push now without waiting for the audit, "Push now". So this push lifted the N-of-N
+  audit gate, his call (as on 26 Nov), and skipped the hook's lab purchase check for this push alone
+  (`VOLREC_LICENSED_DIR` set to a missing folder). Read as part of "the quick checks", which were offered with that
+  skip (Vega; his to veto).
+- *Pushed:* `102c404..decbdfa` at 17:17 New York, a fast-forward, after rebasing onto the day's two recorder commits
+  (`data/` only). Hook: 0 fail, 2 warn. GitHub's IDs: `9d4fd6f` (HANDOFF 18, 3 Dec night), `f296483` (H8
+  registered), `decbdfa` (HANDOFF 18, 4 Dec).
+- *The full audit:* two runs died on evicted files (13:24, lost with the session; 15:55, a copy's pressure test hit
+  its 600 s limit at 16:06). The third, on `5cfdd38` (the pushed tree but for `data/`), began 16:42 and was at 201 of
+  420 when he chose to push; its result goes in the next entry.
+- *Git's index vanished again* (iCloud eviction, as on 30 Nov): found at 17:10 New York, `git status` showing 182
+  files staged as deleted. No commit was made on it. Rebuilt with `git reset -q`; afterward only the local-only
+  `CLAUDE.md` and `.gitignore` differed from HEAD. `git fsck` was stopped unfinished (slow beside the audit).
+- *Today's data:* recorded on time, record 19:30 UTC (`f5fc4ac`), surface 19:40 UTC (`102c404`), both green; GitHub's
+  late backup runs at 22:10 UTC stood aside (success, no commit). `tools/daily.py` read LOOK AT only because this Mac
+  could not pull over the local-only changes.
+- *Needs him:* the OSF freeze before Mon 7 Dec (`OSF-REGISTRATION-H8.md`), then the link for the registration's header.
 
 ### Prompt for the next session
 
