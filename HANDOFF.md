@@ -1886,10 +1886,11 @@ useful: SPY's 221 strikes span -61% to +32% of forward, TSLA's 50 span ±34%, an
 every decision. This section is the only one guaranteed current. Read it, run
 `tools/daily.py`, and open section 17 only when a task needs the why.
 
-### System status, checked 3 Dec 2026 (Thu: Ergo's full pass checked and its safeguard findings fixed; Astra's two reviews of those fixes answered; pushed at 12:47; the site corrections, the nightly alarm and H8's empty-file guard built, Astra's 9 findings on them answered; the data on time)
+### System status, checked 4 Dec 2026 (Fri: H8 registered after its cold re-read; the full audit and the push after 16:10 New York in the next entry; the OSF freeze is his, before 7 Dec)
 
 | check | result |
 |---|---|
+| diagnostic, 4 Dec | **H8 registered** (`hypotheses/2026-12-04-h8-free-feed-vs-opra-quotes.md`; window 7 Dec 2026 - 29 Jan 2027). Cold re-read: no defect. 17 suites pass; pressure test 0 fail, 2 warn (the standing two), lab purchase check skipped (evicted files). Full audit and push: the next entry. OSF: his, before 7 Dec |
 | diagnostic, 3 Dec (afternoon and evening) | `c647f30..50f2c6c` pushed 17:47 UTC after **407 of 407**, Pages green; 3 Dec recorded 19:30 / 19:40 UTC. Three local commits (site corrections, the nightly alarm with H8's empty-file guard, Astra's 9 findings answered: 6 fixed, 3 no change) rebased onto the recorders' commits: pressure test 0 fail, 2 warn (the standing two); 17 suites pass; `test_h8.py` 131; site check VERIFIED; H8's calibration report identical byte for byte; 420 mutants dry-applied (418 + the 2 ignored-file ones); new mutants 5 of 5 and 2 of 2 alone. Follow-up review not run (ChatGPT usage limit). Reminder `trig_013BTGeUqiFKMpH3uUAUNeBk` (Wed 9 Dec). |
 | diagnostic, 3 Dec (morning) | Astra's review of `ff9af7e`, `308c88b`, `0fc7b25`: 16 findings, 13 true, fixed in local `b7dab53` except three parts recorded (the 3 Dec morning entry). Pressure test 0 fail, 2 warn (the standing two; 7 fail on the code before); 17 suites pass; calibration's output unchanged; 394 mutants, all dry-applied, the 20 new or re-aimed KILLED (20 of 20). Local, not pushed: `ed15e87`, `ff9af7e`, `308c88b`, `0fc7b25`, `7c03946`, `b7dab53`. Astra's follow-up: 16 findings, 14 fixed (two in part) in two further local commits ("Safeguards (Astra's follow-up)" and the calibration check's label), the rest recorded; pressure test 0 fail, 2 warn (6 fail before); 17 suites pass; 407 mutants, all dry-applied; the 28 new or changed ones 28 of 28 KILLED. The full audit then read 407 of 407 (61 min at J=3) on the commit before this note, which changes HANDOFF only (pressure test 0 fail on it). Still to do: the push (his call) |
 | diagnostic, 3 Dec | `daily.py` **ALL CLEAR** at 05:50 New York (2 Dec landed 19:31 / 19:40 UTC); pressure test 0 fail, 2 warn (the standing two); 17 suites pass; site and lab pages match their records. Ergo's full pass: 44 parts, 42 answered, $7.9873 in all by the ledger, under his $12; 90 findings, 59 true. Local, not pushed: `ed15e87` (the 2 Dec night entry), `ff9af7e`, `308c88b`, `0fc7b25` (378 mutants, all dry-applied; the three new ones KILLED) and the dated notes; five site corrections held as a preview |
@@ -5257,6 +5258,44 @@ Global Markets. Aggregates only.*
   public on his email approval, or by itself after 48 hours.
 - *Needs him:* the OSF freeze (tomorrow, after the push). Undated, his call: the Gamma Lab text (Ergo lab-5 #1-#3) and
   the private-workflow edit (the high finding; recommended not now).
+
+**Fri 4 Dec 2026 (New York) - H8 registered: the cold re-read, the registration commit and the OSF paste sheet; the full audit before the push**
+
+- *His words (chat, 4 Dec, 13:05 New York):* "Vega: H8 registration day. Cold re-read, registration commit, audit,
+  push, then give me the OSF paste sheet."
+- *The cold re-read* (from 13:05 New York, the calendar day after the last change to H8's code, Thu 3 Dec 16:06 New
+  York): `tools/h8_quotes.py` and `tools/h8_index.py` read line by line against the text he approved on 3 Dec, with the
+  shared code they call (`opra_reference.snapshot_minute` and `nearest`, `analyze.newey_west` and `fixed_b_null`, the
+  same Bartlett formula in both). Run, not recalled: the window 37 trading days (18 in December, 19 in January; 24 Dec
+  in, 25 Dec and 18 Jan out); the lag 8 at T = 37 and 7 at T = 30; `WINDOW`, `READ_BY` 2027-02-12, 200,000 draws, the
+  bound 0.10, the minimum 30, the frozen rate 3.91; the fixed-b 5% points from the seeded null, -2.161 / +2.156 (T = 37,
+  L = 8) and -2.214 / +2.200 (T = 30, L = 7), as the text says; the weekdays computed; `tools/index_timing.py` still
+  `e65b5270...`; 420 mutants, 92 of them H8's. No December OPRA file is on this Mac (both folders; the latest SPY file
+  is 11 Nov), so the 2 and 3 Dec before-and-after comparisons read no December day. **No defect found.**
+- *Registered:* `hypotheses/2026-12-04-h8-free-feed-vs-opra-quotes.md` (sha256 `77749b88604b6ab5...`), from the draft
+  with his seven answers in place of its decisions section, the two files' sha256 pinned (`1e5deedf...` and
+  `d4185ea4...`, unchanged since `81b53c9`) and the auditor's count. Three wordings made exact to what the code already
+  does (item 3: an even count's median is the later middle time; item 4: an empty OPRA file is a named source; Prior
+  looks: the comparisons read no December day) and three Databento credit lines added where the pressure test's OPRA
+  rule flagged a section (the title's bound, item 3's rate, a fixture's values). No definition changed. Status lines
+  updated: `hypotheses/README.md` (a new H8 row), SESSION-START, TEST-INVENTORY, README. Decided (Vega, under Gabriel's
+  go-ahead; his to veto): the wordings, the credit lines, the file's name.
+- *The poster suite:* the new H8 row failed `test_every_status_table_hypothesis_is_on_the_poster`; H8 cannot be on the
+  poster presented on 21 Nov. Fixed with a dated exception (`AFTER_SCCUR = {"H8": "2026-12-04"}`) held to the row's
+  registration date and to after 21 Nov: seen failing first on the new row, then passing; excusing H7, a wrong date or
+  nothing each fails. Decided (Vega; his to veto): if the poster is ever rebuilt, H8 goes on it and the entry goes.
+- *Checks before the commit:* 17 suites pass (`test_h8.py` 131, `test_h8_index.py` 57, 0 failures); the pressure test
+  0 fail, 2 warn (the standing two), its lab purchase check skipped: macOS had evicted about 4,000 of the licensed
+  clone's files to iCloud, and `keep_local.sh` is bringing them back for the pre-push hook. `tools/daily.py`, started at
+  13:05, stalled on the same files; its result goes in the next entry.
+- *Not done, decided (Vega; his to veto):* no Astra review. The commit is documentation and a six-line test exception;
+  documentation gets no review (the practice since 6 Nov), and he cut usage on 3 Dec.
+- *The OSF paste sheet:* `OSF-REGISTRATION-H8.md`, every field of the "Secondary Data Preregistration" template, as
+  on 10 Oct and 6 Nov; the six files to upload; data availability "available through protected access".
+- *Next, today:* the full audit of this commit (`-j 3`, lab files skipped in its copies); the push after 16:10 New York
+  through the gate, only on N of N.
+- *Needs him:* the OSF freeze, before Mon 7 Dec (`OSF-REGISTRATION-H8.md`), then the link, which goes into the
+  registration file's header. Undated, his call: the Gamma Lab text (Ergo lab-5 #1-#3) and the private-workflow edit.
 
 ### Prompt for the next session
 
