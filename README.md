@@ -310,7 +310,7 @@ hypotheses/                pre-registered, dated, committed BEFORE the test
 samples/long/              Sample A: ten years of Cboe indices (H1, H2, H6)
 tools/ovx_replicate.py     Cboe's own OVX/GVZ rules on OPRA quotes (exploratory)
 tools/h7_reader.py         H7's reading, on that replica
-tools/h8_quotes.py         H8's instrument (finished 2 Dec 2026; registration pending): the same contracts, free vs OPRA
+tools/h8_quotes.py         H8's instrument (finished 2 Dec 2026; registered 4 Dec): the same contracts, free vs OPRA
 tools/alpaca_opra_probe.py does Alpaca's free plan serve OPRA? (answered no, 10 Oct)
 tools/record_verdict.py    writes due verdicts in fixed wording, unattended
 tools/pressure_test.py     read-only integrity and known-answer checks (325 on 12 Nov 2026)

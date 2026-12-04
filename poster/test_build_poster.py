@@ -650,9 +650,19 @@ class Scorecard(unittest.TestCase):
     H3 = {"verdict": "HOLDS", "mae": 0.448, "n": 125, "days": 25, "b": "HOLDS", "c": "HOLDS", "mean": -0.31,
           "c_slope": "+0.0123"}
 
+    # 4 Dec 2026 (Vega): H8 was registered after the poster was presented at SCCUR (21 Nov 2026), so the final poster
+    # cannot show it. Each exception names its registration date, and the test holds the table to it: a hypothesis
+    # registered on or before 21 Nov is never excused. If the poster is ever rebuilt, H8 goes on it and this entry goes.
+    AFTER_SCCUR = {"H8": "2026-12-04"}
+
     def test_every_status_table_hypothesis_is_on_the_poster(self):
         status = (ROOT / "hypotheses/README.md").read_text().split("## Status", 1)[1]
-        ids = {line.split("|")[1].strip() for line in status.splitlines() if line.startswith("| H")}
+        rows = {line.split("|")[1].strip(): line.split("|")[3].strip()
+                for line in status.splitlines() if line.startswith("| H")}
+        for h, registered in self.AFTER_SCCUR.items():
+            self.assertEqual(rows.get(h), registered, f"{h}'s exception does not match its row's registration date")
+            self.assertGreater(registered, "2026-11-21", f"{h} was registered by SCCUR, so it belongs on the poster")
+        ids = set(rows) - set(self.AFTER_SCCUR)
         conf, side = bp.scorecard(self.H3, None, None, False)
         shown = " ".join(c["id"] for c in conf + side)
         for h in sorted(ids):

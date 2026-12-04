@@ -58,7 +58,7 @@ sharing no code with the reader that produced it:
 | H4 | second implementation, same data | 8,977 runs; every bucket, the pooled mean and the date row identical |
 | TimesFM | re-scored from the saved forecasts (the model was not re-run - FRED terms) | -3.9% and 52.9%, identical; all 225 targets re-derived |
 | lab P1-P5 | full rebuild from the raw OPRA files | 627 of 628 trades identical (one exact strike tie); P3 identical; Leak Map identical at 5% and 20% (every Shapley leak, range and called month - so P1, P2, P5); Break-Even crossings identical; P4 fails 1 of 5 as recorded (from ~2,500 raw weekly chains); stress: block 1.0, crash replays exact, bootstrap within Monte Carlo noise |
-| H8 (pilot, not registered) | second implementation, same OPRA files | the reader's gaps identical on all eight funds over the same days; the ATM yardstick identical on 7 of 8 (GLD within 0.002); the draft's calibration figures were taken on 10-12 Oct, before a few OPRA days had arrived, so they differ by up to 0.003 |
+| H8 (pilot days; registered 4 Dec 2026) | second implementation, same OPRA files | the reader's gaps identical on all eight funds over the same days; the ATM yardstick identical on 7 of 8 (GLD within 0.002); the draft's calibration figures were taken on 10-12 Oct, before a few OPRA days had arrived, so they differ by up to 0.003 |
 
 **Count, as of 16 Oct 2026 (counted from the rows above):** 24 registered tests with a prediction - 12
 confirmatory (H3 x3, H5 x7, H7 x2), 3 validation, 9 side (H2 x3, H4 x3, H6 x2, TimesFM) - plus 2 descriptive
