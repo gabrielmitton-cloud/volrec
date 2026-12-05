@@ -9,8 +9,8 @@ session's job is to read results, answer a question, or do one bounded thing.
 
 1. **This file.** New hypotheses follow `PROTOCOL.md`; the paper plan is `PAPER-OUTLINE.md`. H8 was
    registered Fri 4 Dec 2026 (`hypotheses/2026-12-04-h8-free-feed-vs-opra-quotes.md`; window Mon 7 Dec 2026 - Fri
-   29 Jan 2027, read from Sat 30 Jan; history in `H8-DRAFT.md`); H5e and H7 are also on OSF (https://osf.io/z5gfu), and so is the
-   descriptive timing measurement (https://osf.io/4mcgf, 6 Nov); the faculty memo is `DESIGN-MEMO.md`; every
+   29 Jan 2027, read from Sat 30 Jan; history in `H8-DRAFT.md`); it is on OSF (https://osf.io/nzshu), as are H5e and H7
+   (https://osf.io/z5gfu) and the descriptive timing measurement (https://osf.io/4mcgf, 6 Nov); the faculty memo is `DESIGN-MEMO.md`; every
    data source's terms are in README, "Data availability".
 2. **The live state** - never trust a document for it:
    `.../python3 tools/daily.py` -> did today land, 0 fail / n warn, the H3 reading,

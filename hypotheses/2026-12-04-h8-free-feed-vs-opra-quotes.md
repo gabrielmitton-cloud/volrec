@@ -7,7 +7,10 @@ cold re-read, which made three wordings exact and changed no definition (adjustm
 **Status:** registered - not yet read. The window runs Mon 7 Dec 2026 to Fri 29 Jan 2027; the reading runs on or after
 Sat 30 Jan 2027 (item 9).
 **Independently timestamped:** OSF, "Preregistration Template for Secondary Data Analysis", in the project
-https://osf.io/n8y3z, frozen by Gabriel before Mon 7 Dec 2026 *(the registration's link is added here once it exists)*.
+https://osf.io/n8y3z, frozen by Gabriel before Mon 7 Dec 2026: https://osf.io/nzshu (submitted 5 Dec 2026, 03:45 UTC,
+22:45 on 4 Dec in New York; public, no embargo; its title and description corrected after submission, its answers and
+files unchanged). *Link added 4 Dec 2026, as this line provided; OSF holds this file as registered, sha256
+77749b88604b6ab52cc8dcabd535e6ddd88d38626e2d8e9e4e6d03d8ef098203.*
 **Sample:** B (own panel): the eight surface funds, Mon 7 Dec 2026 to Fri 29 Jan 2027, 37 trading days.
 
 Written 2 Dec 2026 by Vega from `H8-DRAFT.md` as Gabriel approved it on 4 and 5 Nov 2026 ("I approve the decisions";

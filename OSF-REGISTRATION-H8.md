@@ -1,5 +1,13 @@
 # OSF registration of H8: what to paste (prepared 4 Dec 2026)
 
+**DONE 4 Dec 2026: registered at https://osf.io/nzshu** (5 Dec 03:45 UTC, 22:45 on 4 Dec in New York; Secondary
+Data Preregistration; no embargo; public once Gabriel approved OSF's email). He filled the form in his browser, field
+by field, from this sheet and Vega's answers in chat, which fitted the text to the template's own fields and added a
+few sentences that restate the registration (the hypothesis is non-directional; the subset; representativeness; no
+outlier removal or weights; no correction across funds). OSF filled the title and description from the 10 Oct
+registration; he corrected both after submitting (03:51 UTC), with a sentence saying so. The six files OSF froze
+match the repository byte for byte (sha256 checked). The OSF page, not this file, is the record of what was submitted.
+
 **What this freezes:** H8 exactly as the repository registered it on Fri 4 Dec 2026
 (`hypotheses/2026-12-04-h8-free-feed-vs-opra-quotes.md`), with an independent timestamp, before its window opens on
 Mon 7 Dec 2026. Git dates are set on the committer's own machine; OSF's are not. Do it before Mon 7 Dec.

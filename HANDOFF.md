@@ -1890,7 +1890,7 @@ every decision. This section is the only one guaranteed current. Read it, run
 
 | check | result |
 |---|---|
-| diagnostic, 4 Dec | **H8 registered** (`hypotheses/2026-12-04-h8-free-feed-vs-opra-quotes.md`; window 7 Dec 2026 - 29 Jan 2027). Cold re-read: no defect. 17 suites pass; pressure test 0 fail, 2 warn (the standing two), lab purchase check skipped (evicted files). Pushed `102c404..decbdfa` 17:17 New York on the quick checks at his word (audit gate lifted, his call; hook 0 fail, 2 warn, lab check skipped); the full audit of the same tree then read 420 of 420 at 17:48. OSF: his, before 7 Dec |
+| diagnostic, 4 Dec | **H8 registered** (`hypotheses/2026-12-04-h8-free-feed-vs-opra-quotes.md`; window 7 Dec 2026 - 29 Jan 2027). Cold re-read: no defect. 17 suites pass; pressure test 0 fail, 2 warn (the standing two), lab purchase check skipped (evicted files). Pushed `102c404..decbdfa` 17:17 New York on the quick checks at his word (audit gate lifted, his call; hook 0 fail, 2 warn, lab check skipped); the full audit of the same tree then read 420 of 420 at 17:48. On OSF: https://osf.io/nzshu, public 4 Dec (title and description corrected after submission) |
 | diagnostic, 3 Dec (afternoon and evening) | `c647f30..50f2c6c` pushed 17:47 UTC after **407 of 407**, Pages green; 3 Dec recorded 19:30 / 19:40 UTC. Three local commits (site corrections, the nightly alarm with H8's empty-file guard, Astra's 9 findings answered: 6 fixed, 3 no change) rebased onto the recorders' commits: pressure test 0 fail, 2 warn (the standing two); 17 suites pass; `test_h8.py` 131; site check VERIFIED; H8's calibration report identical byte for byte; 420 mutants dry-applied (418 + the 2 ignored-file ones); new mutants 5 of 5 and 2 of 2 alone. Follow-up review not run (ChatGPT usage limit). Reminder `trig_013BTGeUqiFKMpH3uUAUNeBk` (Wed 9 Dec). |
 | diagnostic, 3 Dec (morning) | Astra's review of `ff9af7e`, `308c88b`, `0fc7b25`: 16 findings, 13 true, fixed in local `b7dab53` except three parts recorded (the 3 Dec morning entry). Pressure test 0 fail, 2 warn (the standing two; 7 fail on the code before); 17 suites pass; calibration's output unchanged; 394 mutants, all dry-applied, the 20 new or re-aimed KILLED (20 of 20). Local, not pushed: `ed15e87`, `ff9af7e`, `308c88b`, `0fc7b25`, `7c03946`, `b7dab53`. Astra's follow-up: 16 findings, 14 fixed (two in part) in two further local commits ("Safeguards (Astra's follow-up)" and the calibration check's label), the rest recorded; pressure test 0 fail, 2 warn (6 fail before); 17 suites pass; 407 mutants, all dry-applied; the 28 new or changed ones 28 of 28 KILLED. The full audit then read 407 of 407 (61 min at J=3) on the commit before this note, which changes HANDOFF only (pressure test 0 fail on it). Still to do: the push (his call) |
 | diagnostic, 3 Dec | `daily.py` **ALL CLEAR** at 05:50 New York (2 Dec landed 19:31 / 19:40 UTC); pressure test 0 fail, 2 warn (the standing two); 17 suites pass; site and lab pages match their records. Ergo's full pass: 44 parts, 42 answered, $7.9873 in all by the ledger, under his $12; 90 findings, 59 true. Local, not pushed: `ed15e87` (the 2 Dec night entry), `ff9af7e`, `308c88b`, `0fc7b25` (378 mutants, all dry-applied; the three new ones KILLED) and the dated notes; five site corrections held as a preview |
@@ -5325,6 +5325,26 @@ Global Markets. Aggregates only.*
   late backup runs at 22:10 UTC stood aside (success, no commit). `tools/daily.py` read LOOK AT only because this Mac
   could not pull over the local-only changes.
 - *Needs him:* the OSF freeze before Mon 7 Dec (`OSF-REGISTRATION-H8.md`), then the link for the registration's header.
+
+**Fri 4 Dec 2026 (night, New York) - H8 frozen on OSF: https://osf.io/nzshu**
+
+- *His words (chat):* "ok give me the instructions for the OSF then do the push right now"; then a screenshot of each
+  page of the form as he filled it; "ok i pressed the confirm link"; "what title and description should i use put it
+  here"; "ok saved it".
+- *The registration:* https://osf.io/nzshu, submitted 5 Dec 03:45 UTC (22:45 on 4 Dec in New York), "Secondary Data
+  Preregistration", public, no embargo, approved by his click. Every answer is H8's (read back through OSF's public
+  API). The six frozen files match the repository byte for byte, the registration file at sha256 `77749b88...8203`.
+- *Found and fixed:* OSF had filled the title and description from the 10 Oct registration (H5e and H7). The answers
+  and files are frozen; the metadata is not (OSF Support, "Add Metadata to Your OSF Registration"). He replaced both at
+  03:51 UTC with the paste sheet's, plus one sentence saying they were corrected after submission, and why.
+- *Fitted to the form (Vega; his to veto):* sentences restating the registration where the template asked: the
+  hypothesis is non-directional (an equivalence test); the subset and the data's type; representativeness (the
+  snapshot minute only); no outlier removal; no sampling weights; no correction across funds (the registration's "a
+  tally of eight separate tests, not a joint 95% statement"); tonight's 420 of 420 audit. No definition changed.
+- *In the repository:* the link in the registration file's header, where its line provided for it (the file's sha256
+  now differs from OSF's copy, as the timing registration's does); SESSION-START, the status table, the paste sheet
+  (marked DONE) and the status row.
+- *Next:* the window opens Mon 7 Dec. Nothing for H8 needs him until the reading, on or after Sat 30 Jan 2027.
 
 ### Prompt for the next session
 
