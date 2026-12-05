@@ -5312,6 +5312,12 @@ Global Markets. Aggregates only.*
   420 when he chose to push. It ended at 17:48 New York: "RESULT: 420 of 420 safeguards proven to fail when broken"
   (output kept in `.codex-reviews/held/audit_full_4dec.txt`). The 15:55 run had left three copies registered
   (`m42`-`m44`); removed with `git worktree remove --force --force`, none left.
+- *A near miss, caught before the push (22:21 New York):* the index vanished again at about 17:49, between two local
+  commits, and `git add HANDOFF.md` built a new index holding that one file, so the audit-result commit deleted 182
+  files. The check after it hid this (`git status --untracked-files=no`). `git diff --stat origin/main HEAD`, run
+  before pushing, showed it; the commit was undone (`git reset -q` to the commit before it, working tree untouched),
+  remade with HANDOFF.md alone, and the push then carried HANDOFF.md only. Rule kept since: `git diff --cached --stat`
+  before every commit and `git diff --stat origin/main HEAD` before every push.
 - *Git's index vanished again* (iCloud eviction, as on 30 Nov): found at 17:10 New York, `git status` showing 182
   files staged as deleted. No commit was made on it. Rebuilt with `git reset -q`; afterward only the local-only
   `CLAUDE.md` and `.gitignore` differed from HEAD. `git fsck` was stopped unfinished (slow beside the audit).
