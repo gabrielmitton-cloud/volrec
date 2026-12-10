@@ -1886,10 +1886,11 @@ useful: SPY's 221 strikes span -61% to +32% of forward, TSLA's 50 span ±34%, an
 every decision. This section is the only one guaranteed current. Read it, run
 `tools/daily.py`, and open section 17 only when a task needs the why.
 
-### System status, checked 4 Dec 2026 (Fri: H8 registered after its cold re-read; the full audit and the push after 16:10 New York in the next entry; the OSF freeze is his, before 7 Dec)
+### System status, checked 10 Dec 2026 (Thu: H8's window days 1-3 recorded and bought; the private nightly's not-released fix pushed; the 10 Dec entry has the detail)
 
 | check | result |
 |---|---|
+| diagnostic, 10 Dec | Public runs green, 7-9 Dec recorded (one snapshot and one surface commit a day). Private nightly: four red runs on 8-10 Dec, each a day Databento had not released yet, nothing charged or lost; fixed in the private `dbix-h8/buy.py` (fc64d69: skip and retry such a day, fail 5 days on), 29 checks in `dbix-h8/test_buy.py`, two Astra reviews, every in-scope finding fixed; the 17:57 UTC run green. OPRA and sealed index files held for 7, 8 and 9 Dec. `daily.py` LOOK AT: 1 fail, the lab purchase check past its time limit (a read of one lab file stalls; iCloud), 3 warn (FXE's one-sided quote now on 9 Dec too, FXE's vendor IV missing on the latest day from the same quote, the cron backup) |
 | diagnostic, 4 Dec | **H8 registered** (`hypotheses/2026-12-04-h8-free-feed-vs-opra-quotes.md`; window 7 Dec 2026 - 29 Jan 2027). Cold re-read: no defect. 17 suites pass; pressure test 0 fail, 2 warn (the standing two), lab purchase check skipped (evicted files). Pushed `102c404..decbdfa` 17:17 New York on the quick checks at his word (audit gate lifted, his call; hook 0 fail, 2 warn, lab check skipped); the full audit of the same tree then read 420 of 420 at 17:48. On OSF: https://osf.io/nzshu, public 4 Dec (title and description corrected after submission) |
 | diagnostic, 3 Dec (afternoon and evening) | `c647f30..50f2c6c` pushed 17:47 UTC after **407 of 407**, Pages green; 3 Dec recorded 19:30 / 19:40 UTC. Three local commits (site corrections, the nightly alarm with H8's empty-file guard, Astra's 9 findings answered: 6 fixed, 3 no change) rebased onto the recorders' commits: pressure test 0 fail, 2 warn (the standing two); 17 suites pass; `test_h8.py` 131; site check VERIFIED; H8's calibration report identical byte for byte; 420 mutants dry-applied (418 + the 2 ignored-file ones); new mutants 5 of 5 and 2 of 2 alone. Follow-up review not run (ChatGPT usage limit). Reminder `trig_013BTGeUqiFKMpH3uUAUNeBk` (Wed 9 Dec). |
 | diagnostic, 3 Dec (morning) | Astra's review of `ff9af7e`, `308c88b`, `0fc7b25`: 16 findings, 13 true, fixed in local `b7dab53` except three parts recorded (the 3 Dec morning entry). Pressure test 0 fail, 2 warn (the standing two; 7 fail on the code before); 17 suites pass; calibration's output unchanged; 394 mutants, all dry-applied, the 20 new or re-aimed KILLED (20 of 20). Local, not pushed: `ed15e87`, `ff9af7e`, `308c88b`, `0fc7b25`, `7c03946`, `b7dab53`. Astra's follow-up: 16 findings, 14 fixed (two in part) in two further local commits ("Safeguards (Astra's follow-up)" and the calibration check's label), the rest recorded; pressure test 0 fail, 2 warn (6 fail before); 17 suites pass; 407 mutants, all dry-applied; the 28 new or changed ones 28 of 28 KILLED. The full audit then read 407 of 407 (61 min at J=3) on the commit before this note, which changes HANDOFF only (pressure test 0 fail on it). Still to do: the push (his call) |
@@ -5345,6 +5346,52 @@ Global Markets. Aggregates only.*
   now differs from OSF's copy, as the timing registration's does); SESSION-START, the status table, the paste sheet
   (marked DONE) and the status row.
 - *Next:* the window opens Mon 7 Dec. Nothing for H8 needs him until the reading, on or after Sat 30 Jan 2027.
+
+**Thu 10 Dec 2026 (New York) - H8's first three window days in; the private nightly no longer fails on a day Databento has not released**
+
+- *His words (chat):* "how it it"; then, to "Fix the index buyer so it waits for unreleased days instead of failing?",
+  "Yes, fix it".
+- *The window so far:* the recorders committed Mon 7, Tue 8 and Wed 9 Dec (snapshot and surface each day; every
+  public run green, read with `gh`). The private repository holds all eight funds' OPRA files and the sealed DBIX index
+  file for each of the three days (9 Dec's index file bought by the 17:57 UTC run today, 26e94a5 there). No H8 reader
+  was run on window data. Spend: the ledger read $88.9603 at the 11:13 UTC run, H8's DBIX $0.0230 before 9 Dec's
+  $0.0115.
+- *The fault:* the private nightly failed four times - runs 48016629020 and 48078581164 (8 Dec, 08:07 and 14:11 UTC),
+  48253501481 (9 Dec, 07:37), 48533188657 (10 Dec, 11:13); issues #7-#10 there, a yellow Pushover each. Every time
+  the OPRA steps passed; the H8 choice 6 step priced yesterday's DBIX.CORE file, the download was refused as not yet
+  historical (Databento's data ended 14:30 UTC that day), and `opra_reference.NotYetHistorical` escaped
+  `dbix-h8/buy.py`. Nothing charged (the spend is recorded only after a download) and nothing lost: later runs bought
+  each day. GitHub starts the scheduled private runs hours late (the 23:05 UTC slot ran at 08:07 the next morning),
+  which is why they ask for yesterday before it is released.
+- *The fix (private repository, fc64d69, pushed 13:46 New York; Gabriel's yes):* a refusal that names Databento's
+  cutoff, a valid date and time on or before the requested day (or the 422 past-available-end case), skips the day:
+  nothing charged or written, retried next run. Any other refusal - a 403 naming no cutoff, which may be a permanent
+  licence refusal, or a malformed or later cutoff - still fails the run at once. A day unreleased `LATE_DAYS` = 5
+  calendar days on fails the run, naming it, after whatever else was bought is committed (the same 5 days as
+  daily.yml's not-released check; about 9 days of the 14-day reach left to act). Dry runs never fail for it.
+  `daily.yml` not touched. `dbix-h8/test_buy.py` (new, stubbed: no network, key, licensed file or git): 29 checks,
+  0 failures; on the old buyer 12 failures. Seven deliberate breaks (`<=` to `<`, the time range check, the date
+  check, the re-raise, the late exit, `LATE_DAYS` 4, a `break` after the first purchase) each parsed and each tripped
+  the check named for it. GitHub's copies match the tested files by sha256.
+- *Review:* Astra, twice. The first run was refused before sending: the bridge bundles the main checkout's untracked
+  files, and its own `tools/test_codex_review.py` carries licensed-shaped fixtures. Re-run from a clean worktree
+  (`--root`, packets only). First review: 9 findings, 4 in scope, all fixed (a 403 naming no cutoff must still fail;
+  tests that told an exit from a return, an ordered event log, a sentinel for a raised exception). Follow-up: 4, all
+  fixed (a malformed cutoff such as `T99:99` was accepted; tagged outcomes for direct calls; both days' full traces in
+  the mixed cases; exact traces for the 422 and dry-run cases).
+- *Pre-existing, reported, not changed (his call):* in `buy.py`, git's results are not checked, so a failed commit
+  or push can still end green; a cap refusal returns 0.0 and the run passes, the day retried silently each night;
+  a successful but empty download would be charged and sealed; the days to buy are listed before the pull; a
+  purchase costing exactly $0 skips the commit. None has happened.
+- *Decided (Vega, under Gabriel's go-ahead; his to veto):* 5 calendar days before an unreleased day fails the run;
+  only a refusal naming a valid cutoff counts as a release delay.
+- *This Mac's check:* `daily.py` read LOOK AT: pressure test 1 fail, 3 warn. The fail is the lab purchase check,
+  which ran past its time limit: run alone afterwards, it stalled for 13 minutes at 0% CPU reading one
+  `opra-lab` file that macOS did not mark as evicted, and was stopped (iCloud again; the lab data is unchanged).
+  The warns: FXE's one-sided quote now also on 9 Dec (4 rows), and, from the same quote, FXE's missing vendor IV on
+  the latest day (new); the cron-backup warn is the standing one. The recorded rows are left as recorded.
+- *Next:* the next scheduled private run is the first with the fix. Issues #7-#10 in the private repository are
+  still open. Nothing for H8 needs him until the reading, on or after Sat 30 Jan 2027.
 
 ### Prompt for the next session
 
