@@ -5392,6 +5392,12 @@ Global Markets. Aggregates only.*
   the latest day (new); the cron-backup warn is the standing one. The recorded rows are left as recorded.
 - *Next:* the next scheduled private run is the first with the fix. Issues #7-#10 in the private repository are
   still open. Nothing for H8 needs him until the reading, on or after Sat 30 Jan 2027.
+- *Fri 11 Dec 2026, the first run with the fix (checked 15:47 UTC, read-only, at his "Yes, check it"):* private
+  run 48778064409 (11:58 UTC, commit fc64d69 itself) is green, every step a success and no new failure issue
+  (only #7-#10 open). The index buyer priced 10 Dec, Databento refused it as not yet released (its data ended
+  at 14:30 UTC that day), and the buyer skipped it, charging nothing ("spent this run $0.000000"), to be tried
+  again on the next run. All 13 refusals in the log were for 10 Dec, the OPRA requests included; none is 5 or
+  more days old. The fix behaved as designed. Still to see: the next run buying 10 Dec.
 
 ### Prompt for the next session
 
