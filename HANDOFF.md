@@ -1956,6 +1956,7 @@ every decision. This section is the only one guaranteed current. Read it, run
 | H5f | **read 25 Sep at 5 days: a, b, c hold** (a ON the bar) | H5f-a **0.500** of OPRA's spread (bar 0.5); H5f-b **64 of 64** no-bid (bar 80%); H5f-c inflation gap **0.6%** per day, 0.4% on medians (bar 25%); stale quotes excluded by the rule |
 | H6 | **tested 9 Oct: H6a FAILS, H6b HOLDS** | ATR(14) beats implied vol on the next day's range in 9 of 9 pairs (IV overshoots the level 1.6-2.3x: close-to-close risk plus the premium); IV's disadvantage shrinks after spikes (Welch t -7.95; with Newey-West errors t -3.80 at lag 21, -3.12 at lag 63 - still holds); exploratory: with the level removed IV's timing error is smaller in 8 of 9 |
 | H7 | **read 13 Nov: H7a FAILS, H7b HOLDS** | free vs OPRA replica: USO 0.316, GLD 0.034 (bar 0.25); GLD vs GVZ 0.172 (bar 0.30); USO vs OVX -0.244, descriptive. Companion (added 17 Oct, before any reading; descriptive, recorded 13 Nov beside the verdict): on the strikes both feeds carry, 0.132 (USO) and 0.061 (GLD); Cboe's walk ran past the free file's +/-60% edge on 24 of 24 days; restricted to the strikes both feeds carry, oil's gap falls from 0.316 to 0.132 |
+| H8 | registered 4 Dec (OSF https://osf.io/nzshu), not yet read | free vs OPRA quotes on the same contracts at the snapshot minute, eight funds, within +/-0.10 points; window 7 Dec 2026 - 29 Jan 2027, read on or after Sat 30 Jan 2027 by `tools/h8_quotes.py --window`; `tools/record_verdict.py` replaces this row |
 | timing | **read once 13 Nov; descriptive, no bar** | 16 days, 21 Oct - 11 Nov. At the snapshot minute the OPRA replica sat a mean absolute 0.021 from OVX and 0.010 from GVZ (free feed: 0.369 and 0.037); the indices then moved a mean absolute 0.630 (OVX) and 0.207 (GVZ) before the close. H5e's skip-only estimate was already 1.117 from OVX at its minute (OVX then moved a mean absolute 0.634). It describes the verdicts' gaps and changes neither |
 
 *Bloomberg figures: Source: Bloomberg Finance L.P. OPRA and intraday index figures: Data provided by Databento. Index closes: Cboe Global Markets. Aggregates only.*
@@ -5398,6 +5399,49 @@ Global Markets. Aggregates only.*
   at 14:30 UTC that day), and the buyer skipped it, charging nothing ("spent this run $0.000000"), to be tried
   again on the next run. All 13 refusals in the log were for 10 Dec, the OPRA requests included; none is 5 or
   more days old. The fix behaved as designed. Still to see: the next run buying 10 Dec.
+
+**Mon 14 Dec 2026 (UTC) - H8's writer path built, reviewed twice and proven; the paper's results table and its check; a linter for CI (nothing committed or pushed)**
+
+- *His words:* 11 Dec, "why dont u go ahead and start doing those things, then if u need anything from me just let me
+  know i want to be locked down"; "run caffeinated and if the screen closes keep going"; 14 Dec, "My calendar says
+  Linter in Ci so once u are done with all of that stuff u were prviously working on do that".
+- *10 Dec's index file:* private run 48856986479 bought and sealed 10 Dec's DBIX file for $0.0115 (private c371aa6).
+- *H8's writer path (registration item 9: added and tested before 29 Jan 2027):* `tools/record_verdict.py` runs
+  `tools/h8_quotes.py --window` once New York's date has passed 29 Jan, copies its output whole under the H8 file's
+  Result beside the two sha256 pinned at registration, notes the Status line, and replaces HANDOFF's H8 row with the
+  reading's own headline. In order: the registration must be there; both pinned files must match before any H8 code
+  runs; New York's date only, never `--today`; the three destinations each there once before the reader runs; the
+  output held line by line to the reader's fixed wording (its first line, one headline, each fund's line with its
+  verdict checked against its printed p-values and the lag rule, each day not measured with one of the reader's own
+  reasons, the descriptive lines, the credit); a wait only on the reader's own missing-files refusal, before READ_BY;
+  the record saved before HANDOFF, and a half-saved state refused on the next run. No real window day was read: every
+  reading in the tests is printed by the frozen reader on synthetic fund-days.
+- *Proof:* the pressure test gained 10 H8 checks and 2 linter checks: 0 fail, 2 warn (the standing FXE one-sided
+  quotes, the cron-backup warn). In a scratch worktree all 447 mutants dry-applied with 0 problems, and the auditor
+  killed every new one: 20 of 20 H8, 1 of 1 for the reader stub, 6 of 6 linter. 19 unit suites, none failed.
+- *Astra:* the first review (12 Dec) had 9 findings, all fixed. The follow-up (14 Dec, run 20261214T194619Z) had 11;
+  8 fixed, 3 reported and left: the descriptive lines' counts are not bounded by the fund's days; a clean run's
+  stderr is not required empty (a Python warning would then refuse a genuine reading); the writer's older
+  `--summary` path is not checked against protected files. It also exposed that the older writer tests could reach
+  the real H8 reader from 30 Jan - a look wherever the OPRA files sit, the private run included: the pressure test
+  now replaces it for every writer test (a check and a mutant). That run's independent check read INCOMPLETE only
+  because the scratch worktree's rate cache had been reset; it found no disagreement.
+- *Paper:* PAPER-DRAFT.md has a draft answer (Vega's, for Gabriel to rewrite; H8 may change it) and section 5's
+  20-row results table. `tools/paper_check.py` holds every figure in both to `hypotheses/README.md`: VERIFIED, 20
+  rows, 98 table figures, 14 answer figures; its suite has 16 cases.
+- *Linter (his calendar item):* `.github/workflows/lint.yml` runs pyflakes 4.1.0 through `tools/lint.py` on code
+  pushes to main, pull requests and by hand, read-only; the recorders' data commits never start it. A defect (an
+  undefined name, a syntax error, a redefinition) fails the run; an unused import, an f-string without placeholders,
+  an unused local or a loop-shadowed import only warns. `docs/recheck-2026-10-17/` is set aside: its scripts exec()
+  each other's text. Today: 81 files, 0 defects, 21 warnings (3 in the pinned `tools/h8_index.py`, never edited).
+- *Decided (Vega, under Gabriel's go-ahead; his to veto):* pyflakes, not ruff or flake8 (no style rules, one small
+  package), pinned in the workflow only, so `requirements.txt` stays the recorders' pins; the paper check stays a
+  standalone tool with its own suite while the paper is a draft, joining the pressure test, with a mutant, when the
+  final text exists; the three follow-up findings above are left as reported.
+- *This Mac:* the checkout was fast-forwarded to today's recorder commits (afd2f6f, 93fe163; data only).
+- *Needs him:* the push of these changes (a full audit to N of N first, after 16:10 New York). After that push and
+  after a day's private run has landed: the private `daily.yml` adds the H8 file to its `git add` list, and a run
+  must land on or after New York's 30 Jan. The private push token expires 1 Feb (his renewal, by Fri 22 Jan).
 
 ### Prompt for the next session
 

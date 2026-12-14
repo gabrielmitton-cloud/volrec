@@ -9,7 +9,10 @@ number below is copied from the project's dated records (README, hypothesis file
 and must be re-checked against them before submission. Sections 1, 2 and 6 were added 5 Nov 2026 (v2), also
 before the verdicts: an AI-assisted first draft (Vega) for Gabriel to rewrite in his own words, citing only
 sources PAPER-OUTLINE.md already documents; every statement that depends on a verdict is a bracketed
-placeholder, never a guess. Sections 5.1-5.4 and 7 are not drafted.
+placeholder, never a guess. Sections 5.1-5.4 and 7 are not drafted. *(11 Dec 2026, v3, beside the above: the
+verdicts are in for every test but H4 and H8. Section 1's answer and section 5's table are now drafted from the
+record, and `tools/paper_check.py` holds both to hypotheses/README.md. Sections 5.1-5.4 and 7 are still not
+drafted.)*
 
 ---
 
@@ -30,13 +33,22 @@ RVX, OVX and GVZ), the consolidated market (OPRA's best bid and offer, bought by
 and Bloomberg terminal snapshots. The free feed is Alpaca's indicative options data, which Alpaca itself
 documents as a derivative of the OPRA feed whose quotes are not actual OPRA quotes.
 
-[THE ANSWER, three sentences, written after the 12-19 Nov readings from the recorded verdicts. As the
-evidence stood before them (PAPER-OUTLINE.md, to be confirmed or replaced): the quotes are not the main
-problem - at the same minute the free feed's prices sit a small fraction of a bid-ask spread from the
-consolidated market, and its empty bids are empty on the market too; most of the gap to Cboe's indices comes
-from estimator choices (how many strikes are integrated, which expiries are used, how empty bids are
-handled); the one feed-specific defect is stale one-sided quotes on far contracts the market no longer
-quotes.]
+*Draft answer (Vega, 11 Dec 2026, from the recorded verdicts in section 5's table; for Gabriel to rewrite in his
+own words; H8, read on or after 30 Jan 2027, measures the quotes directly and may change it):*
+
+<!-- answer: start -->
+Measured at the same minute over 16 days, free data costs little on gold and more on oil: Cboe's own rules rebuild
+GVZ from the free feed within a mean absolute 0.037 points (0.010 from the full market) but OVX only within 0.369
+(0.021 from the full market). The oil cost is mostly coverage rather than price: on the strikes both feeds carry the
+two rebuilds of USO differ by 0.132 points, against 0.316 in all; in the wings the free feed's prices sit a median
+0.33 of a bid-ask spread from Bloomberg's, though 0.67 where both feeds bid, and every bid missing on the free feed
+was missing on Bloomberg's screen too (44 of 44). Against an index's close, most of what remains is the index moving
+after the snapshot (a mean absolute 0.630 points for OVX), and a registered change to the estimator's empty-bid
+handling did not close the gap (H5e fails, 0.91 against a bar of 0.5).
+<!-- answer: end -->
+
+Sources: Cboe Global Markets (index closes); Data provided by Databento (OPRA consolidated quotes); Source: Bloomberg
+Finance L.P. (H5a, H5b). Aggregates only. The figures are held to hypotheses/README.md by `tools/paper_check.py`.
 
 The contribution is a measurement, not a method. Every estimator here is Cboe's or published work's, credited
 where it is used (section 2). What is new is the comparison and the way it was run: each hypothesis was
@@ -189,6 +201,42 @@ sign; H2 measures that) - is significantly positive on 9 of 11 pairs (VIX/SPY +3
 Benjamini-Hochberg control and 8 the dependence-robust Benjamini-Yekutieli correction. The method finds
 a well-documented result where it should, which is the precondition for trusting what it says about two
 months of new data.
+
+## 5. Results: where the loss comes from (the table drafted 11 Dec 2026; 5.1-5.4 not yet drafted)
+
+Every registered test, failures included, as recorded in hypotheses/README.md (each hypothesis file holds the
+bar, the window and the full output). `tools/paper_check.py` refuses this table if a figure is not in its own
+hypothesis's record row, or a verdict is not the recorded one.
+
+<!-- results-table: start -->
+| Test | Hypothesis | Registered | Result, as recorded |
+|---|---|---|---|
+| H1a | The volatility risk premium is positive on Cboe's volatility indices, 2016-2026 | 2026-09-06 | **Holds**: 9 of 11 pairs, p < 0.05 |
+| H1b | | | **Holds**, but mixed: read the file's caveat |
+| H1c | | | **Holds** |
+| H2a | Variance rather than volatility formulation (Carr & Wu 2009) | 2026-09-09 | **Holds** as recorded (raw variance t=2.1); not robust clustered on date: t 1.34, p 0.18 |
+| H2b | | | **Not supported** |
+| H3a | Free-data model-free variance reproduces the Cboe index | 2026-09-12 | **Holds**: pooled mean absolute gap 0.708 over 205 readings on 41 days (bar under 1.0); 4 of 5 funds after Benjamini-Hochberg (USO, 1.767, over the bar) |
+| H3b | | | **Holds**: mean gap -0.444 (registered negative) |
+| H3c | | | **Holds**: slope +0.0455 per index point, one-sided p 0.0104 (wild cluster bootstrap); 3 of 5 funds after Benjamini-Hochberg |
+| H4 | Hedged gains are negative, vary by moneyness and relate to volume | 2026-09-13 | **Not yet** read: strike 2 of 3 (calendar carry, dividends) |
+| H5a | Free data's cost is in the wings, and it is the estimator's empty-bid handling, not the quotes | 2026-09-19 | **Holds**, weakly: pooled 0.40 of a spread (corrected 17 Oct: 0.33 over 179), but 0.67 where both feeds bid |
+| H5b | | | **Holds**: 36 of 36 missing bids shared (corrected 17 Oct: 44 of 44) |
+| H5e | | | **Fails** (final, 12 Nov): 0.91 against 0.5; closer than the registered estimate on 26 of 35 days |
+| H5f | | | **Holds**: H5f-a exactly on its 0.5 bar, H5f-b 64 of 64 |
+| H6a | Implied volatility forecasts the next day's range better than a technical-levels rule (ATR 14) | 2026-10-08 | **Fails**: ATR's error lower in 9 of 9; implied volatility overshoots the range's level 1.6-2.3x |
+| H6b | | | **Holds**: implied volatility's gap shrinks after spikes |
+| H7a | The free feed through Cboe's own rules reproduces OVX and GVZ | 2026-10-08 | **Fails**: free and full-market rebuilds differ by 0.316 (USO) and 0.034 (GLD) over 24 days each, bar 0.25 each; on the strikes both feeds carry, 0.132 and 0.061 |
+| H7b | | | **Holds**: GLD's free rebuild 0.172 from GVZ's close (bar 0.30) |
+| H7c | | | **Descriptive**: USO's free rebuild minus OVX averaged -0.244 over 24 days |
+| timing | How much of H5e's and H7's gaps is the index moving after the snapshot | 2026-11-06 | **Descriptive**, 16 days: at the snapshot minute the full-market rebuild sat 0.021 from OVX and 0.010 from GVZ (free feed 0.369 and 0.037); the indices then moved 0.630 and 0.207 before the close |
+| H8 | Free and OPRA quotes give the same 30-day volatility on the same contracts at the same minute, within +/-0.10 points, fund by fund | 2026-12-04 | **Not yet** read: window 7 Dec 2026 - 29 Jan 2027, read on or after 30 Jan 2027 |
+<!-- results-table: end -->
+
+Sources: Cboe Global Markets (index closes); Data provided by Databento (OPRA consolidated quotes); Source: Bloomberg
+Finance L.P. (H5a, H5b). Aggregates only.
+
+---
 
 ## 5b. What trading costs a retail volatility seller (an exploratory side study)
 

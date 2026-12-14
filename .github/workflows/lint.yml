@@ -1,0 +1,27 @@
+# lint (14 Dec 2026, Gabriel's "Linter in CI"): pyflakes over the tracked Python, read-only, through tools/lint.py.
+# A defect (an undefined name, a syntax error, a redefinition) fails the run, which emails him; unused imports and the
+# like only warn. Recorder commits touch only data/, so they never start it. The pressure test holds this file.
+name: lint
+on:
+  push:
+    branches: [main]
+    paths: ["**.py", ".github/workflows/lint.yml"]
+  pull_request:
+    paths: ["**.py", ".github/workflows/lint.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install pyflakes==4.1.0
+      - name: The linter's own tests first
+        run: python tools/test_lint.py
+      - name: pyflakes over the tracked Python
+        run: python tools/lint.py

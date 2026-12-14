@@ -591,6 +591,13 @@ ok(not any(("lab/" in _code(f) or "import lab" in _code(f) or '"lab"' in _code(f
    "no registered reader imports or reads lab/ (the side project cannot move a registered number)")
 _rv7 = _iu.module_from_spec(_iu.spec_from_file_location("rv7", R / "tools/record_verdict.py"))
 _iu.spec_from_file_location("rv7", R / "tools/record_verdict.py").loader.exec_module(_rv7)
+# 14 Dec 2026: no test here ever runs the real H8 reader (tools/h8_quotes.py --window). From New York's 30 Jan, a writer
+# test that reached H8's path would read the real window - a look - wherever the OPRA files are on disk (the private
+# run sets VOLREC_DATABENTO_DIR, and runs this test). Every writer test sees H8 "not read"; the H8 tests install theirs.
+_h8_run_real = _rv7.run_h8                    # the H8 tests call it only with subprocess.run replaced
+_rv7.run_h8 = lambda day=None: (False, "pressure test: the real H8 reader is never run here")
+ok(_rv7.run_h8.__code__.co_filename.endswith("pressure_test.py"),
+   "the writer tests never run the real H8 reader: it is replaced before any of them runs")
 # 17 Oct 2026 (final check, simulated verdict night): the writer tests below ran main() against the REAL hypothesis
 # files. The night the cloud writes H5e FINAL and H7, those files carry the marks, every dry run reads "already
 # recorded", five checks fail - and daily.yml, which runs this test before pushing a verdict, would refuse to push
@@ -741,6 +748,255 @@ finally:
     sys.argv, _rv7.run = _argv0, _fake_run
 ok("H5f not re-rendered" in _pv and "FINAL reading" in _pv and "H7, reading over" in _pv,
    "the writer's preview survives the frozen H5f script failing (H5f recorded) and still renders H5e and H7")
+
+# 11 Dec 2026: H8's path in the writer (its registration, item 9: the output "copied into Result verbatim: by a path in
+# tools/record_verdict.py, added and tested before 29 Jan 2027, that imports this reading, never retypes it"). Every
+# canned reading and refusal is printed by h8_quotes.window_main itself on synthetic fund-days, at the frozen rate and
+# the registered 200,000 draws, every outside source replaced (as tools/test_h8.py does): the real output's form, and
+# no OPRA file or window day is read. Revised the same day after Astra's review: whole-output checks, the refusals
+# generated rather than typed, the New York date, the order of the safeguards, and an exact copy. The writer runs in a
+# folder of its own: copies of the recorded H5 and H7 files (their marks present, so they are skipped), HANDOFF, and the
+# H8 file with its mark hidden (the pre-verdict state, whatever the date). Nothing real is written.
+_h8q = _rv7._h8q()
+def _h8_call(gaps, today=date(2027, 1, 30), drop=(), rate=0.0391, desc=("SPY", "GLD")):
+    """window_main on {fund: [gap per window day, None = no free snapshot]} (S1s = 20.0); `drop`: (fund, day) whose
+    OPRA file is missing; funds in `desc` also carry item 5's and item 7's inputs. -> (stdout, refusal or None)."""
+    wd_ = _h8q.window_days()
+    def day_(f_, g_):
+        x_ = {"S0s": 20.0 + g_, "S1s": 20.0}
+        if f_ in desc:
+            x_.update(Q=[(0.01, -0.02, 0.0)], MPs=20.0 + 0.6 * g_, MCs=20.0 + 0.4 * g_)
+        return x_
+    data_ = {f_: [(d_, day_(f_, g_)) for d_, g_ in zip(wd_, gs_) if g_ is not None] for f_, gs_ in gaps.items()}
+    folder_ = Path(_tf7.mkdtemp(prefix="h8w-"))
+    free_ = sorted((d_, f_) for f_, xs_ in data_.items() for d_, _ in xs_)
+    for d_, f_ in free_:
+        if (f_, d_) not in drop:
+            (folder_ / f"OPRA_{f_}_{d_}.csv").write_text("placeholder\n")
+    was_ = (_h8q.fund_days, _h8q.modelfree.risk_free, _h8q.ore.h8_days, _h8q.ore.DATA_DIR)
+    _h8q.fund_days = lambda sym, r, keep=None: list(data_.get(sym, ()))
+    _h8q.modelfree.risk_free, _h8q.ore.h8_days, _h8q.ore.DATA_DIR = (lambda: rate), (lambda: free_), folder_
+    b_, msg_ = _io3.StringIO(), None
+    try:
+        with _ctx3.redirect_stdout(b_):
+            _h8q.window_main(today=today)
+    except SystemExit as e_:
+        msg_ = str(e_)
+    finally:
+        _h8q.fund_days, _h8q.modelfree.risk_free, _h8q.ore.h8_days, _h8q.ore.DATA_DIR = was_
+    return b_.getvalue(), msg_
+import random as _rnd8
+_r8 = _rnd8.Random(8)
+_wd8 = _h8q.window_days()
+_n8 = len(_wd8)
+_g8 = {f_: [_r8.gauss(0.0, 0.02) for _ in range(_n8)] for f_ in _h8q.FUNDS}
+_g8["QQQ"] = [0.30 + _r8.gauss(0.0, 0.02) for _ in range(_n8)]          # outside the bound: no equivalence
+_g8["IWM"] = _g8["IWM"][:20] + [None] * (_n8 - 20)                       # 20 days: not measured, 17 days named
+try:
+    _o8 = _h8_call(_g8)[0]
+    _shut8 = _h8_call(_g8, today=date(2027, 1, 29))[1] or ""
+    _wait8 = _h8_call(_g8, drop={("SPY", _wd8[-1]), ("QQQ", _wd8[-1]), ("SPY", _wd8[-2])})[1] or ""
+    _empty8 = _h8_call({f_: [None] * _n8 for f_ in _h8q.FUNDS})[1] or ""
+    _rate8 = _h8_call(_g8, rate=0.0)[1] or ""
+except (Exception, SystemExit):                  # noqa: BLE001  a reading that fails leaves the H8 checks to FAIL
+    _o8 = _shut8 = _wait8 = _empty8 = _rate8 = ""
+_l8 = _o8.split("\n")
+_hd8 = _l8[2] if len(_l8) > 2 else ""
+_tdir8 = Path(_tf7.mkdtemp(prefix="rv8-"))
+def _h8_pre(t_):
+    """H8's registration as it stands before the reading, whatever the live file holds by then: its text up to Result,
+    an empty Result, no 'H8 read' note on its Status line (14 Dec 2026, Astra's follow-up: hiding only the mark left a
+    recorded block in place, so this test would have failed after the real recording)."""
+    head_ = re.sub(r" H8 read \d{1,2} \w{3} \d{4} \(see Result\)\.", "", t_.split("\n## Result\n", 1)[0])
+    return head_ + "\n## Result\n\n*(Filled in after the reading.)*\n"
+_was8 = (_rv7.H5, _rv7.H7, _rv7.H8, _rv7.HANDOFF, _rv7.run_h8, _rv7.ny_today)
+for _src8, _attr8 in ((R / "hypotheses" / _was8[0].name, "H5"), (R / "hypotheses" / _was8[1].name, "H7"),
+                      (_was8[2], "H8"), (R / "HANDOFF.md", "HANDOFF")):
+    _t8 = _src8.read_text()
+    (_tdir8 / _src8.name).write_text(_h8_pre(_t8) if _attr8 == "H8" else _t8)
+    setattr(_rv7, _attr8, _tdir8 / _src8.name)
+_h8_reg = _rv7.H8.read_text()
+_h8calls = []
+def _h8_run(state=True, text=None):
+    def f_(day=None):
+        _h8calls.append(1)
+        return state, (_o8 if text is None else text)
+    return f_
+def _h8_main(*flags, today=None, ny=None):
+    """main() with --today `today` (or none) and New York's date `ny` (when given); -> its output, or REFUSED/CRASH."""
+    sys.argv = ["record_verdict.py", *flags] + (["--today", today] if today else [])
+    if ny:
+        _rv7.ny_today = lambda: date.fromisoformat(ny)
+    b_ = _io3.StringIO()
+    try:
+        with _ctx3.redirect_stdout(b_):
+            _rv7.main()
+        return b_.getvalue()
+    except SystemExit as e_:
+        return f"REFUSED {e_}"
+    except Exception as e_:                       # noqa: BLE001  a crash reads as a FAIL of its check, never a pass
+        return f"CRASH {type(e_).__name__}: {e_}"
+    finally:
+        sys.argv, _rv7.ny_today = _argv0, _was8[5]
+def _h8_refuses(text, needle):
+    try:
+        _rv7.parse_h8(text)
+        return False
+    except SystemExit as e_:
+        return needle in str(e_)
+    except Exception:                             # noqa: BLE001  a crash reads as a FAIL of its check, never a pass
+        return False
+def _swap8(old, new, text=None):
+    t_ = _o8 if text is None else text
+    return t_.replace(old, new, 1) if old and old in t_ else "(fixture lacks the text this case changes)"
+try:
+    _hp8, _hl8 = _rv7.parse_h8(_o8)
+    _pin8 = _rv7.h8_pins(_h8_reg)
+    _blk8 = _rv7.block_h8(_o8, date(2027, 1, 30), _pin8)
+except (Exception, SystemExit) as _e8x:          # noqa: BLE001
+    _hp8, _hl8, _pin8, _blk8 = f"CRASH {_e8x}", {}, {}, ""
+_desc8 = [ln for ln in _l8 if ln.startswith("        bid / ask") or ln.startswith("        by side")]
+ok(_hd8.startswith("H8: 6 of 8 funds show equivalence") and "(7 measured)" in _hd8 and _hp8 == _hd8
+   and set(_hl8) == set(_h8q.FUNDS) and f"from {_h8q.H8_REPS:,} seeded draws" in _l8[0]
+   and any("median free - OPRA" in ln for ln in _desc8) and any("no at-the-money" in ln for ln in _desc8)
+   and any("puts first" in ln for ln in _desc8) and any("no fund-day" in ln for ln in _desc8)
+   and _blk8.startswith(_rv7.MARK_H8) and len(_pin8) == 2 and all(f"`{s_}  {p_}`" in _blk8 for p_, s_ in _pin8.items())
+   and "Databento" in _blk8,
+   "the writer accepts H8's reading as the reader prints it (registered draws, both forms of each descriptive line), "
+   "headline as printed, the two files pinned at registration")
+_spy8 = next((ln for ln in _l8 if ln.startswith("  SPY  ")), "")
+_hd8b = _hd8.replace("6 of 8", "5 of 8").replace("(7 measured)", "(6 measured)")
+_iwm8 = next((ln for ln in _l8 if ln.startswith("      not measured (")), "")
+_qqq8 = next((ln for ln in _l8 if ln.startswith("  QQQ  ")), "")
+_iwml8 = next((ln for ln in _l8 if ln.startswith("  IWM  ")), "")
+_dhead8 = "\nDescriptive readings over the same window fund-days"
+_cut8 = (_o8[:_o8.index(_dhead8)] + "\n\n" + _h8q.ore.ATTRIBUTION + "\n") if _dhead8 in _o8 else ""
+ok(_h8_refuses(_swap8("6 of 8", "7 of 8"), "headline")
+   and _h8_refuses(_swap8("(7 measured)", "(8 measured)"), "headline")
+   and _h8_refuses(_swap8(_hd8, "H8: 6 of 8 funds show equivalence within +/-0.20 points (7 measured).\n" + _hd8),
+                   "headline")
+   and _h8_refuses(_swap8(_spy8 + "\n", "", _swap8(_hd8, _hd8b)), "SPY")
+   and _h8_refuses(_swap8(_spy8, _spy8[:22] + "shows equivalence"), "SPY")
+   and _h8_refuses(_swap8(_qqq8, _qqq8.replace(f"37 of {_n8} days", f"38 of {_n8} days")), "QQQ")
+   and _h8_refuses(_swap8(_iwm8 + "\n", ""), "IWM")
+   and _h8_refuses(_swap8(_spy8, re.sub(r"p upper \d\.\d{6}", "p upper 0.900000", _spy8)), "SPY")
+   and _h8_refuses(_swap8(_spy8, _spy8.replace("  lag 8   ", "  lag 9   ")), "SPY")
+   and _h8_refuses(_swap8(_iwm8, _iwm8.replace("not measured (no free snapshot)", "not measured (made up)")), "IWM")
+   and _h8_refuses(_swap8(_iwml8, _iwml8.split(" days   ", 1)[0] + " days   "
+                          + _spy8.split(" days   ", 1)[-1].replace("  lag 8   ", f"  lag {_h8q.lag_for(20)}   "),
+                          _swap8(_hd8, _hd8.replace("6 of 8", "7 of 8").replace("(7 measured)", "(8 measured)"))), "IWM")
+   and _h8_refuses(_swap8("r = 3.910%", "r = 0.000%"), "not the frozen")
+   and _h8_refuses(_swap8(f"Window {_h8q.WINDOW[0]}", "Window 2026-12-01"), "first line")
+   and _h8_refuses(_swap8(f"from {_h8q.H8_REPS:,} seeded", "from 2,000 seeded"), "first line")
+   and _h8_refuses(_cut8, "descriptive")
+   and _h8_refuses(_o8.rstrip("\n").rsplit("\n", 1)[0] + "\n", "credit")
+   and _h8_refuses(_o8.rstrip("\n").rsplit("\n", 1)[0] + "\nDatabento\n", "credit")
+   and _h8_refuses(_o8 + "one line more\n", "credit") and _h8_refuses(_o8 + _o8, "headline"),
+   "the writer refuses an H8 reading whose headline disagrees with its funds' lines, or with a fund missing or "
+   "malformed, a day unaccounted for, the wrong rate, window or draws, or anything missing or extra after them")
+class _CP8:
+    def __init__(self, code, out="", err=""):
+        self.returncode, self.stdout, self.stderr = code, out, err
+_sp8, _seen8, _day8 = _rv7.subprocess.run, [], date(2027, 1, 30)
+def _run8(cp):
+    def fake_(*a_, **k_):
+        _seen8.append((a_, k_))
+        return cp
+    _rv7.subprocess.run = fake_
+    try:
+        return _h8_run_real(_day8)
+    except SystemExit as e_:
+        return ("REFUSED", str(e_))
+    except Exception as e_:                       # noqa: BLE001  a crash reads as a FAIL of its check, never a pass
+        return ("CRASH", str(e_))
+    finally:
+        _rv7.subprocess.run = _sp8
+_ok8 = _run8(_CP8(0, _o8))
+_call8 = _seen8[-1] if _seen8 else ((), {})
+ok(_ok8 == (True, _o8) and _call8[0][:1] == ([sys.executable, "tools/h8_quotes.py", "--window"],)
+   and _call8[1].get("cwd") == _rv7.ROOT and _call8[1].get("env", {}).get("FRED_KEY") == "use-cache"
+   and "is read only after it closes" in _shut8 and "waiting for 3 of" in _wait8
+   and _run8(_CP8(1, "", _shut8 + "\n"))[0] == "REFUSED" and _run8(_CP8(1, "", _wait8 + "\n")) == (False, _wait8)
+   and _run8(_CP8(1, "", _wait8)) [0] == "REFUSED"
+   and _run8(_CP8(1, "", _wait8.replace("waiting for 3 of", "waiting for 03 of") + "\n"))[0] == "REFUSED"
+   and _run8(_CP8(1, "", re.sub(r"\(([^()]*?), ([^(),]*)\);", lambda m_: f"({m_.group(2)}, {m_.group(1)});", _wait8, 1)
+                         + "\n"))[0] == "REFUSED"
+   and _run8(_CP8(1, "", _empty8 + "\n"))[0] == "REFUSED" and _run8(_CP8(1, "", _rate8 + "\n"))[0] == "REFUSED"
+   and _run8(_CP8(1, "x\n", _wait8 + "\n"))[0] == "REFUSED" and _run8(_CP8(1, " ", _wait8 + "\n"))[0] == "REFUSED"
+   and _run8(_CP8(2, "", _wait8 + "\n"))[0] == "REFUSED"
+   and _run8(_CP8(1, "", "Traceback (most recent call last):\n" + _wait8 + "\n"))[0] == "REFUSED"
+   and _run8(_CP8(1, "", _wait8.replace("waiting for 3 of", "waiting for 4 of") + "\n"))[0] == "REFUSED"
+   and _run8(_CP8(1, "", _wait8.replace(f"or on {_h8q.READ_BY}", "or on 2027-03-01") + "\n"))[0] == "REFUSED",
+   "the writer waits only when H8's reading itself declined to read anything (window open, files missing), exactly as "
+   "the reader says it; it runs the reader with --window, from the project, at the cached rate")
+_day8 = date(2027, 2, 12)
+_late8 = _run8(_CP8(1, "", _wait8 + "\n"))
+_day8 = date(2027, 1, 30)
+ok(_late8[0] == "REFUSED",
+   "the writer never waits on missing OPRA files from READ_BY, when the reader reads with what is in")
+_rv7.run_h8 = _h8_run()
+_pre8 = _h8_main("--dry-run", ny="2027-01-29")
+_n_pre8 = len(_h8calls)
+_utc8 = _h8_main("--dry-run", ny="2027-01-29")                 # 03:05 UTC on 30 Jan is still 29 Jan in New York
+_n_utc8 = len(_h8calls)
+_pv8 = _h8_main("--preview", ny="2027-01-29")
+_fut8 = _h8_main("--dry-run", today="2027-02-03", ny="2027-01-29")
+_n_pv8 = len(_h8calls)
+_due8 = _h8_main("--dry-run", ny="2027-01-30")
+_rv7.run_h8 = _h8_run(False, _wait8)
+_wt8 = _h8_main(ny="2027-01-30")
+_h8_after_wait = _rv7.H8.read_text()
+ok("H8: due 2027-01-30" in _pre8 and _n_pre8 == _n_utc8 == _n_pv8 == 0 and "DUE" in _due8 and "not --today" in _fut8
+   and _o8.rstrip("\n") in _due8 and "H8: not read - h8_quotes --window: waiting for 3 of" in _wt8
+   and _rv7.MARK_H8 not in _h8_after_wait,
+   "the writer leaves H8 alone before New York's 30 Jan, a preview included, renders it on a dry run from then, and "
+   "writes nothing while it waits")
+_rv7.run_h8 = _h8_run()
+_wr8 = _h8_main(today="2027-02-03", ny="2027-01-30")
+_h8_new, _ho8 = _rv7.H8.read_text(), _rv7.HANDOFF.read_text()
+_again8 = _h8_main(ny="2027-01-31")
+_res8 = _h8_new[_h8_new.find("\n## Result\n"):] if "\n## Result\n" in _h8_new else ""
+_fence8 = re.findall(r"\n```text\n(.*?)\n```\n", _res8, re.S)
+ok(_hd8 in _wr8 and _res8.count(_rv7.MARK_H8) == 1 and len(_fence8) == 1 and _o8.endswith("\n")
+   and not _o8.endswith("\n\n") and _fence8[0] + "\n" == _o8
+   and "*(Filled in after the reading.)*" in _res8 and "H8 read 30 Jan 2027 (see Result)." in _h8_new.split("\n## ")[0]
+   and f"| H8 | **read 30 Jan** | {_hd8} " in _ho8 and "H8: already recorded - skipped" in _again8
+   and _rv7.H8.read_text() == _h8_new,
+   "the writer records H8 once: its output exactly, in one block under Result, a note on its Status line and its "
+   "HANDOFF row")
+_rv7.H8.write_text(_h8_after_wait.replace(_pin8.get("tools/h8_quotes.py", "?"), "0" * 64))
+_h8calls.clear()
+_pinned8 = _h8_main("--dry-run", ny="2027-01-30")
+_pinned8w = _h8_main("--dry-run", ny="2027-01-20")
+ok(_pinned8.startswith("REFUSED") and "tools/h8_quotes.py" in _pinned8 and "pinned" in _pinned8
+   and _pinned8w.startswith("REFUSED") and not _h8calls,
+   "the writer refuses H8, before running anything, when a file that prints the reading no longer matches its "
+   "registered sha256")
+_rv7.H8.write_text(_h8_after_wait)
+_hand8 = _rv7.HANDOFF.read_text()
+_rv7.HANDOFF.write_text("\n".join(ln for ln in _hand8.split("\n") if not ln.startswith("| H8 |")))
+_h8calls.clear()
+_norow8 = _h8_main(ny="2027-01-30")
+_norow8_calls = len(_h8calls)
+_norow8_h8 = _rv7.H8.read_text()
+_rv7.HANDOFF.write_text(_hand8)
+_rv7.H8.write_text("")
+_noreg8 = _h8_main("--dry-run", ny="2027-01-20")
+_rv7.H8.write_text(_h8_after_wait)
+ok(_norow8.startswith("REFUSED") and "H8 row" in _norow8 and _rv7.MARK_H8 not in _norow8_h8 and _norow8_calls == 0
+   and _noreg8.startswith("REFUSED") and "missing or empty" in _noreg8,
+   "the writer refuses H8, writing nothing, when HANDOFF has no H8 row to replace or the registration is missing")
+_rv7.H8.write_text(_h8_new)
+_rv7.HANDOFF.write_text("\n".join("| H8 | registered, not yet read | (the row a half-done save leaves) |"
+                                  if ln.startswith("| H8 |") else ln for ln in _hand8.split("\n")))
+_half8 = _h8_main(ny="2027-01-31")
+_rv7.H8.write_text(_h8_after_wait.replace("\n## Result\n", "\n" + _rv7.MARK_H8 + "\n\n## Result\n", 1))
+_out8 = _h8_main(ny="2027-01-31")
+_rv7.H8.write_text(_h8_after_wait)
+_rv7.HANDOFF.write_text(_hand8)
+ok(_half8.startswith("REFUSED") and "does not say so" in _half8 and _out8.startswith("REFUSED") and "outside" in _out8,
+   "the writer refuses H8 when its file says recorded but HANDOFF's row does not, or its mark stands outside Result")
+_rv7.H5, _rv7.H7, _rv7.H8, _rv7.HANDOFF, _rv7.run_h8, _rv7.ny_today = _was8
 
 # 9 Oct 2026 (PROTOCOL.md): every hypothesis registered from 10 Oct carries the three sections the
 # full audit showed were missing in practice - instrument readiness, the measured noise floor, and the
@@ -1230,9 +1486,33 @@ def _readonly_manual(p_):
             # 9 Oct: `| tee` without pipefail reported a crashed H6 run as a success
             and ("| tee" not in p_.read_text() or "set -o pipefail" in p_.read_text()))
 _wfs = {p.name: p for p in (R / ".github/workflows").glob("*.yml")}
-ok(set(_wfs) - _ANALYSIS_WF == {"record.yml", "freshness.yml", "surface.yml", "health.yml", "guard.yml"}
+ok(set(_wfs) - _ANALYSIS_WF == {"record.yml", "freshness.yml", "surface.yml", "health.yml", "guard.yml", "lint.yml"}
    and all(_readonly_manual(_wfs[n]) for n in set(_wfs) & _ANALYSIS_WF),
    "no leftover TEMP workflows (analysis workflows are manual-only and read-only)")
+# 14 Dec 2026: lint.yml (Gabriel's "Linter in CI"): read-only, started by code pushes to main, pull requests and by hand,
+# never by the recorders' data commits; it installs the pyflakes tools/lint.py pins, runs the linter's own tests, then
+# the linter. And the linter's rule itself: a defect fails, a harmless kind warns, output it cannot read never passes.
+_lspec = _iu.spec_from_file_location("lint_pt", R / "tools/lint.py")
+_lint = _iu.module_from_spec(_lspec)
+_lspec.loader.exec_module(_lint)
+_li_txt = _wfs["lint.yml"].read_text() if "lint.yml" in _wfs else ""
+_li = (yaml.safe_load(_li_txt) or {}) if _li_txt else {}
+_li_on = _li.get(True) or {}
+_li_run = [str(st.get("run", "")) for st in ((_li.get("jobs") or {}).get("lint") or {}).get("steps", [])]
+_li_paths = ((_li_on.get("push") or {}).get("paths"), (_li_on.get("pull_request") or {}).get("paths"))
+ok(_li.get("permissions") == {"contents": "read"} and "git push" not in _li_txt and "git commit" not in _li_txt
+   and set(_li_on) == {"push", "pull_request", "workflow_dispatch"} and (_li_on.get("push") or {}).get("branches") == ["main"]
+   and _li_paths[0] == _li_paths[1] and _li_paths[0] is not None and "**.py" in _li_paths[0]
+   and not any("data" in x for x in _li_paths[0])
+   and _li_run[-3:] == [f"pip install pyflakes=={_lint.PYFLAKES}", "python tools/test_lint.py", "python tools/lint.py"],
+   "lint is read-only, runs on code pushes to main, pull requests and by hand (never a data commit), installs the "
+   "pyflakes tools/lint.py pins, and runs the linter's tests and then the linter")
+_ld, _lw, _lo = _lint.classify("a.py:1:1: undefined name 'x'\nb.py:2:3: invalid syntax\n    x = = 1\n        ^\n"
+                               "c.py:1:1: 'os' imported but unused\n")
+ok(len(_ld) == 2 and len(_lw) == 1 and not _lo and _lint.verdict(1, _ld, _lw, _lo) == 1
+   and _lint.verdict(1, [], _lw, []) == 0 and _lint.verdict(1, [], [], ["Traceback (most recent call last):"]) == 2,
+   "the linter fails on an undefined name or a syntax error, only warns on an unused import, and never passes output "
+   "it cannot read")
 # The recorders' guard (guard.yml, 15 Oct 2026) and who may send which alert level.
 _gy_txt = (R / ".github/workflows/guard.yml").read_text()
 _gy = yaml.safe_load(_gy_txt)
