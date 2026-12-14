@@ -5442,6 +5442,33 @@ Global Markets. Aggregates only.*
 - *Needs him:* the push of these changes (a full audit to N of N first, after 16:10 New York). After that push and
   after a day's private run has landed: the private `daily.yml` adds the H8 file to its `git add` list, and a run
   must land on or after New York's 30 Jan. The private push token expires 1 Feb (his renewal, by Fri 22 Jan).
+- *Pushed (14 Dec, 16:46 New York):* 807fb75, after the full audit read 447 of 447; the hook's lab check was skipped at
+  Gabriel's "do whatever is smartest, and fastest" (its read stalled on lab files macOS had moved to iCloud; a
+  parallel read is bringing them back; he will run the hook's lab check separately). GitHub's lint run on 807fb75: success.
+- *Reviewer switched to Astra 6.3* (his words: "make sure ur using astra 6.3 its smarter and cheaper"): `gpt-6.3-astra`
+  at Ultra. With his ChatGPT sign-in it needs Codex CLI 0.177.1+; 0.172.0 refused it, so the CLI was updated to 0.177.4.
+  The bridge and its test (seen failing first) name it; both stay local-only.
+- *Astra 6.3's review of 807fb75* (run `20261214T214814Z-z8rtmbg3`; status incomplete only because it saw diffs, not the
+  frozen reader): 6 HIGH, 12 MEDIUM, 1 LOW, none touching a registered number. Every HIGH checked against the code holds,
+  and each needs malformed reader output or hand-edited files: none can act before 30 Jan, when the writer first runs.
+  HIGH, all in `tools/record_verdict.py` unless named: (1) a successful reading naming a missing OPRA file before READ_BY
+  is accepted (parse_h8 gets no date); (2) a fund line with `NW se nan` or a `nan` mean still passes with "shows
+  equivalence"; (3) the recorded-state check takes any `| H8 | **read ` prefix anywhere in HANDOFF; (4) Result is not
+  bounded at the next heading, so a mark in a later section or a bare mark counts as recorded; (5) a pending H8 file with
+  HANDOFF's row already "read" lets the reader run again; (6) `tools/pressure_test.py`'s stub check passes any
+  replacement defined in that file, even one that calls the real reader. MEDIUM: H8 and HANDOFF are not written
+  atomically; the UTC test mocks `ny_today` itself; Result- and Status-only destination fixtures and a save-order
+  mutant are missing; the half-save test depends on the save test; `tools/lint.py` reads two merged diagnostics as one
+  warning; the lint workflow checks miss a `**` path, job-level write permission and `continue-on-error`;
+  lint-unread-passes removes two guards at once; `tools/paper_check.py` pools a row's numbers (H3a's 0.708 passes as
+  H3b's), accepts swapped answer claims and an empty answer, drops leading-dot, Unicode-minus and exponent forms,
+  resolves `H3zz` to H3, and skips an indented table row. LOW: writer-h8-mark-anywhere's name overstates what it breaks.
+- *Decided (Vega, under Gabriel's go-ahead; his to veto):* the fixes wait for the next session, done test first with
+  their mutants and a full audit, before H8's reading (Sat 30 Jan 2027). Rushed tonight with no audit, they would be the
+  kind of check that passes falsely (mistake 14). This note was pushed without a full audit at his word ("ur gonna skip
+  the audit"); it changes only this file.
+- *Next session, first:* the 19 findings above (the report is in `~/Documents/volrec-review-runs/out-63/`), then the
+  hook's lab check once the lab files are back.
 
 ### Prompt for the next session
 
