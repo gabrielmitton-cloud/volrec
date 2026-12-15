@@ -14,6 +14,10 @@ while read -r local_ref local_sha remote_ref remote_sha; do
 done
 [ "$pushing_main" = 1 ] || exit 0
 cd "$(git rev-parse --show-toplevel)" || exit 1
+# 14 Dec 2026 (Gabriel: "we need to cut some shit out"): the lab study is complete (14 Oct) and its 14 GB cannot
+# change, but re-reading it stalled pushes whenever macOS had moved files to iCloud (17 Nov, 22 Nov, 10 and 14 Dec).
+# A push skips it; VOLREC_LAB_CHECK=1 git push origin main runs it as before.
+[ "${VOLREC_LAB_CHECK:-0}" = 1 ] || { export VOLREC_LICENSED_DIR="$HOME/.volrec-lab-check-off"; echo "pre-push: lab check skipped (VOLREC_LAB_CHECK=1 runs it)"; }
 out=$("$PY" tools/pressure_test.py 2>&1); code=$?
 echo "$out" | grep -E "^RESULT" || { echo "pre-push: the pressure test CRASHED - push blocked"; echo "$out" | tail -8; exit 1; }
 if [ $code -ne 0 ]; then

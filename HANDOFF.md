@@ -5469,6 +5469,21 @@ Global Markets. Aggregates only.*
   the audit"); it changes only this file.
 - *Next session, first:* the 19 findings above (the report is in `~/Documents/volrec-review-runs/out-63/`), then the
   hook's lab check once the lab files are back.
+- *Three cuts (his words: "this shit is so heavy like we need to cut some shit out", then "whatever is best, hwatver u
+  would do" to the three proposed; decided by Gabriel, worded by Vega):*
+  1. *The push hook skips the lab check.* `tools/hooks/pre-push` points `VOLREC_LICENSED_DIR` at a missing folder
+     unless `VOLREC_LAB_CHECK=1`; `VOLREC_LAB_CHECK=1 git push origin main` runs it as before. The lab study is complete
+     (14 Oct) and its 14 GB cannot change; re-reading 9,418 files stalled pushes whenever macOS had moved them to iCloud
+     (17 Nov, 22 Nov, 10 and 14 Dec). The hook now takes 16 s (0 fail, 2 warn). Tonight 1,672 lab files were still in
+     iCloud only, with 14 GB free: the lab check waits for room on the disk (his to clear; nothing of his is deleted).
+  2. *The full audit only where it protects the record* (CLAUDE.md section 3, step 2): a push touching
+     `tools/pressure_test.py`, `tools/audit.py`, the verdict writer, a recorder, an estimator or a reader, or within 7
+     days of a verdict. Other files a mutant breaks: dry-apply every mutant, then `-k` their own mutants. Anything else:
+     the hook alone. The Monday auditor routine (AUDITOR.md) still runs the full audit each week.
+  3. *Astra reviews only for code that writes a verdict or computes a registered number* (CLAUDE.md's local section):
+     never docs, checks, tools or pages. 12 of tonight's 19 findings were in the linter, the paper check and test code.
+  CLAUDE.md stays under the reviewer's 32,000 bytes (31,994): the Vibe-Trading tool lists were summarised and the
+  TimesFM line repeating hard stop 6 removed. This push changed the hook (two mutants), so it went by the new step 2.
 
 ### Prompt for the next session
 
