@@ -88,8 +88,8 @@ Already public before this plan: daily.py's H5e table through 2 Nov, and H7's in
 ## Stated in advance, so the reading cannot be bent
 - **No test, no bar, no verdict.** About 16 days, strongly persistent, gives an n_eff of a few. This
   measures; it cannot confirm anything.
-- **The covered days are not a random sample.** They are the window's last stretch, when OVX rose (to
-  62.69 on 2 Nov in daily.py's table) and H5e's gaps were at their widest (wide-skip -4.23 on 28 Oct).
+- **The covered days are not a random sample.** They are the window's last stretch, when OVX rose and
+  H5e's gaps were at their widest *(24 Dec 2026: one day's close and one day's gap taken out)*.
   Results describe those days only.
 - **What it can say:** how far, and in which direction, OVX and GVZ moved after the snapshot on these
   days, and the size of the estimates' gap to the index at the same minute beside their registered gap.

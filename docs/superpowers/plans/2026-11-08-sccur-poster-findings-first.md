@@ -463,8 +463,8 @@ def check_svg(case, svg):
         case.assertTrue(lo >= -2 and hi <= w + 2, f"text {s!r} likely runs outside ({lo:.0f}..{hi:.0f} of {w:.0f})")
 
 
-ROWS = [("2026-09-14", 16.9, 17.1), ("2026-09-30", 15.9, 16.3), ("2026-10-01", 16.3, 16.4),
-        ("2026-10-30", 21.4, 19.4), ("2026-11-02", 20.6, 21.2), ("2026-11-11", 24.3, 28.2)]
+ROWS = [("2026-09-14", 20.4, 20.0), ("2026-09-30", 21.5, 21.0), ("2026-10-01", 21.7, 22.0),   # levels invented 24 Dec 2026
+        ("2026-10-30", 23.6, 23.0), ("2026-11-02", 23.8, 24.0), ("2026-11-11", 25.5, 25.0)]
 BANDS = [("±10%", 20, 3.97), ("±20%", 30, 1.31), ("±30%", 40, 0.59)]   # single funds' gaps removed 23 Dec 2026
 POINTS = [("Against Bloomberg, all far strikes (179)", 0.33, "0.33", False),
           ("Against the full market (OPRA), all far strikes (466)", 0.5, "0.500", False),

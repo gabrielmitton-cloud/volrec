@@ -86,11 +86,11 @@ print("\n=== guards added 28 Oct 2026 (outside review R1, R3, R4) ===")
 _prec = """--precise: per-day estimates and gaps printed to 6 decimals.
 
 risk-free (DGS1MO): 3.910%
-2026-10-27  GLD       22.091578   22.58    -0.488422   24d/31d  176
-2026-10-27  IWM       21.446475   20.84    +0.606475   24d/31d  152
+2026-10-27  GLD       19.511578   20.00    -0.488422   24d/31d  176
+2026-10-27  IWM       25.606475   25.00    +0.606475   24d/31d  152
 """
 check("R3: modelfree --precise rows parse at full precision (6 decimals)",
-      H.parse(_prec) == [("2026-10-27", "GLD", 22.58, -0.488422), ("2026-10-27", "IWM", 20.84, 0.606475)])
+      H.parse(_prec) == [("2026-10-27", "GLD", 20.0, -0.488422), ("2026-10-27", "IWM", 25.0, 0.606475)])
 # R4 through score() itself (Astra, 28 Oct): one testable pair whose per-underlying p is exactly 0.02675 and four
 # untestable ones. Scored against a family of five it must NOT be rejected; a family of one would reject it.
 _orig_describe = H.describe

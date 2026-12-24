@@ -1403,7 +1403,7 @@ class Recipe(unittest.TestCase):
         import charts
         readme = " ".join((ROOT / "README.md").read_text().split())
         (sd_calm, vol_calm, sd_wild, vol_wild), = re.findall(
-            r"about ([\d.]+) standard deviations on a (\d+)-vol name but only ([\d.]+) on (\d+)-vol", readme)
+            r"about ([\d.]+) standard deviations of a month's move at a volatility of (\d+), but only ([\d.]+) at (\d+)\.", readme)
         self.assertEqual((int(vol_calm), int(vol_wild)), (round(bp.CALM[1] * 100), round(bp.WILD[1] * 100)))
         self.assertEqual(f"{charts.band_sd(0.10, bp.CALM[1]):.1f}", sd_calm)
         self.assertEqual(f"{charts.band_sd(0.10, bp.WILD[1]):.1f}", sd_wild)

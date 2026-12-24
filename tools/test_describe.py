@@ -70,11 +70,11 @@ check("fewer than 3 days: no interval, said plainly", D.describe([1.0, 2.0])["en
 print("\n=== adapters read the registered readers' own printed rows ===")
 mf = """-- H5e: USO, wide strikes, zero bids SKIPPED, against OVX (registered 23 Sep; judged from 2026-09-23)
    date            OVX  registered     gap  wide skip     gap  counted
-   2026-09-22    51.89       50.89   -1.00      51.89   -0.00  no - in-sample, before registration
-   2026-09-23    53.24       53.40   +0.16      54.55   +1.31  yes
-   2026-09-24    54.45       53.47   -0.98      55.76   +1.31  yes
+   2026-09-22    40.00       39.00   -1.00      40.00   -0.00  no - in-sample, before registration
+   2026-09-23    41.00       41.16   +0.16      42.31   +1.31  yes
+   2026-09-24    42.00       41.02   -0.98      43.31   +1.31  yes
    2026-09-28   dropped - recorded after the close (23 Sep rule, applied 30 Sep)
-   2026-09-29    53.74       52.92   -0.82      54.01   +0.27  yes
+   2026-09-29    43.00       42.18   -0.82      43.27   +0.27  yes
    mean |gap| 0.96 against 0.5 (OVER); closer than registered on 1 of 3 days (NOT a majority)
 """
 days, gaps, closer = D.h5e_series(mf)
@@ -84,9 +84,9 @@ check("H5e: |gap| of the wide-skip estimate", gaps == [1.31, 1.31, 0.27])
 check("H5e: closer = |skip gap| < |registered gap| -> 0, 0, 1", closer == [0.0, 0.0, 1.0])
 check("H5e: the series' mean equals the tally modelfree prints (0.96)", abs(sum(gaps) / 3 - 0.963) < 0.01)
 h7 = """date       sym      free    OPRA   close  free-OPRA free-close  legs
-2026-10-09 USO     48.90   48.75   48.90      +0.15      +0.00  [7, 42]
+2026-10-09 USO     45.00   44.85   45.00      +0.15      +0.00  [7, 42]
 2026-10-09 GLD     21.10   21.00   21.30      +0.10      -0.20  [7, 42]
-2026-10-12 USO     48.10     n/a   48.52        n/a      -0.42  [4, 39]
+2026-10-12 USO     45.58     n/a   46.00        n/a      -0.42  [4, 39]
 2026-10-12 GLD     21.40   21.30     n/a      +0.10        n/a  [4, 39]
 """
 s = D.h7_series(h7)

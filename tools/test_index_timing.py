@@ -238,10 +238,10 @@ check("a seal that lists no day file reads nothing",
 print("\n=== H5e's days must be modelfree's own ===")
 block = ("risk-free (DGS1MO): 3.910%\n\n-- H5e: USO, wide strikes, zero bids SKIPPED, against OVX (registered 23 Sep; "
          "judged from 2026-09-23)\n   date            OVX  registered     gap  wide skip     gap  counted\n"
-         "   2026-11-02    62.69       60.10   -2.59      61.00   -1.69  yes\n"
+         "   2026-11-02    50.00       47.41   -2.59      48.31   -1.69  yes\n"
          "   2026-11-03    61.20       60.70   -0.50      61.00   -0.20  yes\n")
-mine = [{"day": "2026-11-02", "reading": "H5e registered", "E": 60.10, "C": 62.69},
-        {"day": "2026-11-02", "reading": "H5e skip-only", "E": 61.00, "C": 62.69},
+mine = [{"day": "2026-11-02", "reading": "H5e registered", "E": 47.41, "C": 50.0},
+        {"day": "2026-11-02", "reading": "H5e skip-only", "E": 48.31, "C": 50.0},
         {"day": "2026-11-03", "reading": "H5e registered", "E": 60.70, "C": 61.20},
         {"day": "2026-11-03", "reading": "H5e skip-only", "E": 61.00, "C": 61.20}]
 check("the same days and gaps agree", it.h5e_cross_check(mine, block) == [])

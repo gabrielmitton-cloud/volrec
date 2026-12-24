@@ -196,7 +196,7 @@ def coverage_curves(calm, wild, band=0.10, w=1300, h=306):
     """Two 30-day price-move curves on one scale with the same ±band of strikes shaded and its edges drawn; the
     wild curve's tails beyond the band (what a fixed band leaves out) filled orange. Both curves solid, each
     labelled on the plot beside it (no legend). A model, not market data.
-    calm, wild: (name, annual vol), e.g. ("S&P 500", 0.16), ("Crude oil", 0.59)."""
+    calm, wild: (name, annual vol), e.g. ("S&P 500", 0.16), ("Crude oil", 0.60)."""
     # Margins trimmed 14 Nov 2026 (the H5 caveat beside section 4's verdicts needed a line); the plot keeps 188 px.
     L, R, T, B, span = 20, 20, 62, 56, 0.5
     xs = [-span + i * 2 * span / 400 for i in range(401)]

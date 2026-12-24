@@ -5518,10 +5518,26 @@ Global Markets. Aggregates only.*
 - *The tests left their folders behind.* Found 24 Dec: this Mac's temporary folder held some 217,000 of this project's test
   folders. 189,492 were old and empty by then; the 27,383 of the last day held 4.2 GB of made-up files, on a disk 91% full.
   Each run of the pressure test left 64 folders, about 9 MB, so a full audit of the old kind left about 4 GB.
-  `tools/tidy.py` gives a program one folder and removes it at the end; seven test programs call it, `tools/test_tidy.py`
-  holds them to it, and their output is unchanged. The pressure test's own three (636 KB) stay until that file next changes:
-  it was under audit. The old folders are still there; clearing them is Gabriel's call
-  (`.codex-reviews/held/clear_leftovers.py` counts them, and removes only with `--go`).
+  `tools/tidy.py` gives a program one folder and removes it at the end; the pressure test and seven test programs call it,
+  `tools/test_tidy.py` holds them to it, and their output is unchanged. The Mac's restart that afternoon emptied the folder.
+- *The pressure test's memory:* 408 MB at its peak instead of 590 (887 on 23 Dec). `panel_health.rows_of` keeps each
+  repeated value of a recorded file once: the same rows, and the same output line for line.
+- *Real closes in made-up inputs.* Found 24 Dec, by comparing values instead of reading: 23 lines of four test programs, a
+  line of the timing draft and two rows of the November poster plan (there rounded to one decimal) held Cboe's closes beside
+  their dates, public since they were written. The levels are invented now; every check that reads them passes as before,
+  and the pressure test's output is the same line for line. `tools/close_scan.py` compares every tracked file but `data/`
+  and the registered `hypotheses/` with this Mac's git-ignored closes, in half a second, and names files and lines, never a
+  value. The pressure test runs it, so every push does; on GitHub it is skipped, because a chance match must not stop a
+  verdict. Two mutants prove it. What stays: git's history still holds the old lines (rewriting it stays a no, 18 Nov), and
+  H5e's gaps by day stand in the registered H5 file.
+- *The poster's example* followed the README's old one, a rounded index level of one day, and its own test failed once the
+  README said 60, as it should. The poster's code says 60 now; the poster shown on 21 Nov is in git before this date.
+- *A slip, recorded:* while fixing the poster plan a search printed three of its rounded VIX closes into this session's own
+  tool output. Nothing went into a commit, a packet or a message.
+- *The audit run twice.* The first full run (commit `bb6fdfa`, from 17:20 UTC) crawled for nearly two hours while the Mac
+  was short of memory (Roblox Studio held 3 GB of its 8), and left copy 480 of 482 half made, so it most likely died there.
+  Its output was in the scratchpad, which the restart at 22:10 UTC emptied: no result is claimed from it. The run that
+  counts was made on the final code; its output is kept in `.codex-reviews/held/audit_24dec.txt`.
 - *Ideas, for him to pick from; none is started* (the page: `.codex-reviews/held/ideas/`). First: a button that re-runs a public
   number in the visitor's own browser (tried 24 Dec: eight of eight funds equal to this Mac to the last digit); H8's ending
   written both ways and committed before 30 Jan; a third implementation by Gemini from H8's public text, on made-up quotes until

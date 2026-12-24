@@ -665,10 +665,10 @@ ok((_rv7.H7_DUE, _rv7.H7_MIN_DAYS, _rv7.H7_BAR_A, _rv7.H7_BAR_B) == ("2026-11-12
 # lacks its close or OPRA file, write at COMPLETE_BY naming what is missing, and the H5e final must be
 # cross-checked against modelfree's own tally (`--through 11 Nov`), as the first verdict was.
 import io as _io3, contextlib as _ctx3
-_first10 = [("2026-09-23", 53.24, 0.16, 1.31), ("2026-09-24", 54.45, -0.98, 1.31), ("2026-09-25", 55.09, 0.08, 0.88),
-            ("2026-09-29", 53.74, -0.82, 0.27), ("2026-09-30", 52.24, -0.05, 1.06), ("2026-10-01", 51.69, 0.21, 1.04),
-            ("2026-10-02", 51.00, 0.46, 1.19), ("2026-10-05", 48.65, 0.21, 1.02), ("2026-10-06", 48.79, -0.03, 0.84),
-            ("2026-10-07", 48.61, -0.69, 0.02)]          # the recorded first verdict's ten days
+_first10 = [("2026-09-23", 40.00, -0.69, 0.02), ("2026-09-24", 41.00, -0.03, 0.84), ("2026-09-25", 42.00, 0.21, 1.02),
+            ("2026-09-29", 43.00, 0.46, 1.19), ("2026-09-30", 44.00, 0.21, 1.04), ("2026-10-01", 45.00, -0.05, 1.06),
+            ("2026-10-02", 46.00, -0.82, 0.27), ("2026-10-05", 47.00, 0.08, 0.88), ("2026-10-06", 48.00, -0.98, 1.31),
+            ("2026-10-07", 49.00, 0.16, 1.31)]          # the first verdict's ten days: levels invented, its gaps in another order (24 Dec 2026)
 # 17 Oct 2026: the canned outputs copy the readers' REAL form (memory: fixtures must copy the real data) -
 # every expected trading day of the window, the summary computed from those rows rather than typed, the
 # risk-free line, and h7_reader's own verdict line. The writer now refuses anything less (verdict-code
@@ -1712,6 +1712,28 @@ try:
 except (OSError, _srm.Unrecognised) as _e:
     _oneday = [f"could not be read ({type(_e).__name__})"]
 ok(not _oneday, f"no public page or front document gives one day's index level or one fund's gap ({'; '.join(_oneday)[:200] or 'none does'})")
+# 24 Dec 2026: 23 lines of the tests' made-up inputs, and two drafts, still held real closes beside their dates. The check
+# above reads the public pages by their wording; tools/close_scan.py compares values, in every file. Its known answers run
+# everywhere. The files are read where the closes are (this Mac, never the repository) and never on GitHub: a chance match
+# there must not stop a verdict.
+try:
+    import close_scan as _csc
+    _cs = lambda text: [n for n, _ in _csc.beside_dates(text, {"OVX": {"2031-02-03": 77.77, "2031-02-04": 66.66}})]
+    _cs_sees = [_cs("2031-02-03  77.77"), _cs("it closed at 77.77 on 3 Feb"), _cs("February 3, 2031: 77.770"),
+                _cs("(2031-02-03,\n 77.77)"), _cs("2031-02-03 77.8")]
+    _cs_lets = [_cs("2031-02-04 77.77"), _cs("2031-02-03 77.78 177.77 77.7712"), _cs("2031-02-03\n77.8"), _cs("77.77"),
+                _cs("2031-02-03\n\n77.77"), _cs("### 77.8 Result, 3 February 2031")]
+    ok(_cs_sees == [[1], [1], [1], [2], [1]] and _cs_lets == [[]] * 6,
+       "the close scan sees a close beside its date (five ways) and lets another day's, a near miss, a bare number and a heading's pass")
+    _cs_c = {} if os.environ.get("GITHUB_ACTIONS") else _csc.closes_for(R)
+    if _cs_c:
+        _cs_n, _cs_hits = _csc.scan(R, _cs_c)
+        ok(_cs_n > 50 and not _cs_hits, f"no file prints one of Cboe's daily closes beside its date ({_cs_n} files read, closes "
+           f"to {_csc.newest(_cs_c)}; {'; '.join(_cs_hits)[:200] or 'none does'})")
+    else:
+        print("  SKIP  no file prints one of Cboe's daily closes beside its date (the closes are not on this machine)")
+except Exception as _e:
+    ok(False, f"the close scan runs ({type(_e).__name__}: {str(_e)[:80]})")
 _rmg = _srm.readme_gaps(R)
 ok(not _rmg, f"the README's results table is what the hypothesis files record ({'; '.join(_rmg)[:200] or 'it is'})")
 _tsr = subprocess.run([sys.executable, str(R / "tools/test_site_results.py")], capture_output=True, text=True)
@@ -3077,10 +3099,10 @@ ok((_rvm.H5F_MIN_DAYS, _rvm.H5E_MIN_DAYS, _rvm.H5E_BAR, _rvm.H5E_START, _rvm.H5E
    and _rvm.H5E_START == _mfm.H5E_START,
    "the verdict writer carries H5f's and H5e's registered minimums, bar and window")
 _h5e_txt = ("   risk-free (DGS1MO): 3.910%\n-- H5e: USO ...\n   date  OVX ...\n"
-            "   2026-09-22    51.89       50.89   -1.00      51.89   -0.00  no - in-sample, before registration\n"
-            "   2026-09-23    52.00       51.00   -1.00      52.30   +0.30  yes\n"
+            "   2026-09-22    60.00       59.00   -1.00      60.00   -0.00  no - in-sample, before registration\n"
+            "   2026-09-23    61.00       60.00   -1.00      61.30   +0.30  yes\n"
             "   2026-09-24      n/a  (no OVX close yet, or too thin)\n"
-            "   2026-09-25    52.00       51.00   -1.00      51.10   -0.90  yes\n")
+            "   2026-09-25    62.00       61.00   -1.00      61.10   -0.90  yes\n")
 _rows, _rf, _na = _rvm.parse_h5e(_h5e_txt)
 _sc = _rvm.h5e_score(_rows)
 ok(len(_rows) == 3 and _rf == "3.910" and _na == ["2026-09-24"] and _sc["n"] == 2
@@ -3091,11 +3113,12 @@ ok(len(_rows) == 3 and _rf == "3.910" and _na == ["2026-09-24"] and _sc["n"] == 
 # and modelfree's full-precision mean (printed 0.90) differ by rounding alone. The cross-check
 # must accept rounding, refuse a real disagreement, and refuse a mean that rounding puts on
 # both sides of the bar.
-_real = [("2026-09-23", 53.24, 0.16, 1.31, True), ("2026-09-24", 54.45, -0.98, 1.31, True),
-         ("2026-09-25", 55.09, 0.08, 0.88, True), ("2026-09-29", 53.74, -0.82, 0.27, True),
-         ("2026-09-30", 52.24, -0.05, 1.06, True), ("2026-10-01", 51.69, 0.21, 1.04, True),
-         ("2026-10-02", 51.00, 0.46, 1.19, True), ("2026-10-05", 48.65, 0.21, 1.02, True),
-         ("2026-10-06", 48.79, -0.03, 0.84, True), ("2026-10-07", 48.61, -0.69, 0.02, True)]
+# 24 Dec 2026: the levels here are invented and the gaps are in another order; only their mean and counts are read.
+_real = [("2026-09-23", 40.00, -0.69, 0.02, True), ("2026-09-24", 41.00, -0.03, 0.84, True),
+         ("2026-09-25", 42.00, 0.21, 1.02, True), ("2026-09-29", 43.00, 0.46, 1.19, True),
+         ("2026-09-30", 44.00, 0.21, 1.04, True), ("2026-10-01", 45.00, -0.05, 1.06, True),
+         ("2026-10-02", 46.00, -0.82, 0.27, True), ("2026-10-05", 47.00, 0.08, 0.88, True),
+         ("2026-10-06", 48.00, -0.98, 1.31, True), ("2026-10-07", 49.00, 0.16, 1.31, True)]
 _tally = "   mean |gap| {} against 0.5 (OVER); closer than registered on {} of 10 days (NOT a majority)\n"
 _s1 = _rvm.h5e_score(_real); _ok1 = _rvm.crosscheck(_tally.format("0.90", 2), _s1) is None and _s1["mae"] == 0.90
 _s2 = _rvm.h5e_score(_real); _bad2 = _rvm.crosscheck(_tally.format("0.95", 2), _s2)

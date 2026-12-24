@@ -289,14 +289,14 @@ class WeekdaySlot(unittest.TestCase):
 
 
 class Coverage(unittest.TestCase):
-    WANT = {"S&P 500 (volatility 16%)": "band sees 97% of moves", "Crude oil (volatility 59%)": "band sees 45% of moves"}
+    WANT = {"S&P 500 (volatility 16%)": "band sees 97% of moves", "Crude oil (volatility 60%)": "band sees 44% of moves"}
 
     def test_each_share_sits_under_its_own_market(self):
         # 18 Nov 2026 (Astra 2's poster review, #11): both percentages anywhere in the SVG passed with them swapped.
-        # 97% and 45% are the hand-worked shares of test_share_of_moves_inside_the_band.
-        s = charts.coverage_curves(("S&P 500", 0.16), ("Crude oil", 0.59))
+        # 97% and 44% are the hand-worked shares of test_share_of_moves_inside_the_band.
+        s = charts.coverage_curves(("S&P 500", 0.16), ("Crude oil", 0.60))
         coverage_bindings(self, s, self.WANT)
-        a, b = ">band sees 97% of moves<", ">band sees 45% of moves<"
+        a, b = ">band sees 97% of moves<", ">band sees 44% of moves<"
         swapped = s.replace(a, "\0").replace(b, a).replace("\0", b)
         self.assertNotEqual(swapped, s)
         with self.assertRaises(AssertionError):
@@ -304,16 +304,16 @@ class Coverage(unittest.TestCase):
 
     def test_band_in_standard_deviations(self):
         self.assertEqual(f"{charts.band_sd(0.10, 0.16):.1f}", "2.2")
-        self.assertEqual(f"{charts.band_sd(0.10, 0.59):.1f}", "0.6")
+        self.assertEqual(f"{charts.band_sd(0.10, 0.60):.1f}", "0.6")
 
     def test_share_of_moves_inside_the_band(self):
         self.assertEqual(f"{charts.band_coverage(0.10, 0.16):.0%}", "97%")
-        self.assertEqual(f"{charts.band_coverage(0.10, 0.59):.0%}", "45%")
+        self.assertEqual(f"{charts.band_coverage(0.10, 0.60):.0%}", "44%")
 
     def test_density_integrates_to_one_with_no_drift(self):
         step = 0.0005
         grid = [-0.9995 + i * step for i in range(int(4.0 / step))]
-        for vol in (0.16, 0.59):
+        for vol in (0.16, 0.60):
             mass = sum(charts.lognormal_pdf(r, vol) for r in grid) * step
             mean = sum(r * charts.lognormal_pdf(r, vol) for r in grid) * step
             inside = sum(charts.lognormal_pdf(r, vol) for r in grid if -0.10 <= r <= 0.10) * step
@@ -322,11 +322,11 @@ class Coverage(unittest.TestCase):
             self.assertAlmostEqual(inside, charts.band_coverage(0.10, vol), places=2)
 
     def test_chart(self):
-        s = charts.coverage_curves(("S&P 500", 0.16), ("Crude oil", 0.59))
+        s = charts.coverage_curves(("S&P 500", 0.16), ("Crude oil", 0.60))
         check_svg(self, s)
         # 14 Nov 2026 review: a bare "volatility 16" gave no unit; it is a percentage a year, as the VIX is.
-        for t in ("S&amp;P 500 (volatility 16%)", "Crude oil (volatility 59%)", "band sees 97% of moves",
-                  "band sees 45% of moves", "±10% strike band", "−40%", "+40%"):
+        for t in ("S&amp;P 500 (volatility 16%)", "Crude oil (volatility 60%)", "band sees 97% of moves",
+                  "band sees 44% of moves", "±10% strike band", "−40%", "+40%"):
             self.assertIn(t, s)
         self.assertNotRegex(s, r"volatility \d+\)")
         self.assertEqual(s.count('fill-opacity="0.3"'), 2)               # oil's two tails beyond the band

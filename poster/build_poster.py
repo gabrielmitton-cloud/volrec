@@ -93,9 +93,10 @@ BANDS = [("±10%", 20, 3.97), ("±20%", 30, 1.31), ("±30%", 40, 0.59)]
 # "To each side", not the README's "spans": charts.band_sd measures from the price to one edge; and each volatility
 # with its unit, a percentage a year, as the VIX is (14 Nov 2026 review). 18 Nov 2026 (Astra 2's review, HIGH): the
 # old ending made the model's illustration the cause of one day's gap, and printed one fund's gap on that day; the
-# sentence now says only what the model shows.
+# sentence now says only what the model shows. 24 Dec 2026: 60, a round example, as the README now has it. The poster shown
+# on 21 Nov had one day's index level there, rounded; that version is in git before this date.
 TRUNCATION_WHY = ("A ±10% band reaches about 2.2 standard deviations of a 30-day move to each side at volatility 16%, "
-                  "but only 0.6 for crude oil at volatility 59%, so it leaves out much of oil's likely range.")
+                  "but only 0.6 for crude oil at volatility 60%, so it leaves out much of oil's likely range.")
 
 # The right column, one track per feed: (all far strikes, only those both feeds bid). H5 file, Result (corrected
 # 17 Oct): H5a's pooled median, 0.33 of Bloomberg's spread over 179 wing contracts, and 0.67 on the 134 both feeds
@@ -112,9 +113,9 @@ QUOTE_FEEDS = [("Bloomberg (179 far options; 134 with a buy offer on both)", (0.
 QUOTE_BAR = 0.5
 # H5f-b 64 of 64 ("H5f, read 25 September 2026"); H5b 44 of 44 (Result, corrected 17 Oct).
 EMPTY_BIDS = ("64 of 64", "44 of 44")
-# The bell curves: TRUNCATION_WHY's 16-vol name and 59-vol crude oil (README.md, under the calibration table). A
+# The bell curves: TRUNCATION_WHY's volatilities of 16 and of 60 (README.md, under the calibration table). A
 # lognormal model, not market data; test_build_poster.py's Recipe test ties both numbers to the README itself.
-CALM, WILD = ("S&P 500", 0.16), ("Crude oil", 0.59)
+CALM, WILD = ("S&P 500", 0.16), ("Crude oil", 0.60)
 
 
 class Unrecognised(ValueError):
