@@ -85,7 +85,7 @@ GAPS["QQQ"] = [0.30 + rnd.gauss(0.0, 0.02) for _ in range(N)]            # outsi
 GAPS["IWM"] = GAPS["IWM"][:20] + [None] * (N - 20)                        # 20 days: not measured, the rest named
 TWO_GONE = {("SPY", DAYS[-1]), ("QQQ", DAYS[-1]), ("SPY", DAYS[-2])}
 GOOD = reading(GAPS)[0]
-LATE = reading(GAPS, today=READ_BY, drop=TWO_GONE)[0]                    # read at the deadline, two files never came
+LATE = reading(GAPS, today=READ_BY, drop={("IWM", DAYS[0]), ("IWM", DAYS[1])})[0]    # at the deadline, two files never came
 FLAT = reading(dict(GAPS, GLD=[0.01] * N))[0]                            # gaps that do not vary: no test
 HUGE = reading(dict(GAPS, GLD=[1e200 * (-1) ** i for i in range(N)]))[0]   # no valid standard error: no test
 SHUT = reading(GAPS, today=JAN29)[1] or ""

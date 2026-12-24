@@ -3276,7 +3276,7 @@ print("\n=== P. THE AUDITOR (tools/audit.py, AUDITOR.md) ===")
 # must not quietly retire the mutant that guards it.
 _aus = _iu.spec_from_file_location("auditmod", R / "tools/audit.py")
 _aum = _iu.module_from_spec(_aus); _aus.loader.exec_module(_aum)
-_ptsrc = (R / "tools/pressure_test.py").read_text()
+_ptsrc = "\n".join([(R / "tools/pressure_test.py").read_text(), *(_ln[6:] for _ln in _trl)])   # and the writer suite's lines
 _orphans = [m[0] for m in _aum.MUTANTS if m[3] not in _ptsrc]
 ok(len(_aum.MUTANTS) >= 20 and not _orphans,
    f"every auditor mutant names a check the pressure test still has ({len(_aum.MUTANTS)} mutants"
