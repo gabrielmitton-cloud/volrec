@@ -517,6 +517,11 @@ Bloomberg wing days (18, 22 and 23 Sep), seven symbol-expiry blocks, 169 wing co
 - The first verdict (the block above) was FAILS; this reading agrees.
 - The estimator is Andersen, Bondarenko & Gonzalez-Perez (2015)'s RX*, credited above; what is this project's is its application to a free retail-grade feed on USO.
 
+*Note beside the three blocks above, 23 Dec 2026 (Gabriel's decision of 18 Nov): the values they list day by day (H5f-c's per
+zero-bid day, H5e's skip-only gaps) were written by the frozen writer and stay as recorded, because a recorded block is never
+edited. Cboe's and Databento's terms are met by aggregates, so no later block and no public page lists a day's value. Data
+provided by Databento. Index closes: Cboe Global Markets.*
+
 **Companion readings, added 13 Nov 2026 beside the FINAL reading above, never in place of it.** Descriptive: no
 bar is re-tested and the verdict stands as written. The intervals are copied from the cloud workflow's companion
 step (13 Nov 2026, 03:28 UTC; `tools/describe.py` on the registered days; Newey-West, lag 7, fixed-b critical value

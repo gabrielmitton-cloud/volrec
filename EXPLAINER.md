@@ -116,12 +116,13 @@ Russell, gold, oil, and others.
 So there are two samples running **the same code**:
 
 - **Sample A**, 2016 to 2026. Cboe indices as the implied vol, ETF prices as the
-  realised vol. About **127 independent windows per pair**.
-- **Sample B**, the panel you collect yourself. About **six**.
+  realised vol. Up to **127 independent windows per pair**.
+- **Sample B**, the panel you collect yourself. About **one a month**: two after
+  40 trading days, three by 23 December 2026. *(Corrected 23 Dec 2026: it said six.)*
 
 **Sample A is not the discovery. It is the proof the machinery works.** The
 premium is already well documented there. If the code cannot find a known result
-on ten years of data, nothing it says about six observations is worth reading.
+on ten years of data, nothing it says about two or three is worth reading.
 
 **It worked.** The premium came out positive and statistically significant on
 **9 of 11** pairs. VIX against SPY: **+3.52 volatility points**, positive in 83%
@@ -186,7 +187,7 @@ every day recorded with one strike is a day that cannot be re-collected.
 1. Options are insurance, and this measures whether the insurance is overpriced.
 2. Implied vol is the forecast; realised vol is what happened; the premium is
    the gap.
-3. 4,400 rows are not 4,400 pieces of evidence. There are about six.
+3. 4,400 rows are not 4,400 pieces of evidence. There are about two.
 4. Sample A exists to prove the code works, not to make a discovery.
 5. Being honest about the small sample is the strongest thing about the project,
    not its weakness.

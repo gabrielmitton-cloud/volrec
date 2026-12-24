@@ -87,7 +87,7 @@ is bigger for stocks more sensitive to overall market volatility (their
 
 ## Part 4: The N problem (the heart of it)
 
-Your instinct: 109 tickers x 40 days = 4,400 data points. Reality: about SIX.
+Your instinct: 109 tickers x 40 days = 4,400 data points. Reality: about TWO.
 
 **Why tickers don't count as separate.** When the market drops, almost
 everything drops together. Your 109 Tuesday measurements aren't 109 independent
@@ -100,9 +100,11 @@ in both windows. Today's and tomorrow's measurements aren't independent
 experiments. "Serial correlation" / "overlapping windows."
 
 Together: ~40 trading days, each overlapping its neighbors, tickers moving as a
-pack, gives roughly SIX independent pieces of information by late October.
+pack, gives roughly TWO independent pieces of information by late October, and
+about six after six months. *(Corrected 23 Dec 2026: this lesson said six for 40
+days. The rule is one per 21 trading days, so six is what six months give.)*
 
-**Why six is dangerous.** Every statistical test assumes independence. Feed it
+**Why so few is dangerous.** Every statistical test assumes independence. Feed it
 4,400 correlated numbers as if independent and it becomes wildly overconfident,
 finding "significant" patterns in noise.
 
@@ -130,7 +132,7 @@ A signal-to-noise ratio. How many standard errors from zero.
 - t about 16: overwhelming, IF assumptions hold
 
 The catch, and it's your whole project: the denominator depends on how many
-INDEPENDENT observations you have. Claim 4,400 when you have 6 and you shrink the
+INDEPENDENT observations you have. Claim 4,400 when you have 2 and you shrink the
 denominator artificially and t explodes. A huge t on the wrong N is how you fool
 yourself.
 
@@ -153,7 +155,7 @@ Two samples, same code:
 
 - **Sample A:** VIX-family indices as implied vol, ETF prices for realized,
   2016-2026, ~127 independent windows per pair. Where you check the method works.
-- **Sample B:** your own panel, ~6 independent episodes. The actual study.
+- **Sample B:** your own panel, one more independent episode a month. The actual study.
 
 Why it's the strong move: the premium is ALREADY known in Sample A, it's in the
 textbooks. You're proving your exact code and estimators recover a known result
@@ -164,7 +166,7 @@ The sentence it buys:
 
 > "My method recovers the known premium on ten years of index history, 9 of 11
 > underlyings, VIX/SPY at t = 5.1. Here's what the same code finds on the two
-> months I collected myself, and here's exactly why six independent observations
+> months I collected myself, and here's exactly why two independent observations
 > means I'm not claiming more than a suggestive result."
 
 ---

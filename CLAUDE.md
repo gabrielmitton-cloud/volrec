@@ -279,8 +279,8 @@ the ones a careful model still makes.
    data (`tools/h7_reader.py`, `tools/record_verdict.py --preview`, `tools/describe.py` without
    `--count-only`, `tools/index_timing.py`) is a look. Rehearse on synthetic output in a scratch clone.
 7. **The obvious statistics.** A pooled t-test over all rows rejects a true null 64-93% of the time here;
-   comparing strikes within a day cancels the realised term; the live panel has about six independent
-   observations. Use the house methods (HANDOFF 4, `PROTOCOL.md` step 4): non-overlapping windows, tests
+   comparing strikes within a day cancels the realised term; the live panel has about three independent
+   months. Use the house methods (HANDOFF 4, `PROTOCOL.md` step 4): non-overlapping windows, tests
    clustered on date, Newey-West with fixed-b critical values, equivalence tests for agreement.
 8. **Claiming from memory.** The day-count gap and H5e's estimator were prior art; a recalled constant
    (2.14) was wrong (2.10, by simulation). Search the literature before saying "new"; take every number

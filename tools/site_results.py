@@ -40,7 +40,7 @@ and tools/volrec.css may import none and hide nothing beyond its four accepted r
 What a static check cannot see - how a browser finally renders the page - stays the look in a browser that
 CLAUDE.md asks for after every page change (section 8, item 6).
 
-  python tools/site_results.py            # write the passages into index.html (nothing else changes)
+  python tools/site_results.py            # write the passages into index.html and the README's results table (nothing else changes)
   python tools/site_results.py --check    # compare only, write nothing; exit 1 on any difference
 """
 import argparse
@@ -67,6 +67,8 @@ FILES = {"h3": BP.H3_FILE.relative_to(BP.ROOT).as_posix(), "h5e": BP.H5_FILE.rel
 LABEL = {"h3": "H3's reading of record", "h5e": "H5e's FINAL reading", "h7": "H7's reading",
          "timing": "the timing measurement's reading"}
 MARKERS = {"headline": ("<!-- results:headline -->", "<!-- /results:headline -->"),
+           "answer": ("<!-- results:answer -->", "<!-- /results:answer -->"),
+           "limits": ("<!-- results:limits -->", "<!-- /results:limits -->"),
            "h7note": ("<!-- results:h7note -->", "<!-- /results:h7note -->"),
            "ledger": ("/* results:ledger */", "/* /results:ledger */")}
 
@@ -443,7 +445,107 @@ def headline(rec):
     return (f"{html.escape(first, quote=False)} {html.escape(second, quote=False)} On the registered test, the "
             f"estimate built from free quotes missed Cboe's indices by a mean absolute {_m(h3['mae'])} volatility "
             f"points over {_m(h3['n'])} readings on {_m(h3['days'])} days, against a limit of {HS.H3A_BAR} written "
-            f"down before the data.")
+            f"down before the data"
+            # 23 Dec 2026: the pooled figure passes while a fund does not; the page's first lines now say which.
+            + "".join(f"; {NAME[f]} alone missed by {_m(h3['per'][f][0])}" for f in h3["over"]) + ".")
+
+
+SCALE = 0.7                    # volatility points across a whole bar of the answer's table
+CREDIT = ('Data provided by Databento (one-second index values, DBIX.CORE; OPRA consolidated NBBO). Index closes: Cboe '
+          'Global Markets. Derived aggregates only.')
+
+
+def answer(rec):
+    """The page's answer, before any argument (23 Dec 2026): how far Cboe's own rules land from Cboe's own index at one
+    minute, on the full market's quotes and on the free feed's, and how far the index then moves by its close. One
+    sample throughout, the timing reading's days. Its heading fits one outcome; any other is refused, never narrated."""
+    tm = rec["timing"]
+    r, funds = tm["r"], (("OVX", "Crude oil"), ("GVZ", "Gold"))
+    full, free = ([r[(f"H7 {feed} replica", ix)] for ix, _ in funds] for feed in ("OPRA", "free-feed"))
+    rows = (("Full-market quotes, same minute", "full", [v["aei"] for v in full]),
+            ("Free quotes, same minute", "free", [v["aei"] for v in free]),
+            ("The index itself, from the snapshot to its close", "cboe", [v["aic"] for v in full]))
+    oil, gold = (float(v) for v in rows[1][2])
+    if not (gold < 0.1 < oil and all(float(m) > float(q) for m, q in zip(rows[2][2], rows[1][2]))
+            and all(float(q) < float(f) for q, f in zip(rows[0][2], rows[1][2]))):
+        raise Unrecognised("the answer's heading says free quotes cost little on gold and more on oil, and that the index "
+                           "then moves further; the timing reading no longer gives that. Rewrite it before the page shows it.")
+    if any(float(v) > SCALE for _, _, vs in rows for v in vs):
+        raise Unrecognised(f"the answer's bars run from 0 to {SCALE} points; a figure is larger.")
+    span = f"{_day(tm['first'], '%B')} to {_day(tm['last'], '%B')} {tm['last'][:4]}"
+    cell = lambda v, c: f'<td><b>{v}</b><i class="{c}" style="width:{100 * float(v) / SCALE:.1f}%"></i></td>'   # noqa: E731
+    return ('\n  <figure class="fig answer" id="answer">\n    <div class="fig-frame">\n      <div class="fig-head"><h2 '
+            'class="fig-title">At the same minute, free data costs little on gold and more on oil. Then the index itself '
+            'moves further.</h2></div>\n      <div class="fig-body">\n        <table class="cost"><thead><tr><td></td>'
+            + "".join(f'<th scope="col">{name}, against {ix}</th>' for ix, name in funds) + "</tr></thead><tbody>\n"
+            + "".join(f'          <tr><th scope="row">{what}</th>{"".join(cell(v, c) for v in vs)}</tr>\n' for what, c, vs in rows)
+            + f'        </tbody></table>\n      </div>\n    </div>\n    <div class="src">Distance in volatility points, mean '
+            f'absolute, over the {tm["n"]} days from {span}, with each day rebuilt by Cboe\'s own rules. A description, read '
+            f'once, not a test. {CREDIT}</div>\n  </figure>\n  ')
+
+
+def limit_rows(rec):
+    """Every limit the project set in volatility points, with its reading (23 Dec 2026): (what, reading, limit, share).
+    Inside or over is a comparison, never a verdict: H7a needs both its rows. The page's chart and the README's table are
+    both drawn from these rows."""
+    h3, h7, a, b = rec["h3"], rec["h7"], BAR_A, BAR_B
+    rows = [("H3a. Free estimate against Cboe's closes, five funds together", h3["mae"], str(HS.H3A_BAR))]
+    rows += [(f"H3a. {NAME[f].capitalize()} alone", h3["per"][f][0], str(HS.H3A_BAR)) for f in h3["over"]]
+    rows += [("H7a. Gold, free quotes against full-market quotes", h7["gld"], a),
+             ("H7a. Crude oil, free quotes against full-market quotes", h7["uso"], a),
+             ("H7b. Gold, free quotes against GVZ's close", h7["gvz"], b),
+             ("H5e. Crude oil, empty bids skipped, against OVX's close", rec["h5e"]["mae"], f"{RV.H5E_BAR:.2f}")]
+    for what, v, bar in rows:
+        share = float(v) / float(bar)
+        if share == 1:
+            raise Unrecognised(f"{what}: {v} sits exactly on its limit of {bar}; the chart says inside or over.")
+        if share > 2:
+            raise Unrecognised(f"{what}: {v} is more than twice its limit of {bar}, off the chart.")
+    return [(what, v, bar, float(v) / float(bar)) for what, v, bar in rows]
+
+
+def limits(rec):
+    """The page's limits chart: a mark's place is the reading's share of its own limit, so one line down the middle is
+    every limit at once. The ledger below it says which hypotheses hold."""
+    out = []
+    for what, v, bar, share in limit_rows(rec):
+        side = ("ok", "inside") if share < 1 else ("fail", "over")
+        out.append(f'<tr><th scope="row">{what}</th><td class="trk"><i style="left:{50 * share:.1f}%"></i></td>'
+                   f'<td><b>{v}</b> of {bar}</td><td><span class="st" data-state="{side[0]}">{side[1]}</span></td></tr>')
+    return ('\n      <div class="fig-frame">\n        <div class="fig-head"><h3 class="fig-title">Every limit set in '
+            'volatility points, and where the reading landed</h3></div>\n        <div class="fig-body"><table class="score">'
+            '<thead><tr><td></td><th scope="col">the line is the limit</th><th scope="col">reading</th><th scope="col">side'
+            '</th></tr></thead><tbody>\n          ' + "\n          ".join(out) + '\n        </tbody></table></div>\n      '
+            f'</div>\n      <div class="src">Mean absolute gaps, volatility points. {CREDIT.replace("one-second index values, DBIX.CORE; ", "")}</div>\n      ')
+
+
+README_MARKS = ("<!-- results:readme -->", "<!-- /results:readme -->")
+
+
+def readme(rec):
+    """The README's results table (23 Dec 2026): the chart's rows in words."""
+    h3, h5, h7 = rec["h3"], rec["h5e"], rec["h7"]
+    return ("\n| Mean absolute gap, in volatility points | Reading | Limit | |\n|---|---|---|---|\n"
+            + "".join(f"| {what} | **{v}** | {bar} | {'inside' if share < 1 else 'over'} |\n" for what, v, bar, share in limit_rows(rec))
+            + f"\nEach limit was written down before the data that tests it. H3 covers {h3['n']} readings on {h3['days']} days, H7 "
+            f"{h7['uso_n']} days and H5e {h5['n']}, all to 11 November 2026. Every verdict, the failures included, is in "
+            f"[hypotheses/README.md](hypotheses/README.md).\n*Data provided by Databento (OPRA consolidated NBBO). Index closes: "
+            f"Cboe Global Markets. Derived aggregates only.*\n")
+
+
+def readme_gaps(root, rec=None):
+    """What is wrong with the README's table, as sentences; empty when it is what the records give."""
+    f = Path(root) / "README.md"
+    if not f.is_file():
+        return ["README.md is missing"]
+    t, (a, b) = f.read_bytes().decode("utf-8"), README_MARKS
+    if (t.count(a), t.count(b)) != (1, 1) or t.index(b) < t.index(a):
+        return ["README.md: its results table is not between one pair of markers"]
+    try:
+        want = readme(rec if rec is not None else record(root))
+    except Unrecognised as e:
+        return [f"README.md: the record: {e}"]
+    return [] if t[t.index(a) + len(a):t.index(b)] == want else ["README.md: its results table is not what the records give"]
 
 
 def ledger(rec):
@@ -497,7 +599,7 @@ def _narrated(h7):
 
 
 def h7note(rec):
-    """Two blocks for the OPRA section, beside (never replacing) the in-sample paragraph above them. Its words fit
+    """Two blocks for the OPRA section, beside (never replacing) the in-sample paragraph before them. Its words fit
     one outcome; any other is refused, never narrated in them (Astra, 13 Nov 2026: it said "gold holds, oil fails"
     whatever the record said)."""
     h7, tm = rec["h7"], rec["timing"]
@@ -513,26 +615,31 @@ def h7note(rec):
     h7_url, t_url = REPO + FILES["h7"], REPO + FILES["timing"]
     return (
         '\n    <div class="prose" style="margin-top:28px">\n'
-        f'      <p><b>Tested out of sample, H7 splits the two funds.</b> Added 13 November 2026, beside the paragraph '
-        f'above, which describes ten days examined before H7 was registered. H7 asked the same question of the days '
+        f'      <p><b>Tested out of sample, H7 splits the two funds.</b> Added 13 November 2026, beside the first ten '
+        f'days, which were examined before H7 was registered. H7 asked the same question of the days '
         f'after its registration, 9 October to 11 November, and was read once in wording fixed in advance. Gold '
         f'holds: the free and full-market rebuilds differ by {_m(h7["gld"])} points over {_m(h7["gld_n"])} days, '
         f'and the free rebuild sits {_m(h7["gvz"])} from GVZ\'s close (bars {BAR_A} and {BAR_B}). Oil does not: the '
         f'two rebuilds differ by {_m(h7["uso"])} over {_m(h7["uso_n"])} days, over the {BAR_A} bar, so H7a fails, '
-        f'and for oil the heading above did not survive its registered test. The registered reading uses every strike '
+        f'and for oil the first ten days\' heading did not survive its registered test.</p>\n'
+        '      <details class="tv"><summary>Which strikes the test used, and a companion reading</summary>\n'
+        f'      <p>The registered reading uses every strike '
         f'OPRA lists; the free file stops at ±{h7["edge"]}% of spot, and Cboe\'s rule walked past that edge on '
         f'{_m(h7["edge_k"])} of {_m(h7["edge_n"])} days for both funds. On the strikes both feeds carry, the '
-        f'comparison the paragraph above made, the rebuilds differ by {_m(h7["m_uso"])} for oil and '
+        f'comparison made on the first ten days, the rebuilds differ by {_m(h7["m_uso"])} for oil and '
         f'{_m(h7["m_gld"])} for gold. '
         f'That comparison is a companion reading, added on 17 October before any reading as a description beside '
-        f'the test, never in its place.</p>\n'
+        f'the test, never in its place.</p>\n      </details>\n'
         f'      <div class="src">Data provided by Databento (OPRA consolidated NBBO). Index closes: Cboe Global '
         f'Markets. Derived aggregates only: no OPRA quote or price is reproduced here, and none is stored in this '
         f'repository. <a href="{h7_url}">hypotheses/H7</a>, Result.</div>\n'
         '    </div>\n'
         '    <div class="prose" style="margin-top:28px">\n'
-        f'      <p><b>Then the index moves.</b> A descriptive measurement, registered on 6 November before either '
-        f'verdict and read once on 13 November 2026, split each gap at the snapshot minute. On the {_m(tm["n"])} '
+        f'      <p><b>Then the index moves.</b> The figures that open this page come from a descriptive measurement, '
+        f'registered on 6 November before either verdict and read once on 13 November 2026. It split each gap at the '
+        f'snapshot minute. The verdicts stand as registered: this describes their gaps and changes neither.</p>\n'
+        '      <details class="tv"><summary>The full split, and what it says about H5e</summary>\n'
+        f'      <p>On the {_m(tm["n"])} '
         f'days from {span} that the one-second index record covers, Cboe\'s method on OPRA\'s quotes sat a mean '
         f'absolute {_m(o["aei"])} points from OVX and {_m(g["aei"])} from GVZ at the snapshot minute; the free '
         f'feed\'s rebuild sat {_m(fo["aei"])} from OVX and {_m(fg["aei"])} from GVZ. Between the snapshot and the '
@@ -541,8 +648,7 @@ def h7note(rec):
         # is the opposite). Astra, 13 Nov 2026, caught the first wording ("averaging") reversing it.
         f'snapshot minus its close averaged {_m(o["ic"])} for OVX and {_m(g["ic"])} for GVZ. H5e\'s skip-only '
         f'estimate was already {_m(s["aei"])} points from OVX at its snapshot minute, and OVX then moved a mean '
-        f'absolute {_m(s["aic"])} before the close. The verdicts stand as registered: this describes their gaps and '
-        f'changes neither.</p>\n'
+        f'absolute {_m(s["aic"])} before the close.</p>\n      </details>\n'
         f'      <div class="src">Data provided by Databento (one-second index values, DBIX.CORE; OPRA consolidated '
         f'NBBO). Index closes: Cboe Global Markets. Derived aggregates only: no index value is shown here or stored '
         f'in this repository. <a href="{t_url}">hypotheses/timing</a>; <a href="https://osf.io/4mcgf">'
@@ -550,8 +656,39 @@ def h7note(rec):
         '    </div>\n    ')
 
 
+def ledger_gaps(page, files, h8_read=False):
+    """Registered claims the page's ledger leaves out, and H8's row once it is out of date, as sentences. H8 was
+    registered on 4 Dec 2026 and had no row until 23 Dec. `files`: the names in hypotheses/."""
+    rows = page[page.index(ROWS):] if ROWS in page else ""
+    out = [f"{f} has no row in the page's ledger" for f in sorted(files) if re.match(r"\d{4}-\d\d-\d\d-", f) and f not in rows]
+    if h8_read and re.search(r'\["H8", [^\n]*"Not yet read"', rows):
+        out.append("H8 is read, but its row still says 'Not yet read' (rewrite it and 'What comes next')")
+    return out
+
+
+CAL_ROW = re.compile(r"^\| \**\+/-\d+% x \d+\** \| \**\d+\.\d\d\** \| \**-?(\d+\.\d\d)\** \|", re.M)
+CAL_PAIR = re.compile(r"(\d+\.\d\d)\s+against\s+(\d+\.\d\d)")
+LEVEL_FORM = re.compile(r"\b[A-Z]{3}: \[\d{2}\.\d\d, \d{2}\.\d\d\]|\blevel: \d{2}\.\d\d\b|\b(?:VIX|VXN|RVX|OVX|GVZ) of \**\d{2}\.\d\d")
+
+
+def one_day_levels(h3, texts):
+    """Where a public text prints an index's level, or one fund's gap, from a single day (23 Dec 2026). Cboe approved
+    aggregate statistics (4 Nov), and Gabriel chose on 18 Nov to show the calibration day as five-fund averages only;
+    the registered table itself stays as recorded. The values are read from that table, so this file holds none, and
+    a finding names the place, never the value. `texts`: {name: text}."""
+    a = h3.find("## Calibration, 2026-09-11")
+    s = h3[a:h3.find("\n## ", a + 5)] if a >= 0 else ""
+    pairs, worst = CAL_PAIR.findall(s), CAL_ROW.findall(s)
+    if (len(pairs), len(worst)) != (5, 3):
+        raise Unrecognised(f"H3's calibration table: {len(pairs)} of 5 funds and {len(worst)} of 3 bands could be read")
+    rx = re.compile(r"(?<![\d.])(?:" + "|".join(re.escape(v) for v in sorted({v for p in pairs for v in p} | set(worst))) + r")(?!\d)")
+    return [f"{name} line {i}: an index level or one fund's gap from a single day" for name, t in texts.items()
+            for i, line in enumerate(t.splitlines(), 1) if rx.search(line) or LEVEL_FORM.search(line)]
+
+
 def render(rec):
-    return {"headline": headline(rec), "h7note": h7note(rec), "ledger": ledger(rec)}
+    return {"headline": headline(rec), "answer": answer(rec), "limits": limits(rec), "h7note": h7note(rec),
+            "ledger": ledger(rec)}
 
 
 # ---------------- the page ----------------
@@ -608,18 +745,21 @@ def check(page, root=ROOT, rec=None):
 # in a browser that CLAUDE.md asks for after every page change.
 VOID = frozenset("area base br col embed hr img input link meta param source track wbr".split())
 _TOP = (("html", (("lang", "en"),)), ("body", ()))
+LIMITS_BOX = ("div", (("class", "fig"), ("style", "grid-column:1/-1;margin-top:28px")))
 WHERE = {"headline": _TOP + (("main", (("class", "paper"),)), ("section", (("class", "masthead"),)), ("div", ()),
                              ("p", (("class", "dek"),))),
+         "answer": _TOP + (("main", (("class", "paper"),)),),
+         "limits": _TOP + (("main", (("class", "paper"),)), ("section", (("class", "section"),)), LIMITS_BOX),
          "h7note": _TOP + (("main", (("class", "paper"),)), ("section", (("class", "section"), ("id", "opra")))),
          "ledger": _TOP + (("script", ()),)}           # the elements around each passage, attributes and all
 # The sentence the H7 passage answers, as a reader meets it, and the elements around it, attributes and all.
-INSAMPLE_SAID = "Rebuilt with Cboe's own rules, the free feed is not the problem."
+INSAMPLE_SAID = "On the first ten days, rebuilt with Cboe's own rules, the free feed was not the problem."
 CONTEXT = WHERE["h7note"] + (("div", (("class", "prose"), ("style", "margin-top:28px"))), ("p", ()), ("b", ()))
 LEDGER_FN, LEDGER_CALL, ROWS = "function ledger() {", "\n  ledger();", "const rows = ["
 # The real page's ledger function, from its first line to its call, the generated passage cut out and its markers
-# kept, pinned 13 Nov 2026 after the ledger was looked at in a browser at 1280 and 375 px. Any change to the function
+# kept, pinned 13 Nov 2026 and again 23 Dec (H4's and H8's rows), each time after a look in a browser at 1280 and 375 px. Any change to the function
 # (its columns, its rows, an early return) changes it: look at the ledger again at both widths, then pin the new one.
-LEDGER_SHA256 = "1ef3b4e8d25f18351a5c83d3ab62a7596981a5ee6258b1ca92e23914dfc3a663"
+LEDGER_SHA256 = "9fd3d7530e1faa40606ebe53c09097e2fe2a8114eca7f9daf361fc98e46cd1c1"
 BIND = {"H3": "H3", "H5": "H5", "H7": "H7", "T": "timing"}   # each row's id -> the results it reads
 ROW = re.compile(r'\["(\w+)", "(?:[^"\\]|\\.)*", "[^"]*", RESULTS\.(\w+)\.st, \[?RESULTS\.(\w+)\.ev\b')
 _CLAIM = r"\bH(?:3[abc]?|5e|7[abc]?)\b%s{0,80}?\b(?:holds?|held|fails?|failed|pass(?:es|ed)?)\b"
@@ -632,6 +772,7 @@ ACCEPTED_HIDES = {
     "[hidden]": "lets the hidden attribute win over any display rule",
     ".rail-cells::-webkit-scrollbar": "the status rail's scrollbar",
     ".rail-brand span": "the rail's brand words, on phones",
+    ".rail-cell ~ .rail-cell": "the rail's later status cells, on phones, where they were cut mid-word (23 Dec 2026)",
     ".ledger thead": "the ledger's head row, on phones, where each row reads as a card",
 }
 HIDES = re.compile(r"\bdisplay\s*:\s*none\b|\bvisibility\s*:\s*(?:hidden|collapse)\b"
@@ -754,7 +895,7 @@ def _beside(w):
     if len(start) == 1 and len(said) == 1 and said[0][0] == CONTEXT and said[0][1] < start[0] and not any(
             said[0][1] < k < start[0] and depth <= len(WHERE["h7note"]) + 1 for k, depth in w.starts):
         return []
-    return ["h7note: the in-sample paragraph it answers (\"Rebuilt with Cboe's own rules ...\") is not right above it, "
+    return ["h7note: the in-sample paragraph it answers (\"On the first ten days, rebuilt with ...\") is not right above it, "
             "in its own block of the OPRA section, as built"]
 
 
@@ -830,16 +971,58 @@ def placement(page, css, pin=None):
     return out + _beside(w) + _claims_elsewhere(page, w) + css_hides(css)
 
 
+# ---------------- the files the pages share ----------------
+# 23 Dec 2026: the pages asked for volrec.css under a date typed by hand and for volrec.js with no version. GitHub Pages lets
+# a browser keep either for ten minutes, so a new page could run on an old script. Each is now asked for by its content.
+SHARED = {"index.html": "tools/", "tools/monitor.html": "", "tools/lab.html": ""}      # page -> its path to tools/
+
+
+def _keys(root):
+    return {n: hashlib.sha256((Path(root) / "tools" / n).read_bytes()).hexdigest()[:8] for n in ("volrec.css", "volrec.js")}
+
+
+def _asked(at, name):
+    return re.compile(rf'((?:href|src)="{re.escape(at + name)})(?:\?v=([\w.-]*))?"')
+
+
+def stale_keys(root=ROOT):
+    """Pages that do not ask for a shared file by the content it has, as sentences."""
+    out, keys = [], _keys(root)
+    for rel, at in SHARED.items():
+        page = (Path(root) / rel).read_text(encoding="utf-8")
+        for name, key in keys.items():
+            got = [m.group(2) for m in _asked(at, name).finditer(page)]
+            if got != [key]:
+                out.append(f"{rel} asks for {name} as {got or 'nothing'}, not once as {key}: run tools/site_results.py --keys")
+    return out
+
+
+def write_keys(root=ROOT):
+    keys = _keys(root)
+    for rel, at in SHARED.items():
+        f = Path(root) / rel
+        page = f.read_bytes().decode("utf-8")
+        for name, key in keys.items():
+            page = _asked(at, name).sub(rf'\g<1>?v={key}"', page)
+        f.write_bytes(page.encode("utf-8"))
+    return stale_keys(root)
+
+
 def main(argv=None, root=ROOT, pin=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--check", action="store_true", help="compare only; write nothing; exit 1 on any difference")
+    ap.add_argument("--keys", action="store_true", help="name volrec.css and volrec.js by their content on the three pages")
     a = ap.parse_args(argv)
+    if a.keys:
+        left = write_keys(root)
+        print("\n".join(left) or "the three pages name volrec.css and volrec.js by their content")
+        return 1 if left else 0
     f, sheet = Path(root) / "index.html", Path(root) / "tools/volrec.css"
     page = f.read_bytes().decode("utf-8")        # bytes: line endings stay exactly as they are
     misplaced = (placement(page, sheet.read_text(encoding="utf-8"), pin) if sheet.is_file() else
                  ["tools/volrec.css is missing: without the page's stylesheet nothing shows its passages unhidden"])
     if a.check:
-        problems = check(page, root) + misplaced
+        problems = check(page, root) + misplaced + readme_gaps(root)
         for p in problems:
             print(f"  MISMATCH  {p}")
         print("RESULT: " + (f"MISMATCH ({len(problems)})" if problems else
@@ -850,10 +1033,16 @@ def main(argv=None, root=ROOT, pin=None):
         print("REFUSED: the passages would not show as built - " + "; ".join(misplaced))
         return 1
     try:
-        new = apply(page, render(record(root)))
+        rec = record(root)
+        new = apply(page, render(rec))
     except Unrecognised as e:
         print(f"REFUSED: {e}")
         return 1
+    if readme_gaps(root, rec) == ["README.md: its results table is not what the records give"]:
+        front = Path(root) / "README.md"
+        t, (a, b) = front.read_bytes().decode("utf-8"), README_MARKS
+        front.write_bytes((t[:t.index(a) + len(a)] + readme(rec) + t[t.index(b):]).encode("utf-8"))
+        print("README.md: the results table written from the hypothesis files")
     if new == page:
         print("index.html: the results passages are already current")
     else:

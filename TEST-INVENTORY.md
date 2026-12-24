@@ -27,6 +27,7 @@ question.
 | H7a | confirmatory | hypotheses/2026-10-08-h7-free-feed-cboe-replica.md | FAILS (13 Nov): USO 0.316, GLD 0.034, bar 0.25 each | | |
 | H7b | confirmatory | same | holds (13 Nov): 0.172, bar 0.30 | | |
 | H7c | descriptive | same | descriptive, as registered: -0.244 over 24 days | - | - |
+| H8 | confirmatory | hypotheses/2026-12-04-h8-free-feed-vs-opra-quotes.md | not yet (window 7 Dec 2026 - 29 Jan 2027, read once after it) | | |
 | timing | descriptive (registered 6 Nov) | hypotheses/2026-11-06-index-timing.md | read once 13 Nov; describes H5e's and H7's gaps, no test | - | - |
 | H1a | validation (11 pairs, BH and BY inside) | hypotheses/2026-09-06-h1-vrp-long-sample.md | holds, 9 of 11 | | - |
 | H1b | validation | same | holds on the stated test, picture mixed | | - |
@@ -34,7 +35,7 @@ question.
 | H2a | side | hypotheses/2026-09-09-h2-variance-formulation.md | holds as recorded; NOT robust - clustered on date (28 Oct, run 40720872275) raw variance t 1.34, p 0.18; logs t 10.99 | | - |
 | H2b | side | same | not supported; on its registered statistic (per-pair autocorrelation, 28 Oct) the log form is lower on 3 of 11 | | - |
 | H2c | side | same | see file | | - |
-| H4a | side | hypotheses/2026-09-13-h4-hedged-gains-across-the-surface.md | not yet (strike 2 of 3) | | - |
+| H4a | side | hypotheses/2026-09-13-h4-hedged-gains-across-the-surface.md | not yet (strike 2 of 3); its date row is no test while runs overlap (23 Dec 2026) | | - |
 | H4b | side | same | not yet | | - |
 | H4c | side | same | not yet | | - |
 | H6a | side | hypotheses/2026-10-08-h6-implied-vol-vs-technical-levels.md | FAILS | | - |
@@ -66,3 +67,5 @@ rows (H5c, H7c), the 11 pairs inside H1a (already corrected there), and 5 explor
 Recount at write-up. Every "see file" cell is filled from the file at that time, not from memory.
 *13 Nov 2026:* one descriptive row added (the timing measurement, registered 6 Nov, read once 13 Nov); the counts
 above are otherwise unchanged.
+*23 Dec 2026:* one confirmatory row added (H8, registered 4 Dec, not read yet): 25 registered tests with a
+prediction, 13 of them confirmatory.

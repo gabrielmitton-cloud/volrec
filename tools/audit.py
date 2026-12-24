@@ -1822,8 +1822,8 @@ MUTANTS = [
      lambda w: _sub(w / "index.html", "    <!-- results:h7note -->", "    <template><!-- results:h7note -->"),
      "the page's results passages sit where they belong"),
     ("site-results-context-removed", "the in-sample paragraph the H7 passage answers is taken from above it",
-     lambda w: _sub(w / "index.html", "<b>Rebuilt with Cboe's own rules, the free feed is not the problem.</b>",
-                    "<b>Rebuilt with Cboe's own rules.</b>"),
+     lambda w: _sub(w / "index.html", "<b>On the first ten days, rebuilt with Cboe's own rules, the free feed was not the problem.</b>",
+                    "<b>On the first ten days, rebuilt with Cboe's own rules.</b>"),
      "the page's results passages sit where they belong"),
     ("site-results-contradiction", "an unmarked paragraph after the H7 passage says H7a holds",
      lambda w: _sub(w / "index.html", "<!-- /results:h7note -->",
@@ -1863,8 +1863,8 @@ MUTANTS = [
      lambda w: _sub(w / "index.html", "</head>", "<style>.dek { display: none }</style>\n</head>"),
      "the page's results passages sit where they belong"),
     ("site-results-context-hidden", "the in-sample paragraph's block is marked hidden, its words unchanged",
-     lambda w: _sub(w / "index.html", '      <div class="prose" style="margin-top:28px">\n      <p><b>Rebuilt',
-                    '      <div class="prose" style="margin-top:28px" hidden>\n      <p><b>Rebuilt'),
+     lambda w: _sub(w / "index.html", '      <div class="prose" style="margin-top:28px">\n      <p><b>On the first ten',
+                    '      <div class="prose" style="margin-top:28px" hidden>\n      <p><b>On the first ten'),
      "the page's results passages sit where they belong"),
     ("site-results-css-hides", "a rule in the site's stylesheet hides the results line",
      lambda w: _sub(w / "tools/volrec.css", "[hidden] { display: none !important; }",
@@ -1907,9 +1907,38 @@ MUTANTS = [
                     "    bad = []\n"),
      "the site-results generator's tests pass"),
 ]
+MUTANTS += [
+    # 23 Dec 2026: the pages' shared files by their content, the answer at the top, and the limits chart.
+    ("site-key-stale", "the front page asks for the script it was built with before the script changed",
+     lambda w: _resub(w / "index.html", r'volrec\.js\?v=\w+"', 'volrec.js?v=00000000"'),
+     "every page loads the shared stylesheet and runtime"),
+    ("site-answer-outgrown", "the answer's heading stays when the reading under it no longer says that",
+     lambda w: _sub(w / "tools/site_results.py", "    if not (gold < 0.1 < oil and all(", "    if False and not (gold < 0.1 < oil and all("),
+     "the site-results generator's tests pass"),
+    ("site-limit-side-swapped", "a reading over its limit is drawn as inside",
+     lambda w: _sub(w / "tools/site_results.py", '("ok", "inside") if share < 1 else ("fail", "over")', '("ok", "inside")'),
+     "the site-results generator's tests pass"),
+    ("site-day-level-shown", "the README gives one day's index level again (a made-up value)",
+     lambda w: _sub(w / "README.md", "## What is running now\n", "SPY's estimate against a VIX of 12.34.\n\n## What is running now\n"),
+     "no public page or front document gives one day's index level"),
+    ("site-readme-table-stale", "a figure in the README's results table is typed over by hand",
+     lambda w: _sub(w / "README.md", "five funds together | **0.708** |", "five funds together | **0.41** |"),
+     "the README's results table is what the hypothesis files record"),
+]
 # The pressure test runs the site's countdown in node; where node is missing that check is only a WARN, so
 # its mutant would be INCONCLUSIVE rather than KILLED. It runs wherever the check can.
 if shutil.which("node"):
+    MUTANTS += [
+        ("site-loads-whole-surface", "a page downloads the whole strike-surface file again",
+         lambda w: _sub(w / "tools/volrec.js", 'names.startsWith("date,symbol,") && n < 1e8', 'n < 0'),
+         "the site's loading code passes its tests"),
+        ("site-cut-day-shown", "the day the tail cut in half is shown as if it were whole",
+         lambda w: _sub(w / "tools/volrec.js", "rows: rows.filter(q => q.date !== days[0])", "rows"),
+         "the site's loading code passes its tests"),
+        ("site-unread-called-missing", "a download that failed is reported as a file that does not exist",
+         lambda w: _sub(w / "tools/volrec.js", 'if (top.status === 404) return', 'if (!top.ok) return'),
+         "the site's loading code passes its tests"),
+    ]
     MUTANTS.append(("site-countdown-ignores-holidays", "the site's countdown counts to a market holiday",
                     lambda w: _sub(w / "tools/volrec.js", " || V.HOLIDAYS.includes(iso)) continue;", ") continue;"),
                     "the site's countdown lands on the recorders' next real start"))

@@ -45,6 +45,8 @@ const health = s => V.health(atm, s, NOW).surface;
   const rows = d => V.parseCSV(d); const of = r => ({ rows: r, missing: false, error: null });
   out.stale = health(of(rows([HEAD, ...day("2026-12-16", SYMS, 3)].join("\n"))));
   out.partial = health(of(rows([HEAD, ...day("2026-12-23", SYMS.slice(1), 3)].join("\n"))));
+  const cal = JSON.parse(process.argv[2]), mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+  out.model = [0.1, 0.2, 0.3].map(b => mean(cal.map(l => Math.abs(V.truncVol(l / 100, b, V.T30, 1600) * 100 - l))));
   out.size = FILE.length; out.syms = SYMS.length; console.log(JSON.stringify(out)); })();
 """
 fails = 0
@@ -58,7 +60,13 @@ def check(what, good):
 
 if not NODE:
     sys.exit("test_site_js: Node was not found, so the site's code was NOT tested")
-p = subprocess.run([NODE, "-e", JS, str(ROOT / "tools/volrec.js")], capture_output=True, text=True, timeout=60)
+# The band figure's two lines (23 Dec 2026): five-fund averages on the page, the funds' own levels only in H3's registered table.
+h3 = (ROOT / "hypotheses/2026-09-12-h3-free-data-model-free.md").read_text(encoding="utf-8")
+cal = h3[h3.index("## Calibration, 2026-09-11"):]
+cal = cal[:cal.index("\n## ", 5)]
+levels = [float(b) for _, b in re.findall(r"(\d+\.\d\d)\s+against\s+(\d+\.\d\d)", cal)]
+means = re.findall(r"^\| \**\+/-\d+% x (\d+)\** \| \**(\d+\.\d\d)\** \|", cal, re.M)
+p = subprocess.run([NODE, "-e", JS, str(ROOT / "tools/volrec.js"), json.dumps(levels)], capture_output=True, text=True, timeout=60)
 if p.returncode or not p.stdout.strip():
     sys.exit("test_site_js: the site's code did not run\n" + p.stderr[-1500:])
 g = json.loads(p.stdout)
@@ -88,6 +96,10 @@ check("a surface older than the limit is stale, and one with an underlying absen
       g["stale"]["label"] == "stale" and g["partial"]["label"] == "partial" and "SPY" in g["partial"]["msg"])
 check("the at-the-money file is asked for by its own name and may be kept, so a second page does not download it again",
       all("?" not in a["url"] and a["cache"] == "no-cache" for a in g["atm"]) and g["atm"])
+drawn = re.findall(r"\{ b: 0\.\d0, strikes: (\d+), mean: (\d+\.\d\d), model: (\d+\.\d\d) \}", (ROOT / "index.html").read_text(encoding="utf-8"))
+check("the band figure's measured line is H3's registered table, band by band", len(means) == 3 and [d[:2] for d in drawn] == means)
+check("... and its model line is the site's own formula at the five funds' index levels, averaged",
+      len(levels) == 5 and [d[2] for d in drawn] == [f"{x:.2f}" for x in g["model"]])
 for page, rel in (("index.html", ""), ("tools/monitor.html", "../"), ("tools/lab.html", "../"), ("lab/report.py", "../")):
     t = (ROOT / page).read_text(encoding="utf-8")
     check(f"{page} reads the strike surface by its tail", f'V.loadTail("data/surface.csv", "{rel}")' in t and 'V.load("data/surface.csv"' not in t)

@@ -411,12 +411,7 @@ Anything before then is premature. The recorder needs no further changes.
   model-free (they integrate the whole strike surface, so they include the skew
   and tail premium), and on 4 Sep every matched pair sat above the ATM reading:
 
-  | ticker | ours (ATM) | Cboe | gap |
-  |---|---|---|---|
-  | QQQ | 16.11% | VXN 20.04 | +3.93 |
-  | IWM | 14.49% | RVX 18.30 | +3.81 |
-  | USO | 40.32% | OVX 44.96 | +4.64 |
-  | GLD | 24.56% | GVZ 26.63 | +2.07 |
+  *(The four funds' levels stood here until 23 Dec 2026; removed under licensing plan A: aggregates only.)*
 
   Mean gap +3.61 vol points, correct sign on all four. Say this in the write-up:
   the ATM reading understates a model-free variance measure by roughly 2-5 vol
@@ -1499,7 +1494,7 @@ the record of the decision as it stood before it was made.
 
 `modelfree.py` was run on accumulated data for the first time since calibration.
 H3a is passing at a mean absolute gap of 0.75 against a threshold of 1.0, and
-**USO alone contributes 78% of the error**, worsening from -1.84 to -3.56.
+**USO alone contributes 78% of the error**, worsening between the two days (values removed 23 Dec 2026).
 
 The cause is measured, not guessed: the fixed +/-30% band covers **11.0 sigmas on
 SPY and 2.0 on USO**. See H3, "The series so far".
@@ -2898,7 +2893,7 @@ fixed, none of which moves a registered verdict. Each has a known-answer check a
   fallback; email to Marc drafted 21 Oct. The 30 Oct Goukasian reminder (`trig_018gPmAWkwUPGK94zuWNmjJw`)
   disabled. (3) **Cboe follow-up sent** (19-21 Oct; the 14 Oct draft, its index list pointed back to the
   original eleven). Still no answer; fallback stays FRED's reprints. (4) **Prof. Scott Baier** (Clemson,
-  economics; sbaier@g.clemson.edu) emailed 21 Oct (sent). Gabriel met him at Vanderbilt's Economics for Leaders;
+  economics) emailed 21 Oct (sent). Gabriel met him at Vanderbilt's Economics for Leaders;
   he had offered letters of recommendation. Asked to read a summary or the February draft as an outside reader
   ("where an economist would push back") and, later, a letter. His role: design and inference review, not the
   options math; he may see public material and aggregates only, never licensed raw files. If he replies, send
@@ -3935,8 +3930,8 @@ fixed, none of which moves a registered verdict. Each has a known-answer check a
   each day's gap as a bar; Astra's 8 Nov review read those dated gaps as per-day data (HIGH), so each panel is
   now a histogram. Page tests fail if an index value or a day reaches the page, and `charts.gap_histogram`
   refuses dated rows. The pitch quotes the request ("Why does the chart count days instead of drawing the
-  VIX?"). Two older exceptions are put to Gabriel, not changed: the calibration day's level (11 Sep: SPY 15.83
-  against a VIX of 15.84) and worst single-pair gaps, in section 5's caption and public in the README and site
+  VIX?"). Two older exceptions are put to Gabriel, not changed: the calibration day's level (11 Sep: SPY's estimate beside the VIX;
+  levels removed 23 Dec 2026) and worst single-pair gaps, in section 5's caption and public in the README and site
   since September; and the H5 file's line 488, written by the frozen writer on 8 Oct, which lists each counted
   day's gap to OVX (H5e's final block, about 12 Nov, will add the same line).
 - *Three independent reviews of the rendered poster (8 Nov; Claude agents: design, the claims against the
@@ -4032,7 +4027,7 @@ fixed, none of which moves a registered verdict. Each has a known-answer check a
    point or more, on average." (H3's verdict there is H3a's, so the line states only that failure and claims no
    quotes-versus-method split). Both render on one line and pass the page check.
 2. *Cboe:* the poster now prints no index level. Section 5's caption gives the calibration day as a difference,
-   "SPY's estimate read 0.01 points under the VIX" (the H3 file's -0.01), not "15.83 against a VIX of 15.84";
+   "SPY's estimate read 0.01 points under the VIX" (the H3 file's -0.01), not the two levels (removed here 23 Dec 2026);
    the credit line ends "Derived figures only."; a page test fails if any of that day's ten levels (five
    estimates, five indices) reaches the page. Kept as they are: the worst-pair gaps (differences, the approval's
    own example); the bell curves' 16 and 59 (whole-point inputs to a curve labelled a simple model); the frozen
@@ -5484,6 +5479,25 @@ Global Markets. Aggregates only.*
      never docs, checks, tools or pages. 12 of tonight's 19 findings were in the linter, the paper check and test code.
   CLAUDE.md stays under the reviewer's 32,000 bytes (31,994): the Vibe-Trading tool lists were summarised and the
   TimesFM line repeating hard stop 6 removed. This push changed the hook (two mutants), so it went by the new step 2.
+
+**Thu 24 Dec 2026 (UTC) - the whole-project review: part done, on a local branch, nothing pushed**
+
+- *Gabriel (23 Dec):* "review everything i have done, improve, add or subtract if neccesary, everything from code, to design,
+  to security", then ideas, leaning on Astra 6.3, and whether to connect Gemini. The session's usage limit stopped it here.
+- *Where it is:* branch `review-23dec`, kept as `.codex-reviews/held/review-23dec.bundle`. The full audit has NOT run on it.
+- *Done, tests first:* the verdict writer's H8 part; a check that no public file is an orphan; pages read only the tail of the
+  surface file; the front page opens with its answer, shows every limit and lists H8; the README leads with the question and
+  a results table generated from the hypothesis files; shared files are named by their content.
+- *H4:* its date row is no test while runs overlap. Simulated on the real run calendar (`tools/h4_overlap.py`: 20,268 runs,
+  67 start dates) it rejects a true null 37.4, 49.2 and 50.3% of the time as the common share goes 0, 0.3, 0.6. No H4 number
+  moves. Gemini, asked blind on public text, found the same cause, and that the volume contrast needs contracts that move alike.
+- *Licensing plan A* (his choice of 18 Nov, due the week of 23 Nov) had not been done. The page, README and paper now give
+  five-fund averages only, notes stand beside the registered blocks in H3's and H5's files, and a check holds it.
+- *Corrected:* "about six independent episodes" was six months' worth (three by 23 Dec); "127 windows per pair" is up to 127;
+  the 14 Dec review had 20 findings, not 19; the plan for the surface file's size limit was already here (30 Oct entry).
+- *My slip:* two commands printed the 11 September levels into this session's own output. None went into a packet or a message.
+- *Left:* Astra 6.3's reviews; the recorders page he was promised on 18 Nov; the ideas; names of people in this file; the
+  friend's document (its finding count); surface.py's docstring (his yes); then every suite, the full audit, and his yes to push.
 
 ### Prompt for the next session
 

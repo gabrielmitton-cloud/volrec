@@ -231,14 +231,21 @@ PAGE = """<!doctype html>
       <p class="dek">Lead sentence. <!-- results:headline -->old line<!-- /results:headline --></p>
     </div>
   </section>
+  <!-- results:answer -->old answer<!-- /results:answer -->
 
   <section class="section" id="opra">
     <h2>Checked against the consolidated feed, at the same minute</h2>
       <div class="prose" style="margin-top:28px">
-      <p><b>Rebuilt with Cboe's own rules, the free feed is not the problem.</b> Ten days, in sample.</p>
+      <p><b>On the first ten days, rebuilt with Cboe's own rules, the free feed was not the problem.</b> Ten days, in sample.</p>
       <div class="src">Data provided by Databento (OPRA consolidated NBBO). Derived aggregates only.</div>
     </div>
     <!-- results:h7note -->old note<!-- /results:h7note -->
+  </section>
+
+  <section class="section">
+    <h2>Written down before the data arrived</h2>
+    <div class="fig" style="grid-column:1/-1;margin-top:28px"><!-- results:limits -->old limits<!-- /results:limits --></div>
+    <table class="ledger" id="ledger"></table>
   </section>
 
 </main>
@@ -293,11 +300,15 @@ def make_root(d, **over):
     """A temporary checkout: the four records, the page and its stylesheet, each overridable (css=None: none)."""
     root = Path(d)
     texts = {"h3": H3, "h5e": H5, "h7": H7, "timing": TIMING}
-    texts.update({k: v for k, v in over.items() if k not in ("page", "css")})
+    texts.update({k: v for k, v in over.items() if k not in ("page", "css", "readme")})
     for k, rel in SR.FILES.items():
         (root / rel).parent.mkdir(parents=True, exist_ok=True)
         (root / rel).write_text(texts[k], encoding="utf-8")
     (root / "index.html").write_text(over.get("page", PAGE), encoding="utf-8")
+    front = over.get("readme", README_)
+    (root / "README.md").unlink(missing_ok=True)
+    if front is not None:
+        (root / "README.md").write_text(front, encoding="utf-8")
     css = root / "tools/volrec.css"
     css.parent.mkdir(parents=True, exist_ok=True)
     if over.get("css", CSS) is None:
@@ -560,6 +571,8 @@ check("timing: two readings at one snapshot minute giving OVX two moves (-0.066 
 H5E = {"verdict": "FAILS", "mae": "0.91", "closer": "26", "n": "35"}     # H5's FINAL block, read by hand
 rec = {"h3": h3, "h5e": H5E, "h7": h7, "timing": tm}
 ok_rec = all(rec.values())
+_marks = getattr(SR, "README_MARKS", ("<!-- a -->", "<!-- b -->"))
+README_ = "# volrec\n\n" + _marks[0] + ((got(lambda: SR.readme(rec)) if hasattr(SR, "readme") else None) or "\n") + _marks[1] + "\n"
 p = SR.render(rec) if ok_rec else {}
 # 19 Nov 2026 (Gabriel's choice, preview first): the site prints the poster's plain words, so the poster's QR code
 # lands on the same sentence; the decided claim is unchanged ("Widen the strikes" read as an instruction, which H3
@@ -569,7 +582,10 @@ check("the headline: the poster's rule (H7 fails, H3 holds) in the poster's prin
       p.get("headline") == "With a wide range of strike prices, free data averaged within 1 point of Cboe's index. On the "
       "registered test, the estimate built from free quotes missed Cboe's indices by a mean absolute "
       '<span class="m">0.708</span> volatility points over <span class="m">205</span> readings on '
-      '<span class="m">41</span> days, against a limit of 1.0 written down before the data.')
+      '<span class="m">41</span> days, against a limit of 1.0 written down before the data; crude oil alone missed by '
+      '<span class="m">1.767</span>.')
+check("a fund over the limit is named in the headline; with none over it, none is",
+      ok_rec and SR.headline(dict(rec, h3=dict(h3, over=[]))).endswith("written down before the data."))
 check("the headline follows the record, never a typed figure (H3a's 0.708 recorded as 0.555)",
       ok_rec and '<span class="m">0.555</span>' in SR.render(dict(rec, h3=SR.h3_record(mut(H3, "0.708", "0.555"))))["headline"])
 check("the headline if H7 had held: the poster's first headline",
@@ -683,17 +699,76 @@ check("the signed figures are the index at the snapshot minus its close, -0.066 
 check("each of its two blocks credits Databento and Cboe, and says it shows aggregates only",
       note.count('<div class="src">Data provided by Databento') == 2 and note.count("Cboe Global Markets") == 2
       and note.count("Derived aggregates only") == 2)
+# 23 Dec 2026: the detail folds, never a verdict, a bar that was missed or the sentence that says what stands.
+_folds = re.findall(r'<details class="tv"><summary>(.*?)</summary>(.*?)</details>', note, re.S)
+_open = re.sub(r"<details.*?</details>", "", note, flags=re.S)
+check("H7's verdicts, both bars and the oil heading's failure stay in view; the companion reading is what folds",
+      len(_folds) == 2 and all(x in _open for x in (M("0.034"), M("0.172"), M("0.316"), "so H7a fails",
+                                                    "did not survive its registered test"))
+      and M("0.132") not in _open and M("0.132") in _folds[0][1] and "companion reading" in _folds[0][1])
+check("the timing passage says the figures that open the page are its own, and keeps what it changes in view",
+      "open this page" in _open and "The verdicts stand as registered" in _open and M("-0.066") in _folds[1][1])
+check("neither passage points above or below: on a wide screen the paragraphs stand side by side",
+      not re.search(r"\b(?:above|below)\b", note))
 check("it says the companion stands beside the test and that both verdicts stand, and it is dated",
       "never in its place" in note and "The verdicts stand as registered" in note
       and "Added 13 November 2026" in note and "read once on 13 November 2026" in note)
 check("its days come from the record (21 October to 11 November 2026)", "21 October to 11 November 2026" in note)
+
+# 23 Dec 2026: the page opens with its answer and shows every limit in volatility points beside its reading. Each figure
+# is typed here by hand from the records: the timing reading (13 Nov), H3a, H5e's FINAL block and H7.
+ans, lim = p.get("answer", ""), p.get("limits", "")
+CELL = re.compile(r'<td><b>([\d.]+)</b><i class="(\w+)" style="width:([\d.]+)%"></i></td>')
+_rows = {re.sub(r"<[^>]+>", "", h): CELL.findall(r) for h, r in re.findall(r"<tr><th scope=\"row\">(.*?)</th>(.*?)</tr>", ans, re.S)}
+check("the answer's columns are crude oil against OVX, then gold against GVZ",
+      re.findall(r'<th scope="col">(.*?)</th>', ans) == ["Crude oil, against OVX", "Gold, against GVZ"])
+check("the answer gives each distance under its fund: full-market quotes, free quotes, then the index's own move",
+      [[c[0] for c in _rows.get(k, [])] for k in ("Full-market quotes, same minute", "Free quotes, same minute",
+       "The index itself, from the snapshot to its close")] == [["0.021", "0.010"], ["0.369", "0.037"], ["0.630", "0.207"]])
+check("each bar is its own figure on one scale from 0 to 0.7 points, in its source's colour",
+      len(_rows) == 3 and all(w == f"{100 * float(v) / 0.7:.1f}" for r in _rows.values() for v, _, w in r)
+      and [r[0][1] for r in _rows.values()] == ["full", "free", "cboe"])
+check("the answer says what it measures, over which days, that it is a description, and whose data it is",
+      all(x in ans for x in ("16 days from 21 October to 11 November 2026", "mean absolute", "read once", "description",
+                             "Data provided by Databento", "Cboe Global Markets", "Derived aggregates only")))
+check("its heading is refused where the record no longer says it (gold's free quotes 0.5 from GVZ)",
+      ok_rec and raises(lambda: SR.answer(dict(rec, timing=dict(tm, r={k: dict(v, aei="0.500") if k == ("H7 free-feed replica", "GVZ") else v
+                                                                      for k, v in tm["r"].items()}))), "answer's heading"))
+ROWS_ = re.findall(r'<tr><th scope="row">(.*?)</th><td class="trk"><i style="left:([\d.]+)%"></i></td>'
+                   r'<td><b>([\d.]+)</b> of ([\d.]+)</td><td><span class="st" data-state="(\w+)">(\w+)</span></td></tr>', lim, re.S)
+check("the limits: every one set in volatility points, with its reading and the side it landed on",
+      [r[2:] for r in ROWS_] == [("0.708", "1.0", "ok", "inside"), ("1.767", "1.0", "fail", "over"), ("0.034", "0.25", "ok", "inside"),
+                                 ("0.316", "0.25", "fail", "over"), ("0.172", "0.30", "ok", "inside"), ("0.91", "0.50", "fail", "over")])
+check("each mark sits at its reading's share of its own limit, the limit at the middle",
+      len(ROWS_) == 6 and all(x == f"{50 * float(v) / float(b):.1f}" for _, x, v, b, _, _ in ROWS_))
+check("the limits' rows name their hypothesis, and the credits are there",
+      [re.search(r"H\d\w", r[0]).group(0) for r in ROWS_] == ["H3a", "H3a", "H7a", "H7a", "H7b", "H5e"]
+      and "Data provided by Databento" in lim and "Cboe Global Markets" in lim)
+check("a reading exactly on its limit is refused: it is neither inside nor over",
+      ok_rec and raises(lambda: SR.limits(dict(rec, h7=dict(h7, gvz="0.300"))), "exactly on"))
+check("a reading at more than twice its limit is refused, never drawn off the chart",
+      ok_rec and raises(lambda: SR.limits(dict(rec, h7=dict(h7, uso="0.700"))), "off the chart"))
+
+# 23 Dec 2026: H8 was registered on 4 Dec and the page's ledger of registered claims never listed it.
+_led = ('const rows = [\n      ["H7", "A claim.", "8 Oct 2026", RESULTS.H7.st, RESULTS.H7.ev, "2026-10-08-h7-x.md"],\n'
+        '      ["H8", "A claim.", "4 Dec 2026", ["waiting", "Not yet read"], ["open", "once"], "2026-12-04-h8-y.md"]\n    ];')
+gaps = lambda page, files, read=False: got(lambda: SR.ledger_gaps(page, files, read))   # noqa: E731
+check("a ledger with a row for every registered file has no gap",
+      gaps(_led, ["2026-10-08-h7-x.md", "2026-12-04-h8-y.md", "README.md"]) == [])
+check("a registered file with no row is a gap, named",
+      (gaps(_led, ["2026-10-08-h7-x.md", "2026-12-04-h8-y.md", "2027-02-01-h10-z.md"]) or [""]) ==
+      ["2027-02-01-h10-z.md has no row in the page's ledger"])
+check("H8 read and its row still saying 'Not yet read' is a gap; before its verdict it is not",
+      any("H8" in x and "Not yet read" in x for x in gaps(_led, ["2026-12-04-h8-y.md"], True) or [])
+      and gaps(_led, ["2026-12-04-h8-y.md"], False) == [])
 
 # ---------------- writing and checking the page ----------------
 page = SR.apply(PAGE, p) if p else PAGE
 check("apply writes each passage between its own markers and leaves the rest of the page as it was",
       bool(p) and all(f"{a}{p[k]}{b}" in page for k, (a, b) in SR.MARKERS.items())
       and page.replace(p.get("headline", "\0"), "old line", 1).replace(p.get("h7note", "\0"), "old note", 1)
-      .replace(p.get("ledger", "\0"), "const RESULTS = {};", 1) == PAGE)
+      .replace(p.get("ledger", "\0"), "const RESULTS = {};", 1).replace(p.get("answer", "\0"), "old answer", 1)
+      .replace(p.get("limits", "\0"), "old limits", 1) == PAGE)
 check("a page that carries exactly the rendered passages has no difference", bool(p) and SR.check(page, rec=rec) == [])
 _bad = mut(page, '<span class="m">0.316</span>', '<span class="m">0.216</span>', 1)
 _d = SR.check(_bad, rec=rec)
@@ -701,7 +776,7 @@ check("a changed figure is a difference, named by its passage and shown", len(_d
       and "0.216" in _d[0])
 _d2 = SR.check(mut(page, "0.708", "0.71", -1), rec=rec)
 check("a figure re-rounded on the page (0.708 to 0.71) is a difference in each passage that holds it",
-      len(_d2) == 2 and any("headline" in x for x in _d2) and any("ledger" in x for x in _d2))
+      len(_d2) == 3 and all(any(k in x for x in _d2) for k in ("headline", "ledger", "limits")))
 check("a missing marker is a difference, never a skipped passage",
       any("h7note" in x for x in SR.check(mut(page, "<!-- /results:h7note -->", ""), rec=rec)))
 check("a duplicated marker is a difference", SR.check(page + "<!-- results:headline -->", rec=rec) != [])
@@ -743,7 +818,7 @@ check("placement: a start marker swallowed by another comment is a problem (no l
       any("headline" in x and "0 live" in x for x in placed("<!-- results:headline -->",
                                                             "<!-- <!-- results:headline -->")))
 check("placement: the in-sample paragraph gone from above the H7 passage is a problem",
-      any("in-sample" in x for x in placed("<b>Rebuilt with Cboe's own rules, the free feed is not the problem.</b>",
+      any("in-sample" in x for x in placed("<b>On the first ten days, rebuilt with Cboe's own rules, the free feed was not the problem.</b>",
                                            "<b>Rebuilt.</b>")))
 check("placement: another block between the in-sample paragraph and the H7 passage is a problem",
       any("in-sample" in x for x in placed("    <!-- results:h7note -->",
@@ -797,10 +872,10 @@ check("placement: the page's own stylesheet under a new cache key is no problem 
 check("placement: a stylesheet that imports another is a problem",
       any("@import" in x for x in got(lambda: SR.css_hides('@import url("other.css");\n' + CSS)) or []))
 check("placement: the in-sample paragraph's block marked hidden is a problem",
-      any("in-sample" in x for x in placed('<div class="prose" style="margin-top:28px">\n      <p><b>Rebuilt',
-                                           '<div class="prose" style="margin-top:28px" hidden>\n      <p><b>Rebuilt')))
+      any("in-sample" in x for x in placed('<div class="prose" style="margin-top:28px">\n      <p><b>On the first ten',
+                                           '<div class="prose" style="margin-top:28px" hidden>\n      <p><b>On the first ten')))
 check("placement: the in-sample sentence in a hidden paragraph is a problem",
-      any("in-sample" in x for x in placed("<p><b>Rebuilt with", "<p hidden><b>Rebuilt with")))
+      any("in-sample" in x for x in placed("<p><b>On the first ten days, rebuilt with", "<p hidden><b>On the first ten days, rebuilt with")))
 check("placement: the stylesheet's own hiding rules (the rail, [hidden], the ledger's head on phones) are no problem",
       got(lambda: SR.css_hides(CSS)) == [])
 check("placement: a stylesheet rule hiding the dek on phones is a problem",
@@ -858,11 +933,71 @@ with tempfile.TemporaryDirectory() as d:
     check("--check exits 1 when the stylesheet is missing: a problem, never a crash",
           quiet(SR.main, ["--check"], make_root(d, page=page, css=None), FIX) == 1)
 
+# 23 Dec 2026: the README's results table is the page's limits chart in words, from the same rows.
+_said = re.findall(r"^\| (H\d\w\..+?) \| \*\*([\d.]+)\*\* \| ([\d.]+) \| (inside|over) \|$", README_, re.M)
+check("the README's table has the page's six rows: the same readings, limits and sides, in the same order",
+      len(_said) == 6 and _said == [(w, v, b, side) for w, _, v, b, _, side in ROWS_])
+check("... with its days, its credits and where the verdicts are", all(w in README_ for w in (
+      "205 readings on 41 days", "Data provided by Databento", "Cboe Global Markets", "hypotheses/README.md")))
+with tempfile.TemporaryDirectory() as d:
+    old = mut(README_, "0.708", "0.41") + "\nThe rest of the file.\n"
+    root = make_root(d, page=page, readme=old)
+    check("--check exits 1 on a README whose table is out of date, though the page is right", quiet(SR.main, ["--check"], root, FIX) == 1)
+    rc8 = quiet(SR.main, [], root, FIX)
+    check("the plain run rewrites the table and nothing else in the README",
+          rc8 == 0 and (root / "README.md").read_text(encoding="utf-8") == README_ + "\nThe rest of the file.\n"
+          and quiet(SR.main, ["--check"], root, FIX) == 0)
+    check("--check exits 1 when the README, or its marker, is missing",
+          quiet(SR.main, ["--check"], make_root(d, page=page, readme=None), FIX) == 1
+          and quiet(SR.main, ["--check"], make_root(d, page=page, readme="# volrec\n"), FIX) == 1)
+
+# 23 Dec 2026: every page names volrec.css and volrec.js by their content, so a browser that kept an old copy asks again.
+# sha256("abc") starts ba7816bf and sha256("abd") a52d159f (shasum -a 256, by hand).
+with tempfile.TemporaryDirectory() as d:
+    root = Path(d)
+    (root / "tools").mkdir()
+    (root / "tools/volrec.css").write_text("abc", encoding="utf-8")
+    (root / "tools/volrec.js").write_text("abd", encoding="utf-8")
+    html_ = '<link rel="stylesheet" href="%svolrec.css?v=20261104">\n<a href="https://x/tools/volrec.js">the code</a>\n<script src="%svolrec.js"></script>\n'
+    for rel, at in (("index.html", "tools/"), ("tools/monitor.html", ""), ("tools/lab.html", "")):
+        (root / rel).write_text(html_ % (at, at), encoding="utf-8")
+    old = got(lambda: SR.stale_keys(root))
+    check("a page asking for an old stylesheet, or for the script with no version, is named: two a page, three pages",
+          bool(old) and len(old) == 6 and all(sum(x.startswith(rel) for x in old) == 2 for rel in
+                                              ("index.html", "tools/monitor.html", "tools/lab.html")))
+    rc8 = quiet(SR.main, ["--keys"], root, FIX)
+    now_ = (root / "index.html").read_text(encoding="utf-8")
+    check("--keys names both files by their content on all three pages, and touches nothing else",
+          rc8 == 0 and got(lambda: SR.stale_keys(root)) == [] and now_ ==
+          (html_ % ("tools/", "tools/")).replace("?v=20261104", "?v=ba7816bf").replace('src="tools/volrec.js"', 'src="tools/volrec.js?v=a52d159f"'))
+    (root / "tools/volrec.js").write_text("abc", encoding="utf-8")
+    check("the script changing makes every page's key for it old again", len(got(lambda: SR.stale_keys(root)) or []) == 3)
+    (root / "tools/lab.html").write_text("<p>no script</p>", encoding="utf-8")
+    check("a page that does not load a shared file at all is a problem, never a pass",
+          any("tools/lab.html" in x and "volrec.js" in x for x in got(lambda: SR.stale_keys(root)) or []))
+
 src = (R / "tools/site_results.py").read_text(encoding="utf-8")
 check("the standard library and the poster's own parsers only: no requests, no numerical library",
       not re.search(r"^\s*(?:import|from)\s+(?:requests|numpy|pandas)\b", src, re.M))
 check("the poster's parsers are imported, never retyped (one implementation of each reading)",
       "h5e_final" in src and "h7_reading" in src and "def h5e_final" not in src and "def h7_reading" not in src)
+
+# --- one day's index levels stay in the registered file (23 Dec 2026; Gabriel chose it on 18 Nov) ----------------------
+_cal = ("# H3\n\n## Calibration, 2026-09-11 - one day\n\n| band x strikes | mean abs gap | worst | rows/day |\n|---|---|---|---|\n"
+        "| +/-10% x 20 | 3.33 | -91.11 | 5 |\n| +/-20% x 30 | 2.22 | -92.22 | 8 |\n| **+/-30% x 40** | **1.11** | **-93.33** | 11 |\n\n"
+        "At +/-30%, per underlying: SPY 81.01 against 81.02 (**-0.01**), QQQ 82.01\nagainst 82.02 (-0.01), GLD 83.01 against 83.02 (-0.01), "
+        "IWM 84.01 against\n84.02 (**-0.01**), USO 85.01 against 85.02 (-0.01).\n\n## The series\n\nSPY 71.01 against 71.02\n")
+_lev = getattr(SR, "one_day_levels", lambda h, texts: ["no such check"])
+check("five-fund averages of the calibration day may be shown", _lev(_cal, {"p.html": "a gap of 3.33, 2.22 and 1.11; 71.01 is another day"}) == [])
+_got = _lev(_cal, {"p.html": "one\nSPY read 81.01\nthree", "README.md": "worst \u221292.22", "x.md": "85.02."})
+check("an index level or one fund's gap from that day is named by page and line, wherever it is written",
+      [g.split(":")[0] for g in _got] == ["p.html line 2", "README.md line 1", "x.md line 1"])
+check("... and the message never repeats the value", not any(v in " ".join(_got) for v in ("81.01", "92.22", "85.02")))
+check("a longer number that contains one is not a match", _lev(_cal, {"p": "181.01 81.015 0.81.01"}) == [])
+check("other days' levels are caught by their form: a fund with a pair of readings, or a named index level",
+      len(_lev(_cal, {"p": "const A = { QQQ: [16.55, 20.66] };\n{ idx: \"VIX\", level: 15.55 }\nagainst a published VIX of 17.77"})) == 3)
+check("a calibration table that cannot be read whole is refused, never passed",
+      raises(lambda: _lev(_cal.replace("| +/-20%", "| 20%"), {}), "calibration"))
 
 print(f"\n{len(fails)} failure(s)")
 sys.exit(1 if fails else 0)

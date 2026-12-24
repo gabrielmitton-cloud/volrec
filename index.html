@@ -20,17 +20,18 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wdth,wght@75..112.5,300..700&family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..500&display=swap">
-<link rel="stylesheet" href="tools/volrec.css?v=20261104">
+<link rel="stylesheet" href="tools/volrec.css?v=46962706">
 </head>
 <body>
+<a class="skip" href="#start">Skip to the page</a>
 <header class="rail" id="rail"></header>
 
 <main class="paper">
 
   <section class="masthead">
     <div>
-      <h1 class="title">What does free options data cost?</h1>
-      <p class="dek">Anyone without a research budget prices options from free, indicative quotes. This project measures how far those quotes land from Cboe's published volatility indices. <!-- results:headline -->With a wide range of strike prices, free data averaged within 1 point of Cboe's index. On the registered test, the estimate built from free quotes missed Cboe's indices by a mean absolute <span class="m">0.708</span> volatility points over <span class="m">205</span> readings on <span class="m">41</span> days, against a limit of 1.0 written down before the data.<!-- /results:headline --></p>
+      <h1 class="title" id="start">What does free options data cost?</h1>
+      <p class="dek">Anyone without a research budget prices options from free, indicative quotes. This project measures how far those quotes land from Cboe's published volatility indices. <!-- results:headline -->With a wide range of strike prices, free data averaged within 1 point of Cboe's index. On the registered test, the estimate built from free quotes missed Cboe's indices by a mean absolute <span class="m">0.708</span> volatility points over <span class="m">205</span> readings on <span class="m">41</span> days, against a limit of 1.0 written down before the data; crude oil alone missed by <span class="m">1.767</span>.<!-- /results:headline --></p>
     </div>
     <dl class="meta">
       <div><dt>Author</dt><dd class="byline">Gabriel Mitton</dd><dd>Pepperdine University</dd></div>
@@ -40,6 +41,22 @@
     </dl>
   </section>
 
+  <!-- results:answer -->
+  <figure class="fig answer" id="answer">
+    <div class="fig-frame">
+      <div class="fig-head"><h2 class="fig-title">At the same minute, free data costs little on gold and more on oil. Then the index itself moves further.</h2></div>
+      <div class="fig-body">
+        <table class="cost"><thead><tr><td></td><th scope="col">Crude oil, against OVX</th><th scope="col">Gold, against GVZ</th></tr></thead><tbody>
+          <tr><th scope="row">Full-market quotes, same minute</th><td><b>0.021</b><i class="full" style="width:3.0%"></i></td><td><b>0.010</b><i class="full" style="width:1.4%"></i></td></tr>
+          <tr><th scope="row">Free quotes, same minute</th><td><b>0.369</b><i class="free" style="width:52.7%"></i></td><td><b>0.037</b><i class="free" style="width:5.3%"></i></td></tr>
+          <tr><th scope="row">The index itself, from the snapshot to its close</th><td><b>0.630</b><i class="cboe" style="width:90.0%"></i></td><td><b>0.207</b><i class="cboe" style="width:29.6%"></i></td></tr>
+        </tbody></table>
+      </div>
+    </div>
+    <div class="src">Distance in volatility points, mean absolute, over the 16 days from 21 October to 11 November 2026, with each day rebuilt by Cboe's own rules. A description, read once, not a test. Data provided by Databento (one-second index values, DBIX.CORE; OPRA consolidated NBBO). Index closes: Cboe Global Markets. Derived aggregates only.</div>
+  </figure>
+  <!-- /results:answer -->
+
   <!-- Figure 1 ------------------------------------------------------------ -->
   <figure class="fig" id="fig1">
     <div class="fig-frame">
@@ -48,11 +65,14 @@
         <div class="scope-screen" id="scope"></div>
         <div class="readout">
           <div>
-            <p class="ctl-k">Underlying, volatility set to its Cboe index on 11 September</p>
-            <div class="seg" id="u-seg" role="group" aria-label="underlying"></div>
+            <p class="ctl-k">Volatility of the underlying, in points</p>
+            <div class="seg" id="u-seg" role="group" aria-label="volatility of the underlying"></div>
           </div>
           <div>
-            <p class="ctl-k">Strike band, as measured on 11 September</p>
+            <p class="hint">16 is a calm stock index; crude oil was near 59 in September.</p>
+          </div>
+          <div>
+            <p class="ctl-k">Strike band</p>
             <div class="seg" id="b-seg" role="group" aria-label="strike band"></div>
             <p class="hint">Or drag across the screen to set any band.</p>
           </div>
@@ -63,11 +83,11 @@
               <span class="meas-sub" id="r-miss"></span>
             </div>
             <div class="meas-row">
-              <span class="meas-k"><i class="sw-line" style="background:var(--model)"></i>Model gap to Cboe</span>
+              <span class="meas-k"><i class="sw-line" style="background:var(--model)"></i>Model, at this volatility</span>
               <span class="meas-v" id="r-model">…</span>
             </div>
             <div class="meas-row">
-              <span class="meas-k"><i class="sw-dot" style="background:var(--free)"></i>Measured gap to Cboe</span>
+              <span class="meas-k"><i class="sw-dot" style="background:var(--free)"></i>Measured, five funds</span>
               <span class="meas-v" id="r-meas">…</span>
             </div>
           </div>
@@ -76,8 +96,8 @@
       </div>
     </div>
     <figcaption class="fig-cap">
-      <p>A lognormal forward 30 days out, with no skew, and volatility set to the underlying's Cboe index close. Cyan is the part of the distribution a band of strikes can price. Magenta is the tail beyond it, which Cboe's variance formula still counts. Each grid division is 10% of spot, and the curve's height is scaled to the screen: its width is the point.</p>
-      <div class="src">Model: Cboe's variance formula applied to Black-Scholes prices, computed in <a href="https://github.com/gabrielmitton-cloud/volrec/blob/main/tools/volrec.js">tools/volrec.js</a>.<br>Measured: calibration of 11 September 2026, one day, in <a href="https://github.com/gabrielmitton-cloud/volrec/blob/main/hypotheses/2026-09-12-h3-free-data-model-free.md">hypotheses/H3</a>.</div>
+      <p>A lognormal forward 30 days out, with no skew, at the volatility chosen. Cyan is the part of the distribution a band of strikes can price. Magenta is the tail beyond it, which Cboe's variance formula still counts. Each grid division is 10% of spot, and the curve's height is scaled to the screen: its width is the point.</p>
+      <div class="src">Model: Cboe's variance formula applied to Black-Scholes prices, computed in <a href="https://github.com/gabrielmitton-cloud/volrec/blob/main/tools/volrec.js">tools/volrec.js</a>.<br>Measured: mean absolute gap of five funds to their Cboe indices, 11 September 2026, one day, in <a href="https://github.com/gabrielmitton-cloud/volrec/blob/main/hypotheses/2026-09-12-h3-free-data-model-free.md">hypotheses/H3</a>. Index closes: Cboe Global Markets.</div>
     </figcaption>
   </figure>
 
@@ -86,56 +106,23 @@
     <h2>The gap that looked like bad data</h2>
     <div class="prose">
       <p>On 4 September, the project's at-the-money readings sat below Cboe's published index for every matched pair, by <span class="m">3.61</span> volatility points on average. The obvious explanation was the feed. Alpaca's free options data is indicative rather than consolidated OPRA, and its own staff describe it as meant for debugging code, not testing strategies.</p>
-      <p>The obvious explanation was premature. An at-the-money quote is a single point on the volatility smile, while Cboe's indices integrate every strike. Rebuilding Cboe's own model-free method on the same free feed, across a wide enough band of strikes, closes almost all of the gap. SPY came in at <span class="m">15.83</span> against a published VIX of <span class="m">15.84</span>.</p>
-      <p>Figure 2 shows the same comparisons both ways. Switch between them.</p>
+      <p>The obvious explanation was premature. An at-the-money quote is a single point on the volatility smile, while Cboe's indices integrate every strike. Cboe's own model-free method, rebuilt a week later on the same free feed across a wide enough band of strikes, left a mean absolute gap of <span class="m">0.59</span> points across five funds.</p>
+      <p>The error was strike truncation. Cboe's formula sums out-of-the-money option prices across every strike until quotes run out, and the tails carry real weight. Stop the sum at a fixed percentage of spot and whatever lies beyond it is lost. How much is lost depends on how wide the distribution is, which is to say on volatility.</p>
+      <p>A <span class="m">±10%</span> band covers <span class="m">2.2</span> standard deviations of a 16-volatility index and only <span class="m">0.6</span> of 59-volatility crude oil, so oil was the worst of the five. A model with no skew and no market data already loses <span class="m">2.58</span> of the <span class="m">3.97</span> points measured at ±10%. It should understate the real shortfall, and it does at every band. The practical consequence is uncomfortable: <strong>any study using a fixed percentage strike band is most biased on exactly the high-volatility names most likely to be interesting.</strong></p>
+      <p>That mechanism is not new. Jiang and Tian (<i>Journal of Derivatives</i>, 2007) showed in simulation that truncation error rises with volatility for a fixed strike range, and that it becomes negligible once the range reaches three standard deviations either side of spot. What this project adds is the measurement: the same effect, on free data, against the published index.</p>
     </div>
     <aside class="aside">
-      <div><b>One day, five underlyings.</b> The model-free numbers are a calibration that set the configuration. They are not a test of the hypothesis, which runs on the series that starts collecting on 14 September 2026.</div>
-      <div><b>No SPY comparison on 4 September.</b> The at-the-money check that day matched four pairs.</div>
+      <div><b>One day, five underlyings.</b> The model-free numbers are a calibration that set the configuration. They are not a test of the hypothesis, which runs on the series that starts collecting on 14 September 2026. The at-the-money check a week earlier matched four pairs.</div>
+      <div><b>An index is not a fund.</b> GVZ and OVX are built from GLD's and USO's own options; VIX, VXN and RVX from index options (S&amp;P 500, Nasdaq-100, Russell 2000), so for SPY, QQQ and IWM the gap also carries the small difference between an index and the fund that tracks it.</div>
+      <div><b>Band in standard deviations</b> is the half-width of the band divided by σ√T, with T of 30 days.</div>
     </aside>
     <figure class="fig" id="fig2">
       <div class="fig-frame">
-        <div class="fig-head"><span class="fig-no">Fig. 2</span><h2 class="fig-title">The same free feed, read two ways against Cboe</h2></div>
-        <div class="fig-tools">
-          <div class="seg" id="d-seg" role="group" aria-label="method"></div>
-          <div class="legend">
-            <span><i class="sw-dot" style="background:var(--free)"></i>Free feed, this project</span>
-            <span><i class="sw-dot" style="background:var(--cboe)"></i>Cboe index</span>
-          </div>
-        </div>
-        <div class="fig-body">
-          <div id="dumb"></div>
-          <details class="tv"><summary>Show the numbers as a table</summary><div class="tv-wrap" id="dumb-table"></div></details>
-        </div>
-      </div>
-      <figcaption class="fig-cap">
-        <p>Each row joins this project's reading to Cboe's index on the same day. For GLD and USO the index is built from the same fund's options; VIX, VXN and RVX are built from index options (S&amp;P 500, Nasdaq-100, Russell 2000), so for SPY, QQQ and IWM the gap also carries the small difference between an index and the fund that tracks it. The mean absolute gap falls from 3.61 points at the money to 0.59 with the model-free method at ±30%. The Cboe levels differ between the two views because they are a week apart.</p>
-        <div class="src">At the money, 4 September 2026: <a href="https://github.com/gabrielmitton-cloud/volrec/blob/main/HANDOFF.md">HANDOFF.md</a>, known data issues.<br>Model-free, 11 September 2026: <a href="https://github.com/gabrielmitton-cloud/volrec/blob/main/hypotheses/2026-09-12-h3-free-data-model-free.md">hypotheses/H3</a>.</div>
-      </figcaption>
-    </figure>
-  </section>
-
-  <!-- Section 2 ----------------------------------------------------------- -->
-  <section class="section">
-    <h2>Where the gap came from</h2>
-    <div class="prose">
-      <p>The error was strike truncation. Cboe's formula sums out-of-the-money option prices across every strike until quotes run out, and the tails carry real weight. Stop the sum at a fixed percentage of spot and whatever lies beyond it is lost. How much is lost depends on how wide the distribution is, which is to say on volatility.</p>
-      <p>A <span class="m">±10%</span> band covers <span class="m">2.2</span> standard deviations of a 16-volatility index and only <span class="m">0.6</span> of 59-volatility crude oil. That is why USO read twelve points light. The lognormal model in Figure 1 predicts nearly the same shortfall with no market data at all: <span class="m">11.43</span> points against <span class="m">12.37</span> measured.</p>
-      <p>The model has no skew, so it should understate the real shortfall, and it does at every band. The practical consequence is uncomfortable: <strong>any study using a fixed percentage strike band is most biased on exactly the high-volatility names most likely to be interesting.</strong></p>
-      <p>That mechanism is not new. Jiang and Tian (<i>Journal of Derivatives</i>, 2007) showed in simulation that truncation error rises with volatility for a fixed strike range, and that it becomes negligible once the range reaches three standard deviations either side of spot. What this project adds is the measurement: the same effect, on free data, against the published index, underlying by underlying.</p>
-    </div>
-    <aside class="aside">
-      <div><b>Band in standard deviations</b> is the half-width of the band divided by σ√T, with T of 30 days.</div>
-      <div><b>At ±20% and ±10%</b>, only the mean and the worst of the five underlyings were recorded, not each one.</div>
-    </aside>
-    <figure class="fig" id="fig3">
-      <div class="fig-frame">
-        <div class="fig-head"><span class="fig-no">Fig. 3</span><h2 class="fig-title">Widening the band closes the gap, as the model says it should</h2></div>
+        <div class="fig-head"><span class="fig-no">Fig. 2</span><h2 class="fig-title">Widening the band closes the gap, as the model says it should</h2></div>
         <div class="fig-tools">
           <div class="legend">
-            <span><i class="sw-line" style="background:var(--free)"></i>Measured, worst of five</span>
-            <span><i class="sw-line" style="background:var(--ink-3)"></i>Measured, mean of five</span>
-            <span><i class="sw-line" style="background:var(--model)"></i>Lognormal model, USO</span>
+            <span><i class="sw-line" style="background:var(--free)"></i>Measured, mean of five</span>
+            <span><i class="sw-line" style="background:var(--model)"></i>Lognormal model, mean of five</span>
           </div>
         </div>
         <div class="fig-body">
@@ -144,8 +131,8 @@
         </div>
       </div>
       <figcaption class="fig-cap">
-        <p>Absolute gap between the model-free estimate and Cboe's index, in volatility points, at the three strike bands calibrated on 11 September. The worst reading at ±10% and at ±30% was USO. The model line is computed, not fitted. <i>Clarified 3 December 2026: the chart draws sizes. In the table beneath it, the mean is of absolute gaps, while the worst reading and the model keep their sign: negative means the estimate sat below Cboe's index.</i></p>
-        <div class="src">Measured: <a href="https://github.com/gabrielmitton-cloud/volrec/blob/main/hypotheses/2026-09-12-h3-free-data-model-free.md">hypotheses/H3</a>, calibration table.<br>Model: <a href="https://github.com/gabrielmitton-cloud/volrec/blob/main/tools/volrec.js">tools/volrec.js</a>, OVX close of 58.92.</div>
+        <p>Mean absolute gap between the model-free estimate and Cboe's index across SPY, QQQ, IWM, GLD and USO, in volatility points, at the three strike bands calibrated on 11 September. The model line is computed, not fitted: the same formula on a lognormal with no skew, at each fund's index volatility that day, then averaged. What it leaves is skew, quotes and timing. <i>Changed 23 December 2026: the figure now shows five-fund averages only, and the figure of single funds beside their index levels is gone. Cboe's permission covers aggregate statistics.</i></p>
+        <div class="src">Measured: <a href="https://github.com/gabrielmitton-cloud/volrec/blob/main/hypotheses/2026-09-12-h3-free-data-model-free.md">hypotheses/H3</a>, calibration table. Index closes: Cboe Global Markets.<br>Model: <a href="https://github.com/gabrielmitton-cloud/volrec/blob/main/tools/volrec.js">tools/volrec.js</a>.</div>
       </figcaption>
     </figure>
   </section>
@@ -159,9 +146,10 @@
     <h2>Checked against Bloomberg</h2>
     <div class="prose">
       <p>A free feed can be wrong in two ways: its prices can be bad, or its prices can be fine and simply read differently. To tell them apart, the free feed was checked contract by contract against a Bloomberg terminal on four days when both captured the same option chain within thirty minutes of each other. Only aggregates appear here: medians, counts and fitted lines.</p>
-      <p><b>The prices agree.</b> The table gives how far apart the two feeds' mid prices sit, as a fraction of Bloomberg's own bid-ask spread, at the median. Under half a spread, two feeds are quoting the same market.</p>
+      <p><b>Most prices agree.</b> Under half a spread apart, two feeds are quoting the same market. Inside ±30% of spot most readings are, at the median, and the exceptions came while the underlying was moving between the two captures.</p>
     </div>
     <div class="fig" style="grid-column:1/-1;margin-top:28px">
+      <details class="tv"><summary>The seven readings, and what the stars mean</summary>
       <div class="ledger-wrap"><table class="data">
         <thead><tr><th>Day</th><th>Underlying</th><th>Contracts inside ±30%</th><th>Inside ±30%</th><th>Far puts</th><th>Far calls</th></tr></thead>
         <tbody>
@@ -174,16 +162,23 @@
           <tr><td>23 Sep</td><td>TSLA</td><td>87</td><td>0.28</td><td>0.50</td><td>0.83*</td></tr>
         </tbody>
       </table></div>
-      <p class="src">* Over half a spread. Both coincide with the underlying moving between the two snapshots, and TSLA's options trade a cent or two wide, so a one-cent difference counts as a whole spread. Far strikes lie beyond ±30% of spot and were recorded from 18 September. On 23 September the two captures were under five minutes apart; the rows show the recorder's nearer expiry, and its second expiry agrees (0.20 for both underlyings). Three rows were corrected on 11 November 2026 for the spreadsheet-reader bug fixed on 17 October, which had dropped some put rows: 22 Sep USO first read 107 contracts and 0.09 on far puts, 23 Sep USO 0.01 on far puts, and 23 Sep TSLA 86 contracts and 0.33 on far puts. <i>Corrected 3 December 2026, beside the original: three far-strike readings over half a spread had no star and now carry one (22 Sep TSLA, far puts and far calls; 23 Sep TSLA, far calls). "Both" above refers to the two starred readings inside ±30%.</i></p>
+      <p class="src">* Over half a spread. Both coincide with the underlying moving between the two snapshots, and TSLA's options trade a cent or two wide, so a one-cent difference counts as a whole spread. Each cell is how far apart the two feeds' mid prices sit, as a fraction of Bloomberg's own bid-ask spread, at the median. Far strikes lie beyond ±30% of spot and were recorded from 18 September. On 23 September the two captures were under five minutes apart; the rows show the recorder's nearer expiry, and its second expiry agrees (0.20 for both underlyings). Three rows were corrected on 11 November 2026 for the spreadsheet-reader bug fixed on 17 October, which had dropped some put rows: 22 Sep USO first read 107 contracts and 0.09 on far puts, 23 Sep USO 0.01 on far puts, and 23 Sep TSLA 86 contracts and 0.33 on far puts. <i>Corrected 3 December 2026, beside the original: three far-strike readings over half a spread had no star and now carry one (22 Sep TSLA, far puts and far calls; 23 Sep TSLA, far calls). "Both" above refers to the two starred readings inside ±30%.</i></p>
+      </details>
       <div class="src">Source: Bloomberg Finance L.P. Derived aggregates only: no Bloomberg quote, price or implied volatility is reproduced here, and none is stored in this repository.</div>
     </div>
     <div class="prose" style="margin-top:28px">
-      <p><b>The implied volatilities differ by a day count.</b> With prices agreeing, the free feed's implied volatilities still read one to two points above Bloomberg's. The difference is the calendar: Bloomberg annualises on 252 trading days, the free feed on 365 calendar days. Bloomberg's help desk confirmed the 252-day convention in writing on 23 September. Across ten expiry blocks on 15 and 16 September (three underlyings, 542 contracts) the median gap was <span class="m">+1.14</span> points on the calendar clock and <span class="m">+0.07</span> on the trading-day clock, and the clock alone predicts each block's gap with no fitted parameter: slope <span class="m">1.01</span> (standard error 0.14), R² <span class="m">0.87</span>. Two later days agree. (Corrected 11 November 2026 for the reader bug named under the table: first published as 546 contracts, +1.15, standard error 0.13 and R² 0.88.) Trading-time against calendar-time annualisation is textbook, in Hull and in Natenberg, so this is a reconciliation, not a discovery.</p>
+      <p><b>The implied volatilities differ by a day count.</b> With prices agreeing, the free feed's implied volatilities still read one to two points above Bloomberg's. The difference is the calendar: Bloomberg annualises on 252 trading days, the free feed on 365 calendar days. Across ten expiry blocks on 15 and 16 September (three underlyings, 542 contracts) the median gap was <span class="m">+1.14</span> points on the calendar clock and <span class="m">+0.07</span> on the trading-day clock, and the clock alone predicts each block's gap with no fitted parameter: slope <span class="m">1.01</span> (standard error 0.14), R² <span class="m">0.87</span>.</p>
+      <details class="tv"><summary>Corrections, and where the calendar stops explaining it</summary>
+      <p>Two later days agree. Bloomberg's help desk confirmed the 252-day convention in writing on 23 September. (Corrected 11 November 2026 for the reader bug named under the table: first published as 546 contracts, +1.15, standard error 0.13 and R² 0.88.) Trading-time against calendar-time annualisation is textbook, in Hull and in Natenberg, so this is a reconciliation, not a discovery.</p>
       <p>It also has a limit, found by the test designed to find one. On a contract 21 months out, where the two clocks nearly coincide, the gap should all but vanish. It does not: <span class="m">+0.96</span> points remain on the trading-day clock (109 contracts), and early exercise does not account for them. (Corrected 11 November 2026 for the same reader bug: first published as +0.95 on 94 contracts.) So the calendar is the whole difference at the one-month maturities this project records, and not at long ones, where something else in the two models separates them.</p>
+      </details>
       <div class="src">Source: Bloomberg Finance L.P. Derived aggregates only: no Bloomberg quote, price or implied volatility is reproduced here, and none is stored in this repository.</div>
     </div>
     <div class="prose" style="margin-top:28px">
-      <p><b>The far wings expose the estimator.</b> Adding the strikes beyond ±30% to USO's estimate lifted it by <span class="m">5.28</span> volatility points on the free feed and <span class="m">4.91</span> on Bloomberg's own prices on 18 September, when a quote with no bid is counted at half its ask, as the registered estimator does. Under Cboe's rule of discarding such quotes the lifts were <span class="m">0.94</span> and <span class="m">0.96</span>. The distortion appears on both vendors' prices, so on these contracts it belongs to the estimator's handling of empty bids, not to the free feed (Bloomberg's figures corrected 17 October 2026 for a spreadsheet-reader bug; the conclusion is unchanged). On 23 September, with the captures minutes apart, USO's far wing gave the same answer: <span class="m">14.61</span> and <span class="m">14.78</span> points as registered, <span class="m">1.10</span> and <span class="m">1.24</span> under Cboe's rule. Hypothesis H5 tests it properly. After three matched days, every far-wing contract with no bid on the free feed had none on Bloomberg either (<span class="m">44</span> of <span class="m">44</span>); the wing mids pass the half-spread test at the median (<span class="m">0.33</span>), but only because contracts without bids agree trivially, and on contracts both feeds bid the median is <span class="m">0.67</span>. (First read on 23 September as 36 of 36 and 0.40; corrected 17 October 2026 for the same reader bug, and here on 11 November. Both verdicts are unchanged.) The file records what a same-minute check against the consolidated options feed adds.</p>
+      <p><b>The far wings expose the estimator.</b> Adding the strikes beyond ±30% to USO's estimate lifted it by <span class="m">5.28</span> volatility points on the free feed and <span class="m">4.91</span> on Bloomberg's own prices on 18 September, when a quote with no bid is counted at half its ask, as the registered estimator does. Under Cboe's rule of discarding such quotes the lifts were <span class="m">0.94</span> and <span class="m">0.96</span>. The distortion appears on both vendors' prices, so on these contracts it belongs to the estimator's handling of empty bids, not to the free feed.</p>
+      <details class="tv"><summary>The later days, and the corrected readings</summary>
+      <p>Bloomberg's figures were corrected on 17 October 2026 for a spreadsheet-reader bug; the conclusion is unchanged. On 23 September, with the captures minutes apart, USO's far wing gave the same answer: <span class="m">14.61</span> and <span class="m">14.78</span> points as registered, <span class="m">1.10</span> and <span class="m">1.24</span> under Cboe's rule. Hypothesis H5 then tested it on the registered series; the results are in the ledger below. After three matched days, every far-wing contract with no bid on the free feed had none on Bloomberg either (<span class="m">44</span> of <span class="m">44</span>); the wing mids pass the half-spread test at the median (<span class="m">0.33</span>), but only because contracts without bids agree trivially, and on contracts both feeds bid the median is <span class="m">0.67</span>. (First read on 23 September as 36 of 36 and 0.40; corrected 17 October 2026 for the same reader bug, and here on 11 November. Both verdicts are unchanged.)</p>
+      </details>
       <div class="src">Source: Bloomberg Finance L.P. Derived aggregates only: no Bloomberg quote, price or implied volatility is reproduced here, and none is stored in this repository.</div>
     </div>
   </section>
@@ -196,9 +191,10 @@
     <h2>Checked against the consolidated feed, at the same minute</h2>
     <div class="prose">
       <p>The check above has one weak point: the two captures sit up to thirty minutes apart, and the underlying moves in between. OPRA is the consolidated feed that every US options exchange reports to. Its best bid and offer, one minute at a time, bought historically from Databento, can be matched to each contract at the minute the free feed quoted it, on every recorded day rather than only on terminal days. Only aggregates appear here: medians and counts.</p>
-      <p><b>At the same minute, the prices agree.</b> The table gives how far apart the two feeds' mid prices sit, as a fraction of OPRA's own bid-ask spread, at the median.</p>
+      <p><b>At the same minute, crude oil's prices agree and Tesla's sit on the half-spread line.</b> Tesla's options trade a cent or two wide, so a one-cent difference counts as a whole spread: the measure is coarse for a market that narrow.</p>
     </div>
     <div class="fig" style="grid-column:1/-1;margin-top:28px">
+      <details class="tv"><summary>The ten readings, day by day</summary>
       <div class="ledger-wrap"><table class="data">
         <thead><tr><th>Day</th><th>Underlying</th><th>Contracts inside ±30%</th><th>Inside ±30%</th><th>Far puts</th><th>Far calls</th></tr></thead>
         <tbody>
@@ -214,7 +210,8 @@
           <tr><td>24 Sep</td><td>TSLA</td><td>138</td><td>0.50</td><td>0.67*</td><td>0.67*</td></tr>
         </tbody>
       </table></div>
-      <p class="src">* Over half a spread. These are seconds apart, so timing does not explain them: TSLA's options trade a cent or two wide, and a one-cent difference counts as a whole spread. The metric is coarse for markets that narrow. Far strikes lie beyond ±30% of spot. Each contract is matched to OPRA's record nearest its own quote time; the median gap was 5 to 28 seconds, day by day.</p>
+      <p class="src">* Over half a spread. Each cell is how far apart the two feeds' mid prices sit, as a fraction of OPRA's own bid-ask spread, at the median. The quotes are seconds apart, so timing does not explain the stars. Far strikes lie beyond ±30% of spot. Each contract is matched to OPRA's record nearest its own quote time; the median gap was 5 to 28 seconds, day by day.</p>
+      </details>
       <div class="src">Data provided by Databento (OPRA consolidated NBBO). Derived aggregates only: no OPRA quote or price is reproduced here, and none is stored in this repository.</div>
     </div>
     <div class="prose" style="margin-top:28px">
@@ -222,20 +219,32 @@
       <div class="src">Data provided by Databento (OPRA consolidated NBBO). Derived aggregates only: no OPRA quote or price is reproduced here, and none is stored in this repository.</div>
     </div>
     <div class="prose" style="margin-top:28px">
-      <p><b>What the free feed adds is stale quotes.</b> Some far out-of-the-money USO contracts, all real OPRA listings, had no consolidated quote at all in the five-minute window. The free feed still carried a one-sided quote on each, a median of <span class="m">91</span> minutes old on 21 September and <span class="m">130</span> on 18 September. Part of the wing contamination is therefore the feed's too, not only the estimator's. H5f, registered before any OPRA data was requested, was read on 25 September at its five-day minimum and holds on all three parts: the wing mids sit a median <span class="m">0.500</span> of a spread apart, exactly on the 0.5 bar, so the pass turns on TSLA's one-tick markets (<span class="m">0.667</span> where both feeds bid); <span class="m">64</span> of <span class="m">64</span> empty bids on the free feed are empty on OPRA; and the free feed's wing lift sits within a median <span class="m">0.6</span> percent of OPRA's, against a 25 percent bar. The first part holds on the bar, not clear of it. Its rule excludes contracts OPRA did not quote, so its verdict will cover the quotes both feeds carry, not these.</p>
+      <p><b>What the free feed adds is stale quotes.</b> Some far out-of-the-money USO contracts, all real OPRA listings, had no consolidated quote at all in the five-minute window. The free feed still carried a one-sided quote on each, a median of <span class="m">91</span> minutes old on 21 September and <span class="m">130</span> on 18 September. Part of the wing contamination is therefore the feed's too, not only the estimator's.</p>
+      <details class="tv"><summary>H5f, the registered test of the wings, holds on its bar</summary>
+      <p>H5f, registered before any OPRA data was requested, was read on 25 September at its five-day minimum and holds on all three parts: the wing mids sit a median <span class="m">0.500</span> of a spread apart, exactly on the 0.5 bar, so the pass turns on TSLA's one-tick markets (<span class="m">0.667</span> where both feeds bid); <span class="m">64</span> of <span class="m">64</span> empty bids on the free feed are empty on OPRA; and the free feed's wing lift sits within a median <span class="m">0.6</span> percent of OPRA's, against a 25 percent bar. The first part holds on the bar, not clear of it. Its rule excludes contracts OPRA did not quote, so its verdict covers the quotes both feeds carry, not these.</p>
+      </details>
       <div class="src">Data provided by Databento (OPRA consolidated NBBO). Derived aggregates only: no OPRA quote or price is reproduced here, and none is stored in this repository.</div>
     </div>
       <div class="prose" style="margin-top:28px">
-      <p><b>Rebuilt with Cboe's own rules, the free feed is not the problem.</b> Cboe computes OVX and GVZ from third-Friday monthly options only, every listed strike, and time measured in minutes. This project's estimator uses weekly expiries, a strike band of ±30% and whole days. Applying Cboe's published rules to OPRA's quotes at the snapshot minute splits the gap into its parts. On the same contracts, an estimate built from the free feed's prices and one built from OPRA's differ by <span class="m">0.04</span> volatility points on average for USO and <span class="m">0.02</span> for GLD. The GLD rebuild lands a median <span class="m">0.08</span> points from GVZ's close, which checks the method. For USO the parts are larger and partly cancel: Cboe's rule of stopping after two strikes with no bid takes off <span class="m">0.5</span> points, the strikes beyond ±30% add <span class="m">0.9</span>, and Cboe's monthly expiries take off <span class="m">0.3</span> on average but move a typical day by <span class="m">0.8</span>. The published estimate lands near OVX because these parts offset. The faithful rebuild lands a mean <span class="m">0.29</span> points from OVX's close (median <span class="m">0.23</span>), with no lean either way. That remainder includes whatever the index did between the snapshot and its 4 p.m. close, up to 80 minutes later, and it used up more than half of H5e's 0.5 bar. H5e's verdict stands as registered. A first version of this rebuild read OPRA's empty bids as missing quotes rather than zero bids, and sat 0.45 points high; it was corrected on 9 October.</p>
+      <p><b>On the first ten days, rebuilt with Cboe's own rules, the free feed was not the problem.</b> Cboe computes OVX and GVZ from third-Friday monthly options only, every listed strike, and time measured in minutes. This project's estimator uses weekly expiries, a strike band of ±30% and whole days. Applying Cboe's published rules to OPRA's quotes at the snapshot minute splits the gap into its parts. On the same contracts, an estimate built from the free feed's prices and one built from OPRA's differ by <span class="m">0.04</span> volatility points on average for USO and <span class="m">0.02</span> for GLD.</p>
+      <details class="tv"><summary>How the parts add up and partly cancel, and a correction</summary>
+      <p>The GLD rebuild lands a median <span class="m">0.08</span> points from GVZ's close, which checks the method. For USO the parts are larger and partly cancel: Cboe's rule of stopping after two strikes with no bid takes off <span class="m">0.5</span> points, the strikes beyond ±30% add <span class="m">0.9</span>, and Cboe's monthly expiries take off <span class="m">0.3</span> on average but move a typical day by <span class="m">0.8</span>. The published estimate lands near OVX because these parts offset. The faithful rebuild lands a mean <span class="m">0.29</span> points from OVX's close (median <span class="m">0.23</span>), with no lean either way. That remainder includes whatever the index did between the snapshot and its 4 p.m. close, up to 80 minutes later, and it used up more than half of H5e's 0.5 bar. H5e's verdict stands as registered. A first version of this rebuild read OPRA's empty bids as missing quotes rather than zero bids, and sat 0.45 points high; it was corrected on 9 October.</p>
+      </details>
       <div class="src">Data provided by Databento (OPRA consolidated NBBO). Derived aggregates only: no OPRA quote or price is reproduced here, and none is stored in this repository. Method: Cboe Volatility Index Mathematics Methodology v5.0 and the ETF index methodology v9.0; 10 days from 23 September to 7 October, each underlying.</div>
     </div>
     <!-- results:h7note -->
     <div class="prose" style="margin-top:28px">
-      <p><b>Tested out of sample, H7 splits the two funds.</b> Added 13 November 2026, beside the paragraph above, which describes ten days examined before H7 was registered. H7 asked the same question of the days after its registration, 9 October to 11 November, and was read once in wording fixed in advance. Gold holds: the free and full-market rebuilds differ by <span class="m">0.034</span> points over <span class="m">24</span> days, and the free rebuild sits <span class="m">0.172</span> from GVZ's close (bars 0.25 and 0.30). Oil does not: the two rebuilds differ by <span class="m">0.316</span> over <span class="m">24</span> days, over the 0.25 bar, so H7a fails, and for oil the heading above did not survive its registered test. The registered reading uses every strike OPRA lists; the free file stops at ±60% of spot, and Cboe's rule walked past that edge on <span class="m">24</span> of <span class="m">24</span> days for both funds. On the strikes both feeds carry, the comparison the paragraph above made, the rebuilds differ by <span class="m">0.132</span> for oil and <span class="m">0.061</span> for gold. That comparison is a companion reading, added on 17 October before any reading as a description beside the test, never in its place.</p>
+      <p><b>Tested out of sample, H7 splits the two funds.</b> Added 13 November 2026, beside the first ten days, which were examined before H7 was registered. H7 asked the same question of the days after its registration, 9 October to 11 November, and was read once in wording fixed in advance. Gold holds: the free and full-market rebuilds differ by <span class="m">0.034</span> points over <span class="m">24</span> days, and the free rebuild sits <span class="m">0.172</span> from GVZ's close (bars 0.25 and 0.30). Oil does not: the two rebuilds differ by <span class="m">0.316</span> over <span class="m">24</span> days, over the 0.25 bar, so H7a fails, and for oil the first ten days' heading did not survive its registered test.</p>
+      <details class="tv"><summary>Which strikes the test used, and a companion reading</summary>
+      <p>The registered reading uses every strike OPRA lists; the free file stops at ±60% of spot, and Cboe's rule walked past that edge on <span class="m">24</span> of <span class="m">24</span> days for both funds. On the strikes both feeds carry, the comparison made on the first ten days, the rebuilds differ by <span class="m">0.132</span> for oil and <span class="m">0.061</span> for gold. That comparison is a companion reading, added on 17 October before any reading as a description beside the test, never in its place.</p>
+      </details>
       <div class="src">Data provided by Databento (OPRA consolidated NBBO). Index closes: Cboe Global Markets. Derived aggregates only: no OPRA quote or price is reproduced here, and none is stored in this repository. <a href="https://github.com/gabrielmitton-cloud/volrec/blob/main/hypotheses/2026-10-08-h7-free-feed-cboe-replica.md">hypotheses/H7</a>, Result.</div>
     </div>
     <div class="prose" style="margin-top:28px">
-      <p><b>Then the index moves.</b> A descriptive measurement, registered on 6 November before either verdict and read once on 13 November 2026, split each gap at the snapshot minute. On the <span class="m">16</span> days from 21 October to 11 November 2026 that the one-second index record covers, Cboe's method on OPRA's quotes sat a mean absolute <span class="m">0.021</span> points from OVX and <span class="m">0.010</span> from GVZ at the snapshot minute; the free feed's rebuild sat <span class="m">0.369</span> from OVX and <span class="m">0.037</span> from GVZ. Between the snapshot and the close, OVX then moved a mean absolute <span class="m">0.630</span> points and GVZ <span class="m">0.207</span>; the index at the snapshot minus its close averaged <span class="m">-0.066</span> for OVX and <span class="m">+0.038</span> for GVZ. H5e's skip-only estimate was already <span class="m">1.117</span> points from OVX at its snapshot minute, and OVX then moved a mean absolute <span class="m">0.634</span> before the close. The verdicts stand as registered: this describes their gaps and changes neither.</p>
+      <p><b>Then the index moves.</b> The figures that open this page come from a descriptive measurement, registered on 6 November before either verdict and read once on 13 November 2026. It split each gap at the snapshot minute. The verdicts stand as registered: this describes their gaps and changes neither.</p>
+      <details class="tv"><summary>The full split, and what it says about H5e</summary>
+      <p>On the <span class="m">16</span> days from 21 October to 11 November 2026 that the one-second index record covers, Cboe's method on OPRA's quotes sat a mean absolute <span class="m">0.021</span> points from OVX and <span class="m">0.010</span> from GVZ at the snapshot minute; the free feed's rebuild sat <span class="m">0.369</span> from OVX and <span class="m">0.037</span> from GVZ. Between the snapshot and the close, OVX then moved a mean absolute <span class="m">0.630</span> points and GVZ <span class="m">0.207</span>; the index at the snapshot minus its close averaged <span class="m">-0.066</span> for OVX and <span class="m">+0.038</span> for GVZ. H5e's skip-only estimate was already <span class="m">1.117</span> points from OVX at its snapshot minute, and OVX then moved a mean absolute <span class="m">0.634</span> before the close.</p>
+      </details>
       <div class="src">Data provided by Databento (one-second index values, DBIX.CORE; OPRA consolidated NBBO). Index closes: Cboe Global Markets. Derived aggregates only: no index value is shown here or stored in this repository. <a href="https://github.com/gabrielmitton-cloud/volrec/blob/main/hypotheses/2026-11-06-index-timing.md">hypotheses/timing</a>; <a href="https://osf.io/4mcgf">osf.io/4mcgf</a>.</div>
     </div>
     <!-- /results:h7note -->
@@ -246,15 +255,15 @@
     <div class="prose">
       <p>The volatility risk premium compares what options implied with what the market then did. With 30-day windows, consecutive daily observations share almost the same future, so a month of rows is closer to one observation than to twenty.</p>
       <p>The project's simulator makes the cost concrete. Give it a premium that is zero by construction, and a test that treats every day as independent reports a significant premium <span class="m">63.8%</span> of the time, or <span class="m">93.0%</span> once a common market factor is added. A test on non-overlapping windows stays near its nominal <span class="m">5%</span>.</p>
-      <p>That is why the live panel on this page reports collection and never a premium. The level of the premium is reported only from the long Cboe sample, which carries about <span class="m">127</span> non-overlapping episodes per pair.</p>
+      <p>That is why the live panel on this page reports collection and never a premium. The level of the premium is reported only from the long Cboe sample, which carries up to <span class="m">127</span> non-overlapping episodes per pair.</p>
     </div>
     <aside class="aside">
       <div><b>Run it yourself</b> with <span class="m">python analyze.py --simulate</span>.</div>
       <div><b>Market factor</b> means a shared shock with correlation 0.5 across names, the case that matters for a universe of related tickers.</div>
     </aside>
-    <figure class="fig" id="fig4">
+    <figure class="fig" id="fig3">
       <div class="fig-frame">
-        <div class="fig-head"><span class="fig-no">Fig. 4</span><h2 class="fig-title">A hundred studies of a premium that does not exist</h2></div>
+        <div class="fig-head"><span class="fig-no">Fig. 3</span><h2 class="fig-title">A hundred studies of a premium that does not exist</h2></div>
         <div class="fig-tools"><div class="seg" id="s-seg" role="group" aria-label="test"></div></div>
         <div class="fig-body">
           <div class="sim">
@@ -281,9 +290,9 @@
       <div><b>Intervals</b> are approximate: the mean plus or minus 1.96 standard errors, with the standard error recovered from the reported t-statistic.</div>
       <div><b>Premium</b> is implied minus realised volatility, in annualised points. Positive means the options priced in more movement than the market then delivered: buyers of protection paid more than it turned out to be worth.</div>
     </aside>
-    <figure class="fig" id="fig5">
+    <figure class="fig" id="fig4">
       <div class="fig-frame">
-        <div class="fig-head"><span class="fig-no">Fig. 5</span><h2 class="fig-title">The volatility risk premium across eleven Cboe index pairs, 2016 to 2026</h2></div>
+        <div class="fig-head"><span class="fig-no">Fig. 4</span><h2 class="fig-title">The volatility risk premium across eleven Cboe index pairs, 2016 to 2026</h2></div>
         <div class="fig-tools">
           <div class="legend">
             <span><i class="sw-dot" style="background:var(--free)"></i>Significant at 5%</span>
@@ -306,8 +315,11 @@
     <h2>A forecast of tomorrow's range</h2>
     <div class="prose">
       <p>A technical-levels scanner draws support and resistance from recent prices, and its spacing is a forecast of how far the price will travel. Implied volatility is also a forecast of travel, set by people with money at risk. H6 asked which better predicts the next day's high-to-low range, across nine Cboe index and fund pairs from 2016 to 2026, against the standard trailing-range rule, the 14-day Average True Range. The rule and the test were written down before any data was fetched.</p>
-      <p><b>The trailing range wins, on every pair.</b> Implied volatility's squared log error is roughly twice the trailing rule's, from <span class="m">0.35</span> against <span class="m">0.18</span> on small caps to <span class="m">0.88</span> against <span class="m">0.34</span> on emerging markets. The reason is its level. Implied volatility prices the whole day, including the overnight gap, plus the premium measured above, so as a forecast of the trading-hours range it runs <span class="m">1.6</span> to <span class="m">2.3</span> times too high. The second prediction did hold: implied volatility's disadvantage narrows after volatility spikes, when it reprices at once and a trailing rule lags. It still holds when the test allows for volatile days arriving in clusters, though with less certainty than the registered test reports.</p>
+      <p><b>The trailing range wins, on every pair.</b> Implied volatility's squared log error is roughly twice the trailing rule's, from <span class="m">0.35</span> against <span class="m">0.18</span> on small caps to <span class="m">0.88</span> against <span class="m">0.34</span> on emerging markets.</p>
+      <details class="tv"><summary>Why, and what implied volatility does better</summary>
+      <p>The reason is its level. Both rules count the overnight gap, so both run high against a trading-hours range; implied volatility carries the premium measured above as well, and runs <span class="m">1.6</span> to <span class="m">2.3</span> times too high against the trailing rule's <span class="m">1.2</span> to <span class="m">1.5</span>. <i>Corrected 23 December 2026: this first blamed the overnight gap alone, which the trailing rule counts too.</i> The second prediction did hold: implied volatility's disadvantage narrows after volatility spikes, when it reprices at once and a trailing rule lags. It still holds when the test allows for volatile days arriving in clusters, though with less certainty than the registered test reports.</p>
       <p>Looked at with the level set aside, implied volatility tracked the swings in volatility more closely than the trailing rule on <span class="m">8</span> of <span class="m">9</span> pairs. That was examined after the result and is not part of it; it would need its own registration before it could be claimed.</p>
+      </details>
     </div>
     <div class="fig" style="grid-column:1/-1;margin-top:20px">
       <div class="src">Cboe index closes; EVZ from FRED (series EVZCLS), as Cboe has withdrawn its file. Fund prices: daily bars from Alpaca. 1,873 to 2,692 trading days per pair: <a href="https://github.com/gabrielmitton-cloud/volrec/blob/main/hypotheses/2026-10-08-h6-implied-vol-vs-technical-levels.md">hypotheses/H6</a>.</div>
@@ -318,8 +330,22 @@
   <section class="section">
     <h2>Written down before the data arrived</h2>
     <div class="prose">
-      <p>Every hypothesis is committed to the repository before the data that tests it is examined, and the commit date is the evidence. Post-hoc adjustments are logged in the same file, and a third adjustment means abandoning the hypothesis. The last two read, H5e and H7, were also frozen on the Open Science Framework before they were read, under a timestamp the author cannot change: <a href="https://osf.io/z5gfu">osf.io/z5gfu</a>. So was a descriptive measurement registered on 6 November and read once on 13 November, which splits their gaps into the estimate's own error and what the index did between the snapshot and its close: <a href="https://osf.io/4mcgf">osf.io/4mcgf</a>.</p>
+      <p>Every hypothesis is committed to the repository before the data that tests it is examined, and the commit date is the evidence. Post-hoc adjustments are logged in the same file, and a third adjustment means abandoning the hypothesis. The last two read, H5e and H7, were also frozen on the Open Science Framework before they were read, under a timestamp the author cannot change: <a href="https://osf.io/z5gfu">osf.io/z5gfu</a>. So was a descriptive measurement registered on 6 November and read once on 13 November, which splits their gaps into the estimate's own error and what the index did between the snapshot and its close: <a href="https://osf.io/4mcgf">osf.io/4mcgf</a>. H8, whose window is open now, was frozen there before it opened: <a href="https://osf.io/nzshu">osf.io/nzshu</a>.</p>
     </div>
+    <div class="fig" style="grid-column:1/-1;margin-top:28px"><!-- results:limits -->
+      <div class="fig-frame">
+        <div class="fig-head"><h3 class="fig-title">Every limit set in volatility points, and where the reading landed</h3></div>
+        <div class="fig-body"><table class="score"><thead><tr><td></td><th scope="col">the line is the limit</th><th scope="col">reading</th><th scope="col">side</th></tr></thead><tbody>
+          <tr><th scope="row">H3a. Free estimate against Cboe's closes, five funds together</th><td class="trk"><i style="left:35.4%"></i></td><td><b>0.708</b> of 1.0</td><td><span class="st" data-state="ok">inside</span></td></tr>
+          <tr><th scope="row">H3a. Crude oil alone</th><td class="trk"><i style="left:88.3%"></i></td><td><b>1.767</b> of 1.0</td><td><span class="st" data-state="fail">over</span></td></tr>
+          <tr><th scope="row">H7a. Gold, free quotes against full-market quotes</th><td class="trk"><i style="left:6.8%"></i></td><td><b>0.034</b> of 0.25</td><td><span class="st" data-state="ok">inside</span></td></tr>
+          <tr><th scope="row">H7a. Crude oil, free quotes against full-market quotes</th><td class="trk"><i style="left:63.2%"></i></td><td><b>0.316</b> of 0.25</td><td><span class="st" data-state="fail">over</span></td></tr>
+          <tr><th scope="row">H7b. Gold, free quotes against GVZ's close</th><td class="trk"><i style="left:28.7%"></i></td><td><b>0.172</b> of 0.30</td><td><span class="st" data-state="ok">inside</span></td></tr>
+          <tr><th scope="row">H5e. Crude oil, empty bids skipped, against OVX's close</th><td class="trk"><i style="left:91.0%"></i></td><td><b>0.91</b> of 0.50</td><td><span class="st" data-state="fail">over</span></td></tr>
+        </tbody></table></div>
+      </div>
+      <div class="src">Mean absolute gaps, volatility points. Data provided by Databento (OPRA consolidated NBBO). Index closes: Cboe Global Markets. Derived aggregates only.</div>
+      <!-- /results:limits --></div>
     <div class="fig" style="grid-column:1/-1;margin-top:28px">
       <div class="ledger-wrap"><table class="ledger" id="ledger"></table></div>
     </div>
@@ -329,8 +355,7 @@
   <section class="section">
     <h2>What comes next</h2>
     <ul class="limits">
-      <li><b>12 and 13 November 2026.</b> H5e and H7 were read once, in wording fixed before the data, by the unattended workflow. Their results are in the ledger above, failures included.</li>
-      <li><b>7 December to 29 January.</b> A confirmatory test of the free feed's quotes against the consolidated feed across all eight recorded funds, written down under the project's research protocol and registered before its window opens. <i>Corrected 3 December 2026: the window was first set to open on 1 December; it moved because the registration had not yet been made.</i></li>
+      <li><b>Now, to 29 January 2027.</b> H8, the confirmatory test. For each of eight names: do the free feed and the consolidated feed give the same volatility on average, within 0.10 points, from the same contracts at the same minute? Registered on 4 December, before its window opened on 7 December, and read once, after it closes: <a href="https://osf.io/nzshu">osf.io/nzshu</a>.</li>
       <li><b>February 2027.</b> The write-up, failures included.</li>
     </ul>
   </section>
@@ -358,12 +383,10 @@
   <section class="section">
     <h2>What this cannot show</h2>
     <ul class="limits">
-      <li><b>The series is young.</b> The model-free comparison was calibrated on a single day, 11 September 2026. The series behind H3 began on 14 September and its registered window closed on 11 November 2026, about two months; H3 is tested on that series, not on the calibration.</li>
+      <li><b>The series is young.</b> H3 was tested on about two months of one autumn, 14 September to 11 November 2026. The band of strikes was set on a single day before that, 11 September.</li>
       <li><b>The feed is indicative.</b> Alpaca's free options data is not consolidated OPRA. Levels are approximate, and changes over time are more trustworthy than any single reading.</li>
-      <li><b>The daily panel is short.</b> Its 30-day windows overlap, so a month of rows is about one independent observation. It reports collection, not a premium.</li>
-      <li><b>One snapshot a day, before the close.</b> The free feed is read at about 2:30 p.m. New York and Cboe's indices close at 4:00, so every gap to an index includes whatever moved in between. The snapshot settled at that time on 1 October; September's ran later and less evenly. How much moves in that window has now been measured on consolidated quotes: on 25 turbulent days per fund between 2016 and 2026, the same volatility estimate moved a median 0.53 points between 2:30 and 3:55 p.m. (gold 0.14). That is large beside the tightest registered bars (0.25-0.30), so part of any gap is timing, not data. On this project's own days, the index's move after the snapshot has since been measured as well: see "Then the index moves" above. <span class="src">Data provided by Databento (OPRA consolidated NBBO).</span></li>
-      <li><b>H4 is close to a replication.</b> Its predictions come from published work. What is new is the data: collected first-hand, at zero budget, with volume and open interest per contract.</li>
-      <li><b>No licensed data is redistributed.</b> The Bloomberg section shows derived aggregates only (medians, counts and fitted lines), each marked <i>Source: Bloomberg Finance L.P.</i>; no Bloomberg quote, price or volatility is reproduced. The OPRA section likewise shows medians and counts only, each marked <i>Data provided by Databento</i>, and no OPRA quote or price. No Cboe or FRED series is mirrored. Index levels are quoted only where a result depends on them.</li>
+      <li><b>One snapshot a day, before the close.</b> The free feed is read at about 2:30 p.m. New York and Cboe's indices close at 4:00, so every gap to an index includes whatever moved in between. The snapshot settled at that time on 1 October; September's ran later and less evenly. How much moves in that window has now been measured on consolidated quotes: on 25 turbulent days per fund between 2016 and 2026, the same volatility estimate moved a median 0.53 points over five funds between 2:30 and 3:55 p.m. (gold 0.14, oil 0.74). That is large beside the tightest registered bars (0.25-0.30), so part of any gap is timing, not data. On this project's own days, the index's move after the snapshot has since been measured as well: see "Then the index moves" above. <span class="src">Data provided by Databento (OPRA consolidated NBBO).</span></li>
+      <li><b>H4 is close to a replication.</b> Its predictions come from published work. What is new is the data: collected first-hand, from a free feed, with volume and open interest per contract.</li>
     </ul>
   </section>
 
@@ -392,6 +415,7 @@
       <li><a href="https://github.com/gabrielmitton-cloud/volrec/blob/main/hypotheses/2026-09-19-h5-wing-quote-quality.md">H5, quote quality in the wings</a></li>
       <li><a href="https://github.com/gabrielmitton-cloud/volrec/blob/main/hypotheses/2026-10-08-h6-implied-vol-vs-technical-levels.md">H6, implied volatility against a trailing range</a></li>
       <li><a href="https://github.com/gabrielmitton-cloud/volrec/blob/main/hypotheses/2026-10-08-h7-free-feed-cboe-replica.md">H7, the free feed through Cboe's rules</a></li>
+      <li><a href="https://github.com/gabrielmitton-cloud/volrec/blob/main/hypotheses/2026-12-04-h8-free-feed-vs-opra-quotes.md">H8, the free feed against the consolidated feed</a></li>
       <li><a href="https://osf.io/z5gfu">H5e and H7 on OSF, independently timestamped</a></li>
       <li><a href="https://osf.io/4mcgf">The timing measurement on OSF, descriptive</a></li>
     </ul></div>
@@ -399,7 +423,6 @@
       <li><a href="tools/monitor.html">The instrument</a></li>
       <li><a href="tools/lab.html">The lab, what a retail seller keeps</a></li>
       <li><a href="tools/gamma-lab-v2.html">Gamma Lab, delta-hedging under friction</a></li>
-      <li><a href="tools/gamma-lab.html">Gamma Lab, the first version</a></li>
     </ul></div>
     <div><h3>Source</h3><ul>
       <li><a href="https://github.com/gabrielmitton-cloud/volrec">Repository</a></li>
@@ -409,7 +432,7 @@
   </footer>
 </main>
 
-<script src="tools/volrec.js"></script>
+<script src="tools/volrec.js?v=abce483a"></script>
 <script>
 (function () {
   "use strict";
@@ -419,20 +442,14 @@
 
   /* ---------------------------------------------------- documented results */
 
-  const CBOE = [
-    { sym: "SPY", idx: "VIX", level: 15.84 },
-    { sym: "QQQ", idx: "VXN", level: 21.02 },
-    { sym: "IWM", idx: "RVX", level: 19.98 },
-    { sym: "GLD", idx: "GVZ", level: 25.68 },
-    { sym: "USO", idx: "OVX", level: 58.92 }
-  ];
+  // 23 Dec 2026: five-fund averages only (Cboe approved aggregates). `model` is tools/volrec.js's own shortfall at each
+  // fund's index volatility that day, averaged; tools/test_site_js.py recomputes both from H3's registered table.
+  const VOLS = [16, 20, 25, 40, 59];
   const BANDS = [
-    { b: 0.10, strikes: 20, mean: 3.97, worst: -12.37 },
-    { b: 0.20, strikes: 30, mean: 1.31, worst: -4.39 },
-    { b: 0.30, strikes: 40, mean: 0.59, worst: -1.84 }
+    { b: 0.10, strikes: 20, mean: 3.97, model: 2.58 },
+    { b: 0.20, strikes: 30, mean: 1.31, model: 0.59 },
+    { b: 0.30, strikes: 40, mean: 0.59, model: 0.13 }
   ];
-  const AT30 = { SPY: [15.83, 15.84], QQQ: [20.79, 21.02], IWM: [20.51, 19.98], GLD: [25.36, 25.68], USO: [57.08, 58.92] };
-  const ATM4 = { QQQ: [16.11, 20.04], IWM: [14.49, 18.30], GLD: [24.56, 26.63], USO: [40.32, 44.96] };
   const H1 = [
     ["VIX/SPY", 127, 3.52, 5.14, 0.0000], ["VXN/QQQ", 127, 2.70, 3.68, 0.0003], ["RVX/IWM", 127, 3.07, 4.80, 0.0000],
     ["VXD/DIA", 127, 3.26, 5.02, 0.0000], ["OVX/USO", 127, 5.24, 4.40, 0.0000], ["GVZ/GLD", 127, 1.80, 3.97, 0.0001],
@@ -481,7 +498,7 @@
   const F1 = { u: 4, b: 0.10, first: true };
   const bandRedraw = segmented($("b-seg"), BANDS.map(x => ({ b: x.b, label: "±" + Math.round(x.b * 100) + "%" })),
     it => Math.abs(F1.b - it.b) < 0.004, it => { F1.b = it.b; paint1(); });
-  segmented($("u-seg"), CBOE.map((c, i) => ({ i, label: c.sym })), it => it.i === F1.u, it => { F1.u = it.i; paint1(); });
+  segmented($("u-seg"), VOLS.map((v, i) => ({ i, label: String(v) })), it => it.i === F1.u, it => { F1.u = it.i; paint1(); });
 
   mount($("scope"), function (W) {
     const host = V.clear($("scope"));
@@ -526,7 +543,7 @@
     const { g, X, py, ph, pw } = F1;
     if (!g) return;
     V.clear(g);
-    const u = CBOE[F1.u], s = u.level / 100, b = F1.b, T = V.T30, v = s * Math.sqrt(T);
+    const s = VOLS[F1.u] / 100, b = F1.b, T = V.T30, v = s * Math.sqrt(T);
     const lo = 1 - b, hi = 1 + b;
 
     const ks = [];
@@ -600,15 +617,10 @@
     const doc = BANDS.find(x => Math.abs(x.b - b) < 0.004);
     const meas = V.clear($("r-meas"));
     let note;
-    if (doc && doc.b === 0.30) {
-      const [ours, cb] = AT30[u.sym];
-      meas.append(document.createTextNode(V.sgn(ours - cb, 2)));
-      V.h("small", null, meas, "vol points");
-      note = `${u.sym} read ${ours.toFixed(2)} against ${u.idx} ${cb.toFixed(2)} on 11 September, using 40 strikes.`;
-    } else if (doc) {
-      meas.append(document.createTextNode(V.sgn(doc.worst, 2)));
-      V.h("small", null, meas, "worst of five");
-      note = `At ±${Math.round(b * 100)}% the five underlyings missed Cboe by ${doc.mean.toFixed(2)} points on average, and by ${Math.abs(doc.worst).toFixed(2)} at worst. Each underlying's own gap was not recorded at this band.`;
+    if (doc) {
+      meas.append(document.createTextNode(doc.mean.toFixed(2)));
+      V.h("small", null, meas, "vol points, mean");
+      note = `On 11 September the five funds' estimates at ±${Math.round(b * 100)}%, ${doc.strikes} strikes, missed their Cboe indices by ${doc.mean.toFixed(2)} points on average.`;
     } else {
       meas.append(document.createTextNode("n/a"));
       V.h("small", null, meas, "not measured");
@@ -618,122 +630,45 @@
     bandRedraw();
   }
 
-  /* ------------------------------------------------ Fig. 2, the dumbbells */
+  /* ------------------------------------------- Fig. 2, gap against the band */
 
-  const F2 = { mode: "atm" };
-  const MODES = [
-    { key: "atm", label: "At the money, 4 Sep", data: ATM4, mean: 3.61, n: "four pairs" },
-    { key: "mf", label: "Model-free ±30%, 11 Sep", data: AT30, mean: 0.59, n: "five underlyings" }
-  ];
-  const ORDER = ["SPY", "IWM", "QQQ", "GLD", "USO"];
-  const IDX = Object.fromEntries(CBOE.map(c => [c.sym, c.idx]));
-  let update2 = () => {};
-  segmented($("d-seg"), MODES, it => it.key === F2.mode, it => { F2.mode = it.key; update2(true); });
-
-  mount($("dumb"), function (W) {
-    const host = V.clear($("dumb"));
-    const narrow = W < 620;
-    const m = { l: narrow ? 64 : 118, r: narrow ? 58 : 96, t: 64, b: 34 }, rh = narrow ? 44 : 52;
-    const H = m.t + m.b + rh * ORDER.length;
-    const svg = V.s("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": "Dumbbell chart comparing this project's volatility readings with Cboe's index for five underlyings" }, host);
-    const X = V.lin(10, 65, m.l, W - m.r);
-    for (const t of V.ticks(10, 60, 5)) {
-      V.s("line", { x1: X(t), y1: m.t - 14, x2: X(t), y2: H - m.b, class: "grat-line" }, svg);
-      V.s("text", { x: X(t), y: H - m.b + 18, "text-anchor": "middle" }, svg, t);
-    }
-    V.s("text", { x: W - m.r, y: H - 2, "text-anchor": "end", class: "lab-dim" }, svg, "volatility, annualised points");
-
-    const sum = V.s("g", { transform: `translate(${m.l},24)` }, svg);
-    const sumV = V.s("text", { x: 0, y: 0, class: "lab-strong", style: "font-size:22px" }, sum);
-    const sumK = V.s("text", { x: 0, y: 20, class: "lab" }, sum);
-    V.s("text", { x: W - m.r + (narrow ? 50 : 80), y: m.t - 18, "text-anchor": "end", class: "lab-dim" }, svg, "gap");
-
-    const rows = ORDER.map((sym, i) => {
-      const y = m.t + rh * i + rh / 2;
-      V.s("text", { x: 0, y: y - 2, class: "lab-strong" }, svg, sym);
-      V.s("text", { x: 0, y: y + 13, class: "lab-dim" }, svg, IDX[sym]);
-      const bar = V.s("rect", { x: 0, y: -1, width: 1, height: 2, fill: "var(--ink-4)", class: "mv" }, svg);
-      const dO = V.s("g", { class: "mv" }, svg), dC = V.s("g", { class: "mv" }, svg);
-      V.s("circle", { r: 6.5, fill: "var(--free)", stroke: "var(--panel)", "stroke-width": 2 }, dO);
-      V.s("circle", { r: 6.5, fill: "var(--cboe)", stroke: "var(--panel)", "stroke-width": 2 }, dC);
-      const gap = V.s("text", { x: W - m.r + (narrow ? 50 : 80), y: y + 4, "text-anchor": "end", class: "lab-strong" }, svg);
-      const none = V.s("text", { x: X(10) + 4, y: y + 4, class: "lab-dim" }, svg, "no matched reading that day");
-      const hit = V.s("rect", { x: 0, y: y - rh / 2, width: W, height: rh, fill: "transparent", tabindex: 0 }, svg);
-      V.hover(hit, () => {
-        const mo = MODES.find(x => x.key === F2.mode), vals = mo.data[sym];
-        if (!vals) return [`${sym}, ${mo.label}`, [{ v: "n/a", k: "no matched reading" }]];
-        return [`${sym} against ${IDX[sym]}, ${mo.label}`, [
-          { v: vals[0].toFixed(2), k: "free feed", c: "var(--free)" },
-          { v: vals[1].toFixed(2), k: "Cboe", c: "var(--cboe)" },
-          { v: V.sgn(vals[0] - vals[1], 2), k: "gap, vol points" }]];
-      });
-      return { sym, y, bar, dO, dC, gap, none };
-    });
-
-    update2 = function (animate) {
-      const mo = MODES.find(x => x.key === F2.mode);
-      sumV.textContent = mo.mean.toFixed(2);
-      sumK.textContent = narrow ? `mean absolute gap, ${mo.n}` : `mean absolute gap to Cboe, vol points, across ${mo.n}`;
-      rows.forEach(r => {
-        const vals = mo.data[r.sym];
-        [r.bar, r.dO, r.dC].forEach(el => { el.style.transition = animate && !V.calm ? "" : "none"; });
-        if (!vals) {
-          [r.bar, r.dO, r.dC].forEach(el => { el.style.opacity = 0; });
-          r.gap.textContent = "";
-          r.none.style.opacity = 1;
-          return;
-        }
-        const [o, c] = vals, a = Math.min(o, c), z = Math.max(o, c);
-        r.none.style.opacity = 0;
-        r.bar.style.opacity = 1; r.dO.style.opacity = 1; r.dC.style.opacity = 1;
-        r.bar.style.transform = `translate(${X(a)}px, ${r.y}px) scale(${Math.max(1, X(z) - X(a))}, 1)`;
-        r.dO.style.transform = `translate(${X(o)}px, ${r.y}px)`;
-        r.dC.style.transform = `translate(${X(c)}px, ${r.y}px)`;
-        r.gap.textContent = V.sgn(o - c, 2);
-      });
-    };
-    update2(false);
-  });
-  table($("dumb-table"), ["underlying", "index", "free feed, 4 Sep", "Cboe, 4 Sep", "free feed, 11 Sep", "Cboe, 11 Sep"],
-    ORDER.map(s => [s, IDX[s], ATM4[s] ? ATM4[s][0].toFixed(2) : "n/a", ATM4[s] ? ATM4[s][1].toFixed(2) : "n/a", AT30[s][0].toFixed(2), AT30[s][1].toFixed(2)]));
-
-  /* ------------------------------------------- Fig. 3, gap against the band */
-
-  const usoModel = BANDS.map(x => Math.abs((V.truncVol(0.5892, x.b, V.T30, 1600) - 0.5892) * 100));
-  const S3 = [
-    { label: "Measured, worst of five", color: "var(--free)", vals: BANDS.map(x => Math.abs(x.worst)) },
-    { label: "Lognormal model, USO", color: "var(--model)", vals: usoModel },
-    { label: "Measured, mean of five", color: "var(--ink-3)", vals: BANDS.map(x => x.mean) }
+  const S2 = [
+    { label: "Measured, mean of five", end: "Measured", color: "var(--free)", vals: BANDS.map(x => x.mean) },
+    { label: "Lognormal model, mean of five", end: "Model", color: "var(--model)", vals: BANDS.map(x => x.model) }
   ];
   mount($("trunc"), function (W) {
     const host = V.clear($("trunc"));
     const narrow = W < 620;
-    const m = { l: 40, r: narrow ? 16 : 180, t: 18, b: 40 };
+    const m = { l: 40, r: narrow ? 16 : 140, t: 28, b: narrow ? 52 : 40 };
     const H = Math.round(Math.max(280, Math.min(400, W * 0.42)));
     const svg = V.s("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": "Line chart of the gap to Cboe against strike band width" }, host);
-    const X = V.lin(0.1, 0.3, m.l + 24, W - m.r - 24), Y = V.lin(0, 14, H - m.b, m.t);
-    for (const t of [0, 2, 4, 6, 8, 10, 12, 14]) {
+    const X = V.lin(0.1, 0.3, m.l + 24, W - m.r - 24), Y = V.lin(0, 4, H - m.b, m.t);
+    for (const t of [0, 1, 2, 3, 4]) {
       V.s("line", { x1: m.l, y1: Y(t), x2: W - m.r, y2: Y(t), class: t ? "grat-line" : "zero" }, svg);
       V.s("text", { x: m.l - 8, y: Y(t) + 3, "text-anchor": "end" }, svg, t);
     }
-    BANDS.forEach(x => V.s("text", { x: X(x.b), y: H - m.b + 18, "text-anchor": "middle", class: "lab" }, svg, `±${Math.round(x.b * 100)}%  ${x.strikes} strikes`));
-    V.s("text", { x: m.l - 8, y: m.t - 6, "text-anchor": "end", class: "lab-dim" }, svg, "pts");
+    BANDS.forEach(x => {          // two lines on a phone, where one ran into the next
+      const at = { x: X(x.b), "text-anchor": "middle" }, band = `±${Math.round(x.b * 100)}%`, k = `${x.strikes} strikes`;
+      V.s("text", Object.assign({ y: H - m.b + 18, class: "lab" }, at), svg, narrow ? band : `${band}  ${k}`);
+      if (narrow) V.s("text", Object.assign({ y: H - m.b + 33 }, at), svg, k);
+    });
+    V.s("text", { x: m.l - 8, y: 11, "text-anchor": "end", class: "lab-dim" }, svg, "pts");
 
     const cross = V.s("line", { x1: 0, y1: m.t, x2: 0, y2: H - m.b, stroke: "var(--rule-2)", "stroke-width": 1, opacity: 0 }, svg);
-    S3.forEach(s => {
+    S2.forEach(s => {
       V.s("path", { d: "M" + BANDS.map((x, i) => X(x.b).toFixed(1) + "," + Y(s.vals[i]).toFixed(1)).join("L"),
         fill: "none", stroke: s.color, "stroke-width": 2, "stroke-linejoin": "round" }, svg);
       BANDS.forEach((x, i) => V.s("circle", { cx: X(x.b), cy: Y(s.vals[i]), r: 4.5, fill: s.color, stroke: "var(--panel)", "stroke-width": 2 }, svg));
     });
     if (!narrow) {
       // direct labels at the right end, with leader lines where the values bunch up
-      const ends = S3.map(s => ({ s, y: Y(s.vals[2]) })).sort((a, z) => a.y - z.y);
+      const ends = S2.map(s => ({ s, y: Y(s.vals[2]) })).sort((a, z) => a.y - z.y);
       let last = -1e9;
       ends.forEach(e => {
         const ly = Math.max(e.y, last + 16); last = ly;
         const x0 = X(0.3) + 8, x1 = X(0.3) + 34;
         V.s("path", { d: `M${x0},${e.y}L${x1 - 6},${ly}L${x1},${ly}`, fill: "none", stroke: "var(--ink-4)" }, svg);
-        V.s("text", { x: x1 + 4, y: ly + 3.5, class: "lab" }, svg, `${e.s.label}  ${e.s.vals[2].toFixed(2)}`);
+        V.s("text", { x: x1 + 4, y: ly + 3.5, class: "lab" }, svg, `${e.s.end} ${e.s.vals[2].toFixed(2)}`);
       });
     }
     const hit = V.s("rect", { x: m.l, y: m.t, width: Math.max(0, W - m.r - m.l), height: Math.max(0, H - m.b - m.t), fill: "transparent", tabindex: 0 }, svg);
@@ -741,7 +676,7 @@
     const show = (i, cx, cy) => {
       const x = BANDS[i];
       cross.setAttribute("x1", X(x.b)); cross.setAttribute("x2", X(x.b)); cross.setAttribute("opacity", 1);
-      V.tipShow(cx, cy, `±${Math.round(x.b * 100)}% band, ${x.strikes} strikes`, S3.map(s => ({ v: s.vals[i].toFixed(2), k: s.label, c: s.color })));
+      V.tipShow(cx, cy, `±${Math.round(x.b * 100)}% band, ${x.strikes} strikes`, S2.map(s => ({ v: s.vals[i].toFixed(2), k: s.label, c: s.color })));
     };
     hit.addEventListener("pointermove", e => {
       const r = svg.getBoundingClientRect(), bx = X.inv((e.clientX - r.left) * (W / r.width));
@@ -757,10 +692,10 @@
     });
     hit.addEventListener("blur", () => { cross.setAttribute("opacity", 0); V.tipHide(); });
   });
-  table($("trunc-table"), ["band", "strikes", "measured mean", "measured worst", "model, USO"],
-    BANDS.map((x, i) => ["±" + Math.round(x.b * 100) + "%", x.strikes, x.mean.toFixed(2), V.sgn(x.worst, 2), V.sgn(-usoModel[i], 2)]));
+  table($("trunc-table"), ["band", "strikes", "measured, mean of five", "model, mean of five"],
+    BANDS.map(x => ["±" + Math.round(x.b * 100) + "%", x.strikes, x.mean.toFixed(2), x.model.toFixed(2)]));
 
-  /* ------------------------------------------------------ Fig. 4, the waffle */
+  /* ------------------------------------------------------ Fig. 3, the waffle */
 
   const F4 = { key: "pooled" };
   const waffle = $("waffle");
@@ -780,7 +715,7 @@
   segmented($("s-seg"), SIMS, it => it.key === F4.key, it => { F4.key = it.key; paint4(); });
   paint4();
 
-  /* ---------------------------------------------- Fig. 5, the forest plot */
+  /* ---------------------------------------------- Fig. 4, the forest plot */
 
   const H1s = [...H1].sort((a, z) => z.mean - a.mean);
   mount($("forest"), function (W) {
@@ -837,6 +772,7 @@
       ["H5", "What free option data costs sits in the far wings, and it is the estimator's handling of missing bids rather than the quotes.", "19 Sep 2026", RESULTS.H5.st, [RESULTS.H5.ev, "H5b holds (44 of 44); H5a holds weakly (0.33 of a spread; corrected 17 Oct for a spreadsheet-reader bug, from 36 of 36 and 0.40 - verdicts unchanged); H5f holds, H5f-a exactly on the bar"], "2026-09-19-h5-wing-quote-quality.md"],
       ["H6", "Implied volatility forecasts tomorrow's trading range better than a technical-levels rule (14-day ATR).", "8 Oct 2026", ["tested", "Tested, fails"], ["ATR has the lower error on all 9 pairs, 2016 to 2026", "implied volatility overshoots the range 1.6 to 2.3 times; its edge after volatility spikes holds"], "2026-10-08-h6-implied-vol-vs-technical-levels.md"],
       ["H7", "The free feed, run through Cboe's own rules, reproduces Cboe's oil and gold volatility indices.", "8 Oct 2026", RESULTS.H7.st, RESULTS.H7.ev, "2026-10-08-h7-free-feed-cboe-replica.md"],
+      ["H8", "On average, the free feed gives eight names the same 30-day volatility as the consolidated feed: within 0.10 points, from the same contracts at the same minute.", "4 Dec 2026", ["waiting", "Not yet read"], ["window open: 7 Dec 2026 to 29 Jan 2027, 37 trading days", "the confirmatory test; read once, after the window closes"], "2026-12-04-h8-free-feed-vs-opra-quotes.md"],
       ["T", "The timing measurement: how much of H5e's and H7's gaps is the index moving between the snapshot and its close. Descriptive: no test, no bar.", "6 Nov 2026", RESULTS.timing.st, RESULTS.timing.ev, "2026-11-06-index-timing.md"]
     ];
     rows.forEach(([id, claim, reg, st, ev, file]) => {
@@ -879,7 +815,7 @@
     kpi("implied vol range", ivs.length ? `${V.pct(ivs[0])} to ${V.pct(ivs[ivs.length - 1])}` : "n/a", "30 days out, at the money");
     kpi("inverted term structure", ts.length ? `${inverted} of ${ts.length}` : "n/a", "names where the near expiry is richer than the far one");
     kpi("strike surface", h.surface.label, h.surface.days ? `newest ${h.surface.newest}, ${h.surface.names} of ${V.SURFACE.length} underlyings` : "see panel health");
-    kpi("independent months", String(Math.floor(days.length / V.WINDOW_DAYS)), "separate 21-day windows; the long sample has about 127 a pair, so no premium is read from these");
+    kpi("independent months", String(Math.floor(days.length / V.WINDOW_DAYS)), "separate 21-day windows; the long sample has up to 127 a pair, so no premium is read from these");
 
     const hr = V.clear($("health"));
     [["ATM panel", h.atm], ["Strike surface", h.surface]].forEach(([k, s]) => {

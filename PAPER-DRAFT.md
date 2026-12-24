@@ -169,18 +169,18 @@ volatility and truncated at ±30% of spot, recovers that volatility to within 0.
 volatilities from 13% to 51%. The same estimator on real free-feed quotes depends heavily on how many
 strikes it integrates. On 11 September 2026, against Cboe's published closes:
 
-| strike band | mean absolute gap to Cboe | worst |
-|---|---|---|
-| ±10% (20 strikes) | 3.97 points | -12.37 |
-| ±20% (30 strikes) | 1.31 | -4.39 |
-| ±30% (40 strikes) | 0.59 | -1.84 |
+| strike band | mean absolute gap to Cboe, five funds |
+|---|---|
+| ±10% (20 strikes) | 3.97 points |
+| ±20% (30 strikes) | 1.31 |
+| ±30% (40 strikes) | 0.59 |
 
-*(Clarified 3 Dec 2026 after an outside review: "worst" is the day's largest gap in size, shown with its sign -
-this project's estimate minus Cboe's index.)*
+*(Changed 23 Dec 2026: five-fund averages only. The draft also gave that day's single-fund gaps and one index level; Cboe's
+approval covers aggregate statistics. The registered table is in H3's file.)*
 
-At the widest band the free feed's SPY estimate was 15.83 against a published VIX of 15.84. Most of the
+Most of the
 gap was truncation: a fixed ±10% band spans about 2.2 standard deviations on a 16-volatility fund but 0.6
-on crude oil near 59, which is why USO read twelve points light. This is Jiang and Tian's (2005)
+on crude oil near 59, the worst of the five. This is Jiang and Tian's (2005)
 mechanism, measured on free data. Widening the band shows a coverage effect; it does not by itself rule
 out the feed's own error, the snapshot's timing or the index-versus-fund difference, which sections 5.1,
 5.4 and 6 measure separately. *(Wording narrowed 28 Oct 2026 after an outside review, M09; it read "the gap
@@ -197,8 +197,8 @@ the time, not 5%; the volume contrast keeps its 5% only as far as busy and quiet
 the collected panel rejects a true null 63.8% of the time, because most days move together.
 
 **A known result, recovered.** Before any claim about the new data, the same frozen code was run on ten
-years of Cboe's own indices against their underlying funds (2016-2026, about 127 non-overlapping
-one-month episodes per pair). The volatility risk premium - implied volatility above the realised
+years of Cboe's own indices against their underlying funds (2016-2026, up to 127 non-overlapping
+one-month episodes per pair; 74 to 110 on the four whose index stopped early). The volatility risk premium - implied volatility above the realised
 volatility that follows, in volatility points (not the variance premium, whose sample mean can differ in
 sign; H2 measures that) - is significantly positive on 9 of 11 pairs (VIX/SPY +3.52 points, t = 5.14); 9 survive
 Benjamini-Hochberg control and 8 the dependence-robust Benjamini-Yekutieli correction. The method finds

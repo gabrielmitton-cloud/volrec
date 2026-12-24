@@ -88,6 +88,11 @@ against 21.02 (-0.23), GLD 25.36 against 25.68 (-0.32), IWM 20.51 against 19.98
 test H3.** A single day cannot distinguish a method that works from a method
 that happened to land. The hypothesis is tested on the accumulated series.
 
+*Note beside this table, 23 Dec 2026 (Gabriel's decision of 18 Nov): the single-day, single-fund values here and in the
+table of 17 September below were written before Cboe approved this project's use of its index data on 4 November 2026. That
+approval covers aggregate statistics. A registered block is never edited, so they stay as recorded; the site, the README and
+the paper give five-fund averages only. Index closes: Cboe Global Markets.*
+
 ## The series so far, 17 September 2026 - first run on accumulated data
 
 `modelfree.py` had not been run since the 11 September calibration. Run on the

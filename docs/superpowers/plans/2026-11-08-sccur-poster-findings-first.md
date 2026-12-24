@@ -465,7 +465,7 @@ def check_svg(case, svg):
 
 ROWS = [("2026-09-14", 16.9, 17.1), ("2026-09-30", 15.9, 16.3), ("2026-10-01", 16.3, 16.4),
         ("2026-10-30", 21.4, 19.4), ("2026-11-02", 20.6, 21.2), ("2026-11-11", 24.3, 28.2)]
-BANDS = [("±10%", 20, 3.97, -12.37, "USO"), ("±20%", 30, 1.31, -4.39, None), ("±30%", 40, 0.59, -1.84, "USO")]
+BANDS = [("±10%", 20, 3.97), ("±20%", 30, 1.31), ("±30%", 40, 0.59)]   # single funds' gaps removed 23 Dec 2026
 POINTS = [("Against Bloomberg, all far strikes (179)", 0.33, "0.33", False),
           ("Against the full market (OPRA), all far strikes (466)", 0.5, "0.500", False),
           ("Where both feeds show a bid (Bloomberg, 134)", 0.67, "0.67", True)]
@@ -540,7 +540,7 @@ class BandBars(unittest.TestCase):
         s = charts.band_bars(BANDS)
         check_svg(self, s)
         self.assertEqual(s.count(f'fill="{charts.ORANGE}"'), 1)          # the widest band, highlighted
-        for t in ("3.97", "1.31", "0.59", "worst: USO −12.37", "worst −4.39", "40 strikes"):
+        for t in ("3.97", "1.31", "0.59", "40 strikes"):
             self.assertIn(t, s)
         widths = [float(v) for v in re.findall(r'<rect [^>]*width="([\d.]+)"', s)]
         self.assertEqual(widths, sorted(widths, reverse=True))           # a longer bar is a bigger gap
@@ -813,7 +813,7 @@ QUOTE_POINTS = [("Against Bloomberg, all far strikes (179)", 0.33, "0.33", False
 QUOTE_BAR = 0.5
 # H5f-b 64 of 64 ("H5f, read 25 September 2026"); H5b 44 of 44 (Result, corrected 17 Oct).
 EMPTY_BIDS = ("64 of 64", "44 of 44")
-# TRUNCATION_WHY's 16-vol name and 59-vol crude oil (VIX 15.84 and OVX 58.92 on 11 Sep 2026). The curves are a
+# TRUNCATION_WHY's 16-vol name and 59-vol crude oil (whole points; levels removed 23 Dec 2026). The curves are a
 # lognormal model, not market data; the Recipe test ties them to that sentence.
 CALM, WILD = ("S&P 500", 0.16), ("Crude oil", 0.59)
 HEADLINES = (HEADLINE, HEADLINE_IF_H7_FAILS, HEADLINE_IF_H7_AND_H3_FAIL)
