@@ -341,10 +341,18 @@ def check_landing(rows, days):
 
 
 def rows_of(path):
+    """csv.DictReader's rows, each repeated value kept once (24 Dec 2026): the surface file's 192,966 rows took 348 MB, and
+    182 this way. The pressure test reads them here too; five copies of it at once ran an 8 GB Mac out of memory."""
     if not path.exists():
         return None
+    kept, out = {}, []
     with path.open(newline="") as f:
-        return list(csv.DictReader(f))
+        for r in csv.DictReader(f):
+            for k, v in r.items():
+                if type(v) is str:                  # not the None of a short row, nor the list of a long one
+                    r[k] = kept.setdefault(v, v)
+            out.append(r)
+    return out
 
 
 def day_span(rows):

@@ -44,6 +44,8 @@ class _NeverH8Reading(subprocess.Popen):
         super().__init__(args, *a, **k)
 subprocess.Popen = _NeverH8Reading
 
+import tidy; tidy.one_folder()      # 24 Dec 2026: this run and the programs it starts leave no temporary folder behind
+
 # 31 Oct 2026: the slowest checks are separate programs that read the repository and write nothing into it.
 # Started here, side by side, and collected where they are judged, a run takes ~12 s instead of ~37 s (the
 # pre-push hook waits on it; the auditor runs it once per mutant). Each is judged exactly as before, on its
@@ -263,7 +265,7 @@ import importlib.util as _iu
 _ss = _iu.spec_from_file_location("surf", R / "surface.py")
 _sm = _iu.module_from_spec(_ss); _ss.loader.exec_module(_sm)
 if surf.exists():
-    srows = list(csv.DictReader(surf.open(newline="")))
+    srows = _phe.rows_of(surf)
     shdr = next(csv.reader(surf.open(newline="")))
     ok(shdr == _sm.FIELDS, f"surface header matches its FIELDS ({len(shdr)} cols)")
     ok(all(len(r) == len(_sm.FIELDS) for r in srows), "no ragged surface rows")

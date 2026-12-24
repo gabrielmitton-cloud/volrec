@@ -51,7 +51,8 @@ def calls(path, names):
     return sorted(out)
 
 
-programs = sorted([*ROOT.glob("tools/test_*.py"), *ROOT.glob("lab/test_*.py"), *ROOT.glob("poster/test_*.py")])
+programs = sorted([*ROOT.glob("tools/test_*.py"), *ROOT.glob("lab/test_*.py"), *ROOT.glob("poster/test_*.py"),
+                   ROOT / "tools/pressure_test.py"])
 making = [p for p in programs if calls(p, {"mkdtemp"})]
 check(f"some of the {len(programs)} test programs make folders with mkdtemp (so the next line covers something)",
       len(making) >= 5, len(making))
