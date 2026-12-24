@@ -68,7 +68,7 @@ How it is built, in the order the data flows (the map below has the file names):
 7. *Public:* the site (GitHub Pages from `main`, no build step), the SCCUR poster, the OSF registrations.
    Every published number is printed by a script here and re-runs to the same value.
 
-What each hypothesis claims and where it stands: `hypotheses/README.md`. H8 and H10 are drafts, H9 is
+What each hypothesis claims and where it stands: `hypotheses/README.md`. H10 is a draft, H9 is
 reserved, `lab/` is a separate exploratory study, `analysis/` holds one finished benchmark (section 9).
 
 ## 2. Map of the folders

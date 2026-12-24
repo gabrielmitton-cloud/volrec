@@ -374,6 +374,21 @@ def check_ticker_coverage(rows, newest):
         warn(f"{len(other)} ticker(s) missing on {newest} that are not monthly-only: {', '.join(other)}")
 
 
+def check_both_sides(rows, newest):
+    """WARN when an expiry on the newest day was recorded with only its calls or only its puts (24 Dec 2026). surface.py
+    refuses a symbol only when both answers are empty, so half a chain is written as a whole day. The estimators need a
+    strike with both sides, so such a day is lost to them, not biased: worth reading, like a missing name."""
+    newest = newest.isoformat() if hasattr(newest, "isoformat") else str(newest)
+    legs = {}
+    for r in rows:
+        if r.get("date") == newest:
+            legs.setdefault((r["symbol"], r["expiration"]), set()).add(r["type"])
+    half = [f"{s} {e} ({'calls' if t == {'C'} else 'puts'} only)" for (s, e), t in sorted(legs.items()) if len(t) == 1]
+    if half:
+        warn(f"{len(half)} chain(s) on {newest} hold one side only: {', '.join(half)}. The feed answered for one side and "
+             f"surface.py kept it; no model-free reading can use them.")
+
+
 def check_atm():
     print("ATM panel  data/iv_history.csv")
     rows = rows_of(ATM)
@@ -450,6 +465,8 @@ def check_surface():
     elif missing:
         warn(f"{days[-1]} is missing {', '.join(missing)}. One quiet name is "
              f"normal; a name absent for several days is not.")
+
+    check_both_sides(rows, days[-1])
 
     # Within one day, every contract should carry nearly the same quote time.
     # The across-day spread is pressure_test.py's warning; this is the other half.

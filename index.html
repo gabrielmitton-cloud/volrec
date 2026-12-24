@@ -65,10 +65,8 @@
         <div class="scope-screen" id="scope"></div>
         <div class="readout">
           <div>
-            <p class="ctl-k">Volatility of the underlying, in points</p>
-            <div class="seg" id="u-seg" role="group" aria-label="volatility of the underlying"></div>
-          </div>
-          <div>
+            <p class="ctl-k">Volatility of the fund, in points</p>
+            <div class="seg" id="u-seg" role="group" aria-label="volatility of the fund, in points"></div>
             <p class="hint">16 is a calm stock index; crude oil was near 59 in September.</p>
           </div>
           <div>
@@ -395,7 +393,7 @@
     <h2>Data sources</h2>
     <ul class="limits">
       <li><b>Option quotes.</b> Alpaca Markets, free indicative options feed, recorded once a trading day by this project. Not consolidated OPRA. The daily snapshots are published with Alpaca's agreement (10 Oct 2026) for personal, non-commercial research use; they are not covered by the code's MIT licence.</li>
-      <li><b>Volatility indices.</b> VIX, VXN, RVX, VXD, OVX, GVZ, VXSLV, VXEEM, VXGDX, VXXLE, VIX9D and VIX3M: Cboe Global Markets, from Cboe's public daily index files. EVZ: Chicago Board Options Exchange, CBOE EuroCurrency ETF Volatility Index [EVZCLS], retrieved from FRED, Federal Reserve Bank of St. Louis, as Cboe has withdrawn its own file. Index levels are quoted only where a result depends on them.</li>
+      <li><b>Volatility indices.</b> VIX, VXN, RVX, VXD, OVX, GVZ, VXSLV, VXEEM, VXGDX, VXXLE, VIX9D and VIX3M: Cboe Global Markets, from Cboe's public daily index files. EVZ: Chicago Board Options Exchange, CBOE EuroCurrency ETF Volatility Index [EVZCLS], retrieved from FRED, Federal Reserve Bank of St. Louis, as Cboe has withdrawn its own file. Shown here only as averages and counts, never as an index's daily closes.</li>
       <li><b>Risk-free rate.</b> Board of Governors of the Federal Reserve System (US), 1-Month Treasury Constant Maturity Rate [DGS1MO], retrieved from FRED, Federal Reserve Bank of St. Louis.</li>
       <li><b>VIX history.</b> Chicago Board Options Exchange, CBOE Volatility Index: VIX [VIXCLS], retrieved from FRED, Federal Reserve Bank of St. Louis. Used for the forecasting benchmark in the repository.</li>
       <li><b>FRED.</b> This product uses the FRED® API but is not endorsed or certified by the Federal Reserve Bank of St. Louis. Use of FRED data is subject to the <a href="https://fred.stlouisfed.org/docs/api/terms_of_use.html">FRED® API Terms of Use</a>.</li>
@@ -502,7 +500,7 @@
 
   mount($("scope"), function (W) {
     const host = V.clear($("scope"));
-    const H = Math.round(Math.max(300, Math.min(540, W * 0.6)));
+    const H = Math.round(Math.max(300, Math.min(600, W * 0.72)));      // as tall as the readings beside it
     const m = { l: 10, r: 10, t: 34, b: 42 };
     const svg = V.s("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, tabindex: 0, role: "img",
       "aria-label": "Lognormal distribution of the forward price with the strike band marked. Use the left and right arrow keys to change the band." }, host);
@@ -620,7 +618,7 @@
     if (doc) {
       meas.append(document.createTextNode(doc.mean.toFixed(2)));
       V.h("small", null, meas, "vol points, mean");
-      note = `On 11 September the five funds' estimates at ±${Math.round(b * 100)}%, ${doc.strikes} strikes, missed their Cboe indices by ${doc.mean.toFixed(2)} points on average.`;
+      note = `One day, 11 September: ${doc.strikes} strikes within ±${Math.round(b * 100)}%, against each fund's Cboe index.`;
     } else {
       meas.append(document.createTextNode("n/a"));
       V.h("small", null, meas, "not measured");

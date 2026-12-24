@@ -1,4 +1,4 @@
-# H8 — DRAFT registration (NOT registered; drafted 10 Oct 2026, to decide with Gabriel after the 12–19 Nov verdicts)
+# H8 — the draft (10 Oct 2026). REGISTERED 4 Dec 2026 as `hypotheses/2026-12-04-h8-free-feed-vs-opra-quotes.md`, which governs
 
 > **2 Dec 2026:** the text to register is now `docs/drafts/2026-12-02-h8-registration-draft.md`. H8 was not
 > registered before 1 Dec, so its window opens Mon 7 Dec 2026 (to Fri 29 Jan 2027, 37 trading days); 1-4 Dec are

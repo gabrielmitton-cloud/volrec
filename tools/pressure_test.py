@@ -3378,6 +3378,20 @@ ok("1 of 3 tickers on 2026-10-02" in _cb.getvalue() and "accepted 8 Oct): MDY" i
    "panel_health names every missing ticker: monthly-only ones as the accepted gap, any other as a WARN")
 _phm.warns.clear()
 ok(_phm.MONTHLY_ONLY == {"MDY", "FXE", "XLRE", "DUK"}, "the accepted monthly-only list is exactly the four (Gabriel, 8 Oct)")
+# 24 Dec 2026: surface.py refuses a symbol only when its calls AND its puts are both empty, so an answer with one side
+# missing is written as a whole day. It has never happened; until the recorder itself refuses it, the night's check says so.
+_leg = lambda d_, s_, e_, t_: {"date": d_, "symbol": s_, "expiration": e_, "type": t_}   # noqa: E731
+_side_rows = ([_leg("2026-12-22", "SPY", "2027-01-15", t_) for t_ in "P"]                 # an older day is not judged now
+              + [_leg("2026-12-23", "SPY", "2027-01-15", t_) for t_ in "CP"]
+              + [_leg("2026-12-23", "USO", "2027-01-15", t_) for t_ in "PP"]
+              + [_leg("2026-12-23", "GLD", e_, t_) for e_, t_ in (("2027-01-15", "C"), ("2027-01-15", "P"), ("2027-01-22", "C"))])
+_sides = getattr(_phm, "check_both_sides", lambda *a: None)
+with _ctx.redirect_stdout(_io.StringIO()):
+    _sides(_side_rows, date(2026, 12, 23))
+ok(len(_phm.warns) == 1 and "GLD 2027-01-22 (calls only)" in _phm.warns[0] and "USO 2027-01-15 (puts only)" in _phm.warns[0]
+   and "SPY" not in _phm.warns[0] and "check_both_sides(rows, days[-1])" in (R / "tools/panel_health.py").read_text(),
+   "panel_health names a chain recorded with only its calls or only its puts on the newest day")
+_phm.warns.clear()
 print("\n=== S. THE MONTHLY LEGS (surface.py, data/surface_monthly.csv, from 9 Oct 2026) ===")
 # Cboe's own legs for OVX/GVZ, recorded so they can be replayed (Gabriel, 7 Oct). Isolated like
 # the wide band: its own file, written after surface.csv, never read by registered code.

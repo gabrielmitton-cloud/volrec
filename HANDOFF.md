@@ -5498,8 +5498,12 @@ Global Markets. Aggregates only.*
   was that night, with the day lost. The guard now says "today is on main" to healthchecks.io, outside both. It does nothing
   until Gabriel makes the check there and adds its address as the secret `HC_DAY`.
 - *The six high recorder findings of 18 Nov, read again in today's code:* no lost or one-sided day in the record (every expiry
-  in the three surface files holds both calls and puts). Four fixes touch the recorders and wait for 29 January's data and his
-  yes; one is the signal above; one is a guard message. The page for him: `.codex-reviews/held/recorder-fixes.md`.
+  in the three surface files holds both calls and puts). `surface.py` would write a chain with its calls missing as a whole
+  day; the nightly health check now names one. The estimators refuse such a chain, so the day would be lost, not wrong.
+  Four fixes touch the recorders and wait for 29 January's data and his yes; one is the signal above; one is a guard message.
+  The page for him: `.codex-reviews/held/recorder-fixes.md`.
+- *Seen at 1280 and 375 px, live data, consoles clean, no sideways scroll:* the three pages. Figure 1's plot now fills its frame.
+- *The full audit* ran on this commit; its result is recorded with the push.
 - *Corrected:* "about six independent episodes" was six months' worth (three by 23 Dec); "127 windows per pair" is up to 127;
   the 14 Dec review had 20 findings, not 19; the plan for the surface file's size limit was already here (30 Oct entry).
 - *People:* names of professors and two people's addresses came out of this file; the mentor's stays, as credited on the poster.
