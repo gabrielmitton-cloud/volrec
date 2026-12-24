@@ -615,7 +615,7 @@ WHERE = {"headline": _TOP + (("main", (("class", "paper"),)), ("section", (("cla
 # The sentence the H7 passage answers, as a reader meets it, and the elements around it, attributes and all.
 INSAMPLE_SAID = "Rebuilt with Cboe's own rules, the free feed is not the problem."
 CONTEXT = WHERE["h7note"] + (("div", (("class", "prose"), ("style", "margin-top:28px"))), ("p", ()), ("b", ()))
-LEDGER_FN, LEDGER_CALL, ROWS = "function ledger(h) {", "\n  ledger(null);", "const rows = ["
+LEDGER_FN, LEDGER_CALL, ROWS = "function ledger() {", "\n  ledger();", "const rows = ["
 # The real page's ledger function, from its first line to its call, the generated passage cut out and its markers
 # kept, pinned 13 Nov 2026 after the ledger was looked at in a browser at 1280 and 375 px. Any change to the function
 # (its columns, its rows, an early return) changes it: look at the ledger again at both widths, then pin the new one.

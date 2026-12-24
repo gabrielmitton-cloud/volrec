@@ -22,7 +22,7 @@
   V.WATCHLIST = ["SPY", "DIA", "QQQ", "IWM", "MDY", "GLD", "SLV", "TLT", "IEF", "USO", "UNG", "FXE", "EEM", "EFA", "XLK", "XLF", "XLE", "XLV", "XLP", "XLU", "XLI", "XLY", "XLB", "XRT", "AAPL", "MSFT", "GOOGL", "AMZN", "META", "NVDA", "TSLA", "AMD", "PLTR", "COIN", "MSTR", "SMCI", "JNJ", "PG", "KO", "PEP", "WMT", "MCD", "VZ", "JPM", "BAC", "GS", "XOM", "CVX", "CAT", "BA", "UNH", "COST", "LQD", "HYG", "FXI", "XLC", "XLRE", "SMH", "XBI", "KRE", "GDX", "IBIT", "XHB", "XOP", "AVGO", "ORCL", "CRM", "ADBE", "INTC", "MU", "QCOM", "TSM", "NFLX", "CSCO", "TXN", "MS", "WFC", "C", "AXP", "SCHW", "LLY", "ABBV", "PFE", "MRK", "TMO", "HD", "NKE", "TGT", "LOW", "DIS", "GE", "DE", "LMT", "UPS", "RTX", "COP", "SLB", "OXY", "NEE", "DUK", "T", "CMCSA", "RIVN", "SOFI", "HOOD", "MARA", "RBLX", "SNOW", "CRWD"];
   V.SURFACE = ["SPY", "QQQ", "IWM", "GLD", "USO", "TSLA", "NVDA", "AAPL"];
 
-  V.NEED_DAYS = 40;          // trading days before the premium is worth estimating
+  V.WINDOW_DAYS = 21;        // trading days in one forward window: consecutive days share almost all of it
   V.SPREAD_LIMIT = 60;       // bid-ask spread, % of mid, above which a quote is flagged
 
   // Mirrored from tools/panel_health.py.
@@ -150,13 +150,15 @@
   // GitHub first: raw.githubusercontent sends access-control-allow-origin: * and
   // is at most five minutes behind the last commit. The Pages copy is the
   // fallback, and only redeploys after a push. A 404 from GitHub is authoritative:
-  // the file does not exist yet, which is a state, not an error.
+  // the file does not exist yet, which is a state, not an error. "no-cache" asks each
+  // time whether the file changed and downloads it only if it did (23 Dec 2026: every
+  // page of a visit used to download it again).
   V.load = async function (path, rel) {
     let missing = false, error = null;
-    const tries = [[V.RAW + path + "?cb=" + Date.now(), "github"], [(rel || "") + path, "pages"]];
+    const tries = [[V.RAW + path, "github"], [(rel || "") + path, "pages"]];
     for (const [url, src] of tries) {
       try {
-        const r = await fetch(url, { cache: "no-store" });
+        const r = await fetch(url, { cache: "no-cache" });
         if (r.status === 404) { missing = true; if (src === "github") break; continue; }
         if (!r.ok) throw new Error("HTTP " + r.status);
         return { rows: V.parseCSV(await r.text()), src };
@@ -167,12 +169,41 @@
     return { rows: null, missing, error: missing ? null : error };
   };
 
+  // The strike surface is the whole record: 34 MB on 23 Dec 2026, and half a megabyte more every trading
+  // day. Every page used to download all of it before drawing anything. A page shows the newest day, so it
+  // asks for the end of the file only. This site's own copy answers that (GitHub Pages republishes about a
+  // minute after a recording); a server that ignores the request sends the whole file, which reads the same.
+  // The earliest day in the tail is usually cut short and is dropped. If no earlier day shows that the newest
+  // is whole, twice as much is asked for. A browser that cannot read a part gets the whole file, as before.
+  V.TAIL_BYTES = 1e6;                       // the largest day so far is 0.6 MB
+  V.loadTail = async function (path, rel) {
+    const url = (rel || "") + path, part = range => fetch(url, { cache: "no-cache", headers: { Range: "bytes=" + range } });
+    try {
+      const top = await part("0-1023");
+      if (top.status === 404) return { rows: null, missing: true, error: null };
+      if (!top.ok) throw new Error("HTTP " + top.status);
+      const text = await top.text(), names = text.split(/\r?\n/)[0];
+      if (top.status !== 206) return { rows: V.parseCSV(text), missing: false, error: null };
+      for (let n = V.TAIL_BYTES; names.startsWith("date,symbol,") && n < 1e8; n *= 2) {
+        const r = await part("-" + n);
+        if (r.status !== 206) break;
+        const tail = await r.text();
+        if (tail.startsWith(names)) return { rows: V.parseCSV(tail), missing: false, error: null };
+        const rows = V.parseCSV(names + "\n" + tail.slice(tail.indexOf("\n") + 1)), days = V.days(rows);
+        if (!days.every(d => /^\d{4}-\d\d-\d\d$/.test(d))) break;
+        if (days.length > 1) return { rows: rows.filter(q => q.date !== days[0]), missing: false, error: null };
+      }
+    } catch (e) { /* the whole file, below, says why if it cannot be read either */ }
+    return V.load(path, rel);
+  };
+
   /* ------------------------------------------------------------------ health */
 
-  // The same verdicts tools/panel_health.py gives, computed in the browser.
-  V.health = function (atm, surf, now) {
+  // The same verdicts tools/panel_health.py gives, computed in the browser. atm is the at-the-money rows; got is
+  // what V.loadTail returned, so that a download that failed is never reported as a recorder that stopped.
+  V.health = function (atm, got, now) {
     now = now || new Date();
-    const today = V.isoDay(now), hour = now.getUTCHours(), out = {};
+    const today = V.isoDay(now), hour = now.getUTCHours(), out = {}, surf = got && got.rows;
 
     if (!atm || !atm.length) {
       out.atm = { state: "fail", label: "no rows", msg: "The ATM panel has no rows." };
@@ -183,7 +214,9 @@
         : { state: "ok", label: "fresh", msg: `Newest snapshot ${newest}, ${age} day${age === 1 ? "" : "s"} old.`, age, newest, days: d };
     }
 
-    if (surf == null) {
+    if (surf == null && got && got.error) {
+      out.surface = { state: "warn", label: "unread", msg: `The strike-surface file could not be read just now (${got.error}). Reload to try again.` };
+    } else if (surf == null) {
       const undue = today < V.SURFACE_START || (today === V.SURFACE_START && hour < V.SURFACE_LANDED_HOUR_UTC);
       const late = V.dayDiff(V.SURFACE_START, today);
       out.surface = undue
@@ -202,9 +235,7 @@
       else if (dups) { state = "fail"; label = "duplicates"; msg = `${dups} duplicate contract rows. The append guard has regressed.`; }
       else if (latest.size * 2 < V.SURFACE.length) { state = "fail"; label = "coverage"; msg = `Only ${latest.size} of ${V.SURFACE.length} underlyings on ${newest}; missing ${missing.join(", ")}.`; }
       else if (missing.length) { state = "warn"; label = "partial"; msg = `${newest} is missing ${missing.join(", ")}. One quiet name is normal; a name absent for several days is not.`; }
-      const ready = d.length >= 2 && V.dayDiff(d[d.length - 2], newest) <= 4;
-      out.surface = { state, label, msg, age, newest, days: d, missing, h4ready: ready,
-        h4: d.length < 2 ? `${d.length} day collected. H4 needs two consecutive.` : ready ? `${d.length} days collected. H4 is testable.` : `${d.length} days, but the newest two are too far apart to count as consecutive.` };
+      out.surface = { state, label, msg, age, newest, days: d, missing, names: latest.size };
     }
     return out;
   };

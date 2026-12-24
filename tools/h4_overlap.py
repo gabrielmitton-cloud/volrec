@@ -6,6 +6,8 @@ hedged.py files it under the day it STARTS, so neighbouring dates share most of 
 This prints the same table for the real calendar: which contract was held from when to when, and its volume at the start. The
 gains are made up (mean zero, the registration's own noise, analyze.SURF_*), so nothing here is a reading of H4: no recorded gain
 is printed, averaged or tested. "calendar day" is the unit that does not overlap: the gain made on one day, counted once.
+The volume contrast is honest only as far as busy and quiet contracts move alike: the day's shock then cancels between them. The
+second table lets the busy third move more (Gemini's point, asked blind on 23 Dec; how much more, on this panel, is not measured).
 
 Run: python tools/h4_overlap.py [--through 2026-12-23] [--one-day]     --one-day cuts every run to a day: the control
 """
@@ -24,6 +26,7 @@ import hedged                                                            # noqa:
 Run = namedtuple("Run", "symbol start end volume")                       # start, end: places in the list of recorded days
 UNITS = ("underlying-day", "date", "volume contrast", "calendar day")
 RHOS, REPS, SEED = (0.0, 0.3, 0.6), 1000, 23
+BUSY = (1.0, 1.25, 1.5, 2.0)                                             # the busy third's move with a shock, the quiet third's = 1
 
 
 def calendar(rows, through=None):
@@ -41,28 +44,33 @@ def calendar(rows, through=None):
     return runs, days
 
 
-def _share(runs):
-    """A mean over runs as weights on each day's shared shock, and the sd its own contract noise leaves."""
+def _share(runs, moves=lambda r: 1.0):
+    """A mean over runs as weights on each day's shared shock (times how much the run moves with it), and the sd its own
+    contract noise leaves."""
     w = defaultdict(float)
     for r in runs:
         for t in range(r.start, r.end):
-            w[t] += 1.0 / len(runs)
+            w[t] += moves(r) / len(runs)
     return list(w.items()), analyze.SURF_SD_CONTRACT * sqrt(sum(r.end - r.start for r in runs)) / len(runs)
 
 
-def false_alarms(runs, n_days, rho, reps=REPS, seed=SEED):
-    """{unit: % of made-up histories with NO premium in which its t-test finds one, at a nominal 5%; None: nothing to test}."""
+def false_alarms(runs, n_days, rho, reps=REPS, seed=SEED, busy=1.0):
+    """{unit: % of made-up histories with NO premium in which its t-test finds one, at a nominal 5%; None: nothing to test}.
+    busy: how many times as much as the quietest third the busiest third of contracts moves with a shock."""
     vols = sorted(r.volume for r in runs)
     lo, hi = vols[len(vols) // 3], vols[2 * len(vols) // 3]
     cells = defaultdict(list)
     for r in runs:
         cells[(r.symbol, r.start)].append(r)
-    whole = {k: _share(v) for k, v in cells.items()}
+
+    def moves(r):
+        return 1.0 if r.volume <= lo else busy if r.volume > hi else (1.0 + busy) / 2
+    whole = {k: _share(v, moves) for k, v in cells.items()}
     thirds = {}
     for k, v in cells.items():
         low, high = [r for r in v if r.volume <= lo], [r for r in v if r.volume > hi]
         if low and high:
-            thirds[k] = (_share(low), _share(high))
+            thirds[k] = (_share(low, moves), _share(high, moves))
     by_date = defaultdict(list)
     for k in cells:
         by_date[k[1]].append(k)
@@ -97,6 +105,11 @@ def table(runs, n_days, reps=REPS):
     for rho in RHOS:
         got = false_alarms(runs, n_days, rho, reps)
         out.append(f"| {rho:.1f} | " + " | ".join("n/a" if got[u] is None else f"{got[u]:.1f}%" for u in UNITS) + " |")
+    out += ["", "The volume contrast alone, if the busiest third of contracts moves this many times as much with a shock as the quietest:", "",
+            "| share common to all underlyings | " + " | ".join(f"{x:g} times" for x in BUSY) + " |", "|---|" + "---|" * len(BUSY)]
+    for rho in RHOS:
+        got = [false_alarms(runs, n_days, rho, reps, busy=x)["volume contrast"] for x in BUSY]
+        out.append(f"| {rho:.1f} | " + " | ".join("n/a" if g is None else f"{g:.1f}%" for g in got) + " |")
     return "\n".join(out)
 
 

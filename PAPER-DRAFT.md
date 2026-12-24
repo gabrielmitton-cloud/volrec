@@ -190,7 +190,10 @@ was truncation, not data".)*
 at-the-money non-overlapping test, the surface's date aggregation and the within-day volume contrast)
 reject close to their nominal 5%, under the simulation's assumptions; that is not a proof for every
 registered test or every dependence structure. *(Narrowed 28 Oct 2026, outside review M09; it read "every
-registered test".)* The simulation also shows why the design needs a second sample: pooling tickers on
+registered test".)* *(Corrected 23 Dec 2026, beside the original: the surface's simulation has every hedged run last one day. The
+recorded runs last a median of seven and overlap, and on that calendar the date aggregation rejects a true null 37-50% of
+the time, not 5%; the volume contrast keeps its 5% only as far as busy and quiet contracts move alike.
+`tools/h4_overlap.py`; H4 has not been read.)* The simulation also shows why the design needs a second sample: pooling tickers on
 the collected panel rejects a true null 63.8% of the time, because most days move together.
 
 **A known result, recovered.** Before any claim about the new data, the same frozen code was run on ten

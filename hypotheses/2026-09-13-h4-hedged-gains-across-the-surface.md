@@ -396,6 +396,10 @@ called significant.**
   With every run cut to one day (`--one-day`) the date row reads 4.5-6.3%, as in September. So, beside the original:
   (1) "Only clustering on date holds across the sweep" and "roughly 40 day pairs is enough" are true of one-day runs, not
   of H4a as `hedged.py` computes it today; (2) every date-level t printed since runs grew past a day, the 8 October ones
-  above included, overstates its evidence; (3) H4c's volume contrast keeps its 5% in the same simulation. H4a stays
+  above included, overstates its evidence; (3) H4c's volume contrast keeps its 5% in the same simulation, which has busy
+  and quiet contracts move alike with a shock. Let the busiest third move 1.25, 1.5 or 2 times as much as the quietest and
+  its false alarms read 6.2-8.4%, 7.6-17.6% and 14.6-38.4% on the real calendar (4.9-10.1% on one-day runs). How
+  much more busy contracts do move here has not been measured. (Gemini, asked blind the same evening, found the date row's
+  fault and named this one; both were then confirmed with the tool.) H4a stays
   descriptive. A unit that does not overlap exists (the gain made on each calendar day, counted once: the last column), but
   reading H4a that way would be a new, registered reading. That is Gabriel's decision, and nothing of it has been computed.

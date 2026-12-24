@@ -173,12 +173,12 @@
   }
 
   (async function () {
-    const [a, s] = await Promise.all([V.load("data/iv_history.csv", "../"), V.load("data/surface.csv", "../")]);
+    const [a, s] = await Promise.all([V.load("data/iv_history.csv", "../"), V.loadTail("data/surface.csv", "../")]);
     if (!a.rows || !a.rows.length) { offline(a.error); return; }
     S.rows = a.rows; S.surf = s.rows; S.days = V.days(a.rows); S.day = S.days[S.days.length - 1];
     S.days.forEach(d => S.byDay.set(d, []));
     a.rows.forEach(r => { if (S.byDay.has(r.date)) S.byDay.get(r.date).push(r); });
-    S.h = V.health(a.rows, s.rows);
+    S.h = V.health(a.rows, s);
     V.rail($("rail"), { home: "../", here: "monitor", state: S.h.atm.state === "ok" ? "live" : "stale", links: LINKS,
       days: S.days.length, rows: a.rows.length, snapshot: V.lastSnapshot(a.rows), surface: S.h.surface });
     $("daybar-aux").textContent = `Read ${a.src === "github" ? "from GitHub" : "from this site"} at ${V.utc(new Date())}`;
@@ -208,16 +208,15 @@
     add("coverage", `${latest.length}/${V.WATCHLIST.length}`, missing.length ? `${missing.length} absent that day` : "every ticker present");
     add("schema columns", cols, cols >= 32 ? "puts, volume and a far expiry included" : "migrates on the next run");
     add("freshness", `${S.h.atm.age}d`, S.h.atm.state === "ok" ? "the newest row is recent" : "stale: check the Actions tab");
-    add("strike surface", S.h.surface.label, S.h.surface.days ? `${S.h.surface.days.length} days collected` : `first run ${V.SURFACE_START}`);
-    add("premium estimable in", Math.max(0, V.NEED_DAYS - S.days.length), "more trading days");
+    add("strike surface", S.h.surface.label, S.h.surface.days ? `newest ${S.h.surface.newest}, ${S.h.surface.names} of ${V.SURFACE.length} underlyings` : "see panel health");
+    add("independent months", Math.floor(S.days.length / V.WINDOW_DAYS), "separate 21-day windows, too few to read a premium from");
   }
 
   function note() {
     const host = V.clear($("note"));
-    if (S.days.length >= V.NEED_DAYS) return;
     const p = V.h("p", null, V.h("div", { class: "note" }, host));
-    V.h("b", null, p, `The premium is not measurable yet: ${S.days.length} of about ${V.NEED_DAYS} trading days. `);
-    p.append("Looking forward 30 days from every day means consecutive observations share almost the same path, so the real sample is about one independent episode per month, not one per row. Measuring today would produce a number, and it would be noise. This page tracks collection until then.");
+    V.h("b", null, p, "This page tracks collection, not a premium. ");
+    p.append(`Each day looks forward 30 days, so neighbouring days share almost the same path: ${S.days.length} trading days hold about ${Math.floor(S.days.length / V.WINDOW_DAYS)} independent months, not ${S.days.length}. The premium's level is reported only from the ten-year Cboe sample.`);
   }
 
   /* ---------------------------------------------------------- day control */
@@ -459,7 +458,7 @@
       host._tick = setInterval(() => { count.textContent = untilNext(); }, 1000);
       const right = V.h("div", null, wrap);
       V.h("p", null, right, h.msg);
-      V.h("p", null, right, "When rows land, this panel draws the implied volatility smile for each of the eight underlyings, near and far expiry, with traded volume at every strike beneath it. H4 becomes testable after two consecutive trading days.");
+      V.h("p", null, right, "When rows land, this panel draws the implied volatility smile for each of the eight underlyings, near and far expiry, with traded volume at every strike beneath it.");
       return;
     }
 
@@ -527,7 +526,7 @@
         hit.addEventListener("pointerleave", V.tipHide);
       });
     });
-    V.h("p", { class: "panel-cap" }, host, h.h4);
+    V.h("p", { class: "panel-cap" }, host, `The surface recorded on ${newest}. Every earlier day is in the repository.`);
   }
 
   /* ------------------------------------------------------------ coverage */
@@ -589,10 +588,6 @@
       V.h("span", { class: "st", "data-state": s.state }, d, `${k}: ${s.label}`);
       V.h("p", null, d, s.msg);
     });
-    const d = V.h("div", null, hr);
-    const ready = S.h.surface.h4ready;
-    V.h("span", { class: "hs", "data-h": ready ? "ready" : "waiting" }, d, ready ? "H4: testable" : "H4: waiting for data");
-    V.h("p", null, d, S.h.surface.h4 || "Needs two consecutive days of strike-surface data, from Tuesday 15 September at the earliest.");
   }
 
   /* ------------------------------------------------------- quote quality */

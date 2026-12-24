@@ -245,7 +245,7 @@ PAGE = """<!doctype html>
 
 <script src="tools/volrec.js"></script>
 <script>
-  function ledger(h) {
+  function ledger() {
     const t = V.clear($("ledger"));
     const hr = V.h("tr", null, V.h("thead", null, t));
     ["", "Hypothesis", "Registered", "Where it stands", "Evidence", "File"].forEach(x => V.h("th", null, hr, x));
@@ -269,7 +269,7 @@ PAGE = """<!doctype html>
       V.h("a", { href: `${V.REPO}/blob/main/hypotheses/${file}` }, V.h("td", null, tr), "Read");
     });
   }
-  ledger(null);
+  ledger();
 </script>
 </body>
 </html>
@@ -775,7 +775,7 @@ check("placement: by default the real page's pinned fingerprint is applied, and 
       and any("ledger" in x and "fingerprint" in x for x in got(lambda: SR.placement(page, CSS)) or []))
 check("placement: an early return in the ledger function is a problem, though every line it reads is still there",
       any("ledger" in x and "fingerprint" in x
-          for x in placed("  function ledger(h) {\n", "  function ledger(h) {\n    return;\n")))
+          for x in placed("  function ledger() {\n", "  function ledger() {\n    return;\n")))
 check("placement: a row's evidence overwritten after the rows are declared is a problem",
       any("ledger" in x and "fingerprint" in x
           for x in placed("    rows.forEach(", "    rows[1][4] = rows[3][4];\n    rows.forEach(")))

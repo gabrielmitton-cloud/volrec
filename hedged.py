@@ -317,7 +317,9 @@ def honest_units(results):
                       this row is not a test either (23 Dec 2026, tools/h4_overlap.py).
       volume contrast the top volume tercile minus the bottom, differenced INSIDE
                       each underlying-day so the shared shock cancels. This is H4c's
-                      claim and it is honest at any sample length.
+                      claim and it is honest at any sample length AS FAR AS busy and
+                      quiet contracts move alike: where they do not, the shock does not
+                      cancel and overlapping runs hurt it too (23 Dec 2026, same tool).
 
     None of this changes a threshold, a bucket or a tercile rule. It reports the
     registered quantities at units whose error bars mean something.
@@ -364,7 +366,7 @@ def honest_units(results):
         print(f"\n   CAUTION (23 Dec 2026): these runs last a median of {steps[len(steps) // 2]} trading days and are filed under the day")
         print("   they start, so neighbouring dates share hedging days: the date and underlying-day rows are NOT tests.")
         print("   python tools/h4_overlap.py prints how often each unit raises a false alarm on this calendar.")
-    print("\n   Until the date row has enough dates to be a test, every row above is")
+    print("\n   Until the date row is a test (enough dates, runs that do not overlap), every row above is")
     print("   descriptive. No claim should be made from the contract row at any length.")
 
 

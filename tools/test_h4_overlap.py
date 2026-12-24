@@ -35,6 +35,12 @@ check("one-day runs: the date row keeps its 5% (the 16 Sep table's case)", 2.0 <
 check("ten-day runs: the date row cries wolf", lng["date"] > 30.0)
 check("ten-day runs: each day's own gain, counted once, keeps its 5%", 2.0 <= lng["calendar day"] <= 8.5)
 check("ten-day runs of equal length: the volume contrast keeps its 5%", 2.0 <= lng["volume contrast"] <= 8.5)
+# 23 Dec 2026 (Gemini, asked blind; confirmed here): the shared shock cancels between busy and quiet contracts only if both move alike
+busy1, busy = o.false_alarms(ONE, 61, 0.3, reps=400, busy=2.0), o.false_alarms(LONG, 61, 0.3, reps=400, busy=2.0)
+check("busy contracts that move twice as much as quiet ones: the volume contrast cries wolf on ten-day runs", busy["volume contrast"] > 30.0)
+check("and it is the overlap that does it: on one-day runs the same contracts leave it under 15%", busy1["volume contrast"] < 15.0)
+check("the table shows the volume contrast for more than one such ratio",
+      all(f"{x:g} times" in o.table(LONG, 61, reps=20) for x in o.BUSY) and len(o.BUSY) > 1 and o.BUSY[0] == 1.0)
 check("the same seed gives the same table", o.false_alarms(LONG, 61, 0.3, reps=50) == o.false_alarms(LONG, 61, 0.3, reps=50))
 flat = o.false_alarms([r._replace(volume=7) for r in ONE], 61, 0.3, reps=20)
 check("a unit with nothing to compare says so, never 0%", flat["volume contrast"] is None

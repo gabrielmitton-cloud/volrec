@@ -821,14 +821,11 @@
 
   /* ------------------------------------------------------------ the ledger */
 
-  function ledger(h) {
+  function ledger() {
     const t = V.clear($("ledger"));
     const hr = V.h("tr", null, V.h("thead", null, t));
     ["", "Hypothesis", "Registered", "Where it stands", "Evidence", "File"].forEach(x => V.h("th", null, hr, x));
     const tb = V.h("tbody", null, t);
-    const surf = h && h.surface;
-    const h4 = !surf ? ["waiting", "Waiting for data", "Needs two consecutive days of strike-surface data, from Tuesday 15 September at the earliest."]
-      : surf.h4ready ? ["ready", "Testable now", surf.h4] : ["waiting", "Waiting for data", surf.h4 || surf.msg];
     // H3, H5e, H7 and the timing measurement are generated from their hypothesis files by tools/site_results.py
     // (13 Nov 2026): edit the records and re-run it, never the figures here (the pressure test compares them).
     /* results:ledger */const RESULTS = {"H3": {"st": ["tested", "Tested, holds"], "ev": ["0.708 mean absolute gap over 205 readings on 41 days, against a 1.0 limit: the reading of record, to 11 Nov 2026", "H3b and H3c hold; H3a holds for 4 of 5 funds after Benjamini-Hochberg, and crude oil (USO) reads 1.767. H3c's pooled test clusters by fund, not by date as the project's rule asks; disclosed 3 Dec 2026, the verdict stands"]}, "H5": {"st": ["tested", "Partly tested; H5e fails"], "ev": "H5e FAILS at its final reading: 0.91 against a 0.5 bar; closer than the registered estimate on 26 of 35 days"}, "H7": {"st": ["tested", "Tested; H7a fails, H7b holds"], "ev": ["H7a FAILS: the free and full-market rebuilds differ by 0.316 on oil and 0.034 on gold, over 24 days (bar 0.25 each)", "H7b holds: gold's free rebuild sits 0.172 from GVZ's close (bar 0.30). On the strikes both feeds carry, oil's rebuilds differ by 0.132: a companion reading, not the test"]}, "timing": {"st": ["tested", "Read once, descriptive"], "ev": ["At the snapshot minute, Cboe's method on the full market's quotes sits 0.021 points from OVX and 0.010 from GVZ", "the indices then move a mean absolute 0.630 (OVX) and 0.207 (GVZ) before the close; 16 days, 21 Oct to 11 Nov 2026"]}};/* /results:ledger */
@@ -836,7 +833,7 @@
       ["H1", "The volatility risk premium is positive on the Cboe index family, 2016 to 2026.", "6 Sep 2026", ["tested", "Tested, holds"], ["9 of 11 pairs survive FDR control (8 under the stricter Benjamini-Yekutieli)", "VIX/SPY t = 5.14, weakest survivor adj p = 0.019 (0.059 under BY)"], "2026-09-06-h1-vrp-long-sample.md"],
       ["H2", "The premium is better measured in variance than in volatility, following Carr and Wu (2009).", "9 Sep 2026", ["tested", "Tested, not adopted"], ["log variance t = 16.26", "volatility 9.28, raw variance 2.14"], "2026-09-09-h2-variance-formulation.md"],
       ["H3", "A model-free estimate built from free data reproduces the published Cboe index.", "12 Sep 2026", RESULTS.H3.st, RESULTS.H3.ev, "2026-09-12-h3-free-data-model-free.md"],
-      ["H4", "Delta-hedged gains are negative, vary across the strike surface, and relate to where volume sits.", "13 Sep 2026", [h4[0], h4[1]], ["strike 2 of 3 (8 Oct): calendar-day carry, dividend-adjusted price", h4[2]], "2026-09-13-h4-hedged-gains-across-the-surface.md"],
+      ["H4", "Delta-hedged gains are negative, vary across the strike surface, and relate to where volume sits.", "13 Sep 2026", ["waiting", "Not yet read"], ["strike 2 of 3 (8 Oct): calendar-day carry, dividend-adjusted price", "descriptive only so far: on 23 Dec 2026 the test of its level was found to raise false alarms, because the hedging runs overlap, and its volume comparison is safe only if busy and quiet contracts move alike"], "2026-09-13-h4-hedged-gains-across-the-surface.md"],
       ["H5", "What free option data costs sits in the far wings, and it is the estimator's handling of missing bids rather than the quotes.", "19 Sep 2026", RESULTS.H5.st, [RESULTS.H5.ev, "H5b holds (44 of 44); H5a holds weakly (0.33 of a spread; corrected 17 Oct for a spreadsheet-reader bug, from 36 of 36 and 0.40 - verdicts unchanged); H5f holds, H5f-a exactly on the bar"], "2026-09-19-h5-wing-quote-quality.md"],
       ["H6", "Implied volatility forecasts tomorrow's trading range better than a technical-levels rule (14-day ATR).", "8 Oct 2026", ["tested", "Tested, fails"], ["ATR has the lower error on all 9 pairs, 2016 to 2026", "implied volatility overshoots the range 1.6 to 2.3 times; its edge after volatility spikes holds"], "2026-10-08-h6-implied-vol-vs-technical-levels.md"],
       ["H7", "The free feed, run through Cboe's own rules, reproduces Cboe's oil and gold volatility indices.", "8 Oct 2026", RESULTS.H7.st, RESULTS.H7.ev, "2026-10-08-h7-free-feed-cboe-replica.md"],
@@ -853,12 +850,12 @@
       V.h("a", { href: `${V.REPO}/blob/main/hypotheses/${file}` }, V.h("td", null, tr), "Read");
     });
   }
-  ledger(null);
+  ledger();
 
   /* ------------------------------------------------- live data from the repo */
 
   (async function () {
-    const [atm, surf] = await Promise.all([V.load("data/iv_history.csv", ""), V.load("data/surface.csv", "")]);
+    const [atm, surf] = await Promise.all([V.load("data/iv_history.csv", ""), V.loadTail("data/surface.csv", "")]);
     const kp = V.clear($("live-kpis"));
     const kpi = (k, v, g) => { const d = V.h("div", { class: "kpi" }, kp); V.h("div", { class: "kpi-k" }, d, k); V.h("div", { class: "kpi-v" }, d, v); V.h("div", { class: "kpi-g" }, d, g); };
 
@@ -868,7 +865,7 @@
       kpi("feed", "offline", `The dataset could not be read (${atm.error || "unknown error"}). Everything above this panel is documented and still stands.`);
       return;
     }
-    const rows = atm.rows, h = V.health(rows, surf.rows), days = V.days(rows), last = days[days.length - 1];
+    const rows = atm.rows, h = V.health(rows, surf), days = V.days(rows), last = days[days.length - 1];
     const latest = rows.filter(r => r.date === last);
     V.rail($("rail"), { home: "./", here: "paper", state: h.atm.state === "ok" ? "live" : "stale", links: LINKS,
       days: days.length, rows: rows.length, snapshot: V.lastSnapshot(rows), surface: h.surface });
@@ -881,8 +878,8 @@
     kpi("tickers on " + last.slice(5), `${latest.length}/${V.WATCHLIST.length}`, latest.length === V.WATCHLIST.length ? "every ticker recorded" : `${V.WATCHLIST.length - latest.length} absent that day`);
     kpi("implied vol range", ivs.length ? `${V.pct(ivs[0])} to ${V.pct(ivs[ivs.length - 1])}` : "n/a", "30 days out, at the money");
     kpi("inverted term structure", ts.length ? `${inverted} of ${ts.length}` : "n/a", "names where the near expiry is richer than the far one");
-    kpi("strike surface", h.surface.label, h.surface.days ? `${h.surface.days.length} days collected` : `first run ${V.SURFACE_START}`);
-    kpi("premium estimable in", String(Math.max(0, V.NEED_DAYS - days.length)), "more trading days, and not before");
+    kpi("strike surface", h.surface.label, h.surface.days ? `newest ${h.surface.newest}, ${h.surface.names} of ${V.SURFACE.length} underlyings` : "see panel health");
+    kpi("independent months", String(Math.floor(days.length / V.WINDOW_DAYS)), "separate 21-day windows; the long sample has about 127 a pair, so no premium is read from these");
 
     const hr = V.clear($("health"));
     [["ATM panel", h.atm], ["Strike surface", h.surface]].forEach(([k, s]) => {
@@ -890,7 +887,6 @@
       V.h("span", { class: "st", "data-state": s.state }, d, `${k}: ${s.label}`);
       V.h("p", null, d, s.msg);
     });
-    ledger(h);
 
     mount($("mini"), function (W) {
       const host = V.clear($("mini"));

@@ -278,9 +278,9 @@ table.data.compact th span { display: inline-block; max-width: 17ch; }   /* head
     V.hover(el, () => [d[0], d[1].map(r => ({ v: r[0], k: r[1], c: r[2] }))]);
   });
   (async function () {
-    const [a, s] = await Promise.all([V.load("data/iv_history.csv", "../"), V.load("data/surface.csv", "../")]);
+    const [a, s] = await Promise.all([V.load("data/iv_history.csv", "../"), V.loadTail("data/surface.csv", "../")]);
     if (!a.rows) { V.rail($("rail"), { home: "../", here: "lab", state: "offline", links: LINKS }); return; }
-    const h = V.health(a.rows, s.rows), days = V.days(a.rows);
+    const h = V.health(a.rows, s), days = V.days(a.rows);
     V.rail($("rail"), { home: "../", here: "lab", state: h.atm.state === "ok" ? "live" : "stale", links: LINKS,
       days: days.length, rows: a.rows.length, snapshot: V.lastSnapshot(a.rows), surface: h.surface });
   })();
