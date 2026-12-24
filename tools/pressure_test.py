@@ -58,7 +58,7 @@ def _result(rel):
         return subprocess.CompletedProcess(p.args, p.returncode, out.read(), err.read())
     finally:
         out.close(); err.close()
-_JOBS = {rel: _start(rel) for rel in ("tools/calibrate.py", "tools/test_h3_scorer.py", "lab/verify_purchases.py",
+_JOBS = {rel: _start(rel) for rel in ("tools/calibrate.py", "tools/test_h4_overlap.py", "tools/test_h3_scorer.py", "lab/verify_purchases.py",
                                       "tools/panel_health.py", "tools/site_bloomberg.py",
                                       "tools/test_record_verdict.py")}
 @__import__("atexit").register
@@ -441,6 +441,11 @@ ok('SPEC = "strike2"' in _hsrc and 'spec="strike1"' in _hsrc and "compare_specs"
    "H4's reading of record is strike 2, with strike 1 printed beside it")
 _h4log = next((R / "hypotheses").glob("*h4*")).read_text()
 ok("STRIKE 2 of 3" in _h4log, "H4's adjustment log records strike 2 of 3")
+# 23 Dec 2026 (whole-project review): runs that last several days overlap, and the date row then rejects a true null 37-50% of
+# the time. hedged.py must say so beside the row, and the tool that measures it must keep its known answers.
+_ov = _result("tools/test_h4_overlap.py")
+ok(_ov.returncode == 0 and "RESULT: 0 failure(s)" in _ov.stdout,
+   "H4's date row is called no test while its runs overlap, and the tool that measures this keeps its known answers")
 _dv = list(csv.DictReader((R / "data/dividends.csv").open(newline=""))) if (R / "data/dividends.csv").exists() else []
 _payers = {"SPY", "QQQ", "IWM", "NVDA", "AAPL"}
 ok(_dv and _payers <= {d_["symbol"] for d_ in _dv} and all(d_["source"] and d_["checked"] for d_ in _dv),

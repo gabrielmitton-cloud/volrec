@@ -25,7 +25,7 @@ session's job is to read results, answer a question, or do one bounded thing.
     $PY tools/daily.py                           # the whole daily check
     $PY tools/pressure_test.py                   # before and after ANY change: 0 fail (~16 s)
     FRED_KEY=use-cache $PY modelfree.py --wide   # H3 + H5e; without the prefix r=0
-    FRED_KEY=use-cache $PY hedged.py             # H4, descriptive until ~40 date pairs
+    FRED_KEY=use-cache $PY hedged.py             # H4, descriptive: its date row overlaps (tools/h4_overlap.py)
     $PY tools/bloomberg_prep.py --date YYYY-MM-DD      # before a terminal session
     $PY tools/bloomberg_compare.py --date D --pull-time HH:MM   # after one
     $PY tools/opra_reference.py --date D --dry-run     # Databento: cost first, always

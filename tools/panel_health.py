@@ -496,7 +496,7 @@ def check_surface():
     else:
         gap = (days[-1] - days[-2]).days
         print(f"  INFO  {len(days)} days; newest pair {days[-2]} -> {days[-1]} "
-              f"({gap}d apart)" + ("  H4 is testable" if gap <= 4 else
+              f"({gap}d apart)" + ("  consecutive, so H4's runs go on" if gap <= 4 else
                                    "  gap too wide to be consecutive"))
 
 

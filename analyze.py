@@ -858,6 +858,9 @@ def report_simulate_surface():
     print("   factor of about two and is almost untouched by rho, because the shared")
     print("   shock cancels inside a within-day difference.")
     print()
+    print("   All of this is for runs ONE day long (14-15 Sep 2026). Runs that last several")
+    print("   days overlap, and the date row then fails: python tools/h4_overlap.py (23 Dec 2026).")
+    print()
     print("   Nothing here adjusts a registered threshold. It says what the existing")
     print("   thresholds can and cannot deliver at a given sample length.")
 

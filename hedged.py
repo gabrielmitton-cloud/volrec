@@ -311,7 +311,10 @@ def honest_units(results):
                       underlyings do not move together; the simulation puts its
                       false-rejection rate at 23-30% once they do.
       date            one observation per day, the unit HANDOFF 14.3 prescribes for
-                      a LEVEL claim like H4a. Honest at 4-5% in every sweep.
+                      a LEVEL claim like H4a. Honest at 4-5% in every sweep
+                      WHILE RUNS LAST ONE DAY, as they did when that was simulated.
+                      They no longer do, so neighbouring dates share hedging days and
+                      this row is not a test either (23 Dec 2026, tools/h4_overlap.py).
       volume contrast the top volume tercile minus the bottom, differenced INSIDE
                       each underlying-day so the shared shock cancels. This is H4c's
                       claim and it is honest at any sample length.
@@ -356,6 +359,11 @@ def honest_units(results):
                 diffs.append((sum(high) / len(high) - sum(low) / len(low)) * 10000)
         line("volume contrast hi-lo", diffs)
         print("\n   H4c predicted that contrast NEGATIVE (high volume more negative).")
+    steps = sorted(r["days"] for r in results)
+    if steps[-1] > 1:
+        print(f"\n   CAUTION (23 Dec 2026): these runs last a median of {steps[len(steps) // 2]} trading days and are filed under the day")
+        print("   they start, so neighbouring dates share hedging days: the date and underlying-day rows are NOT tests.")
+        print("   python tools/h4_overlap.py prints how often each unit raises a false alarm on this calendar.")
     print("\n   Until the date row has enough dates to be a test, every row above is")
     print("   descriptive. No claim should be made from the contract row at any length.")
 

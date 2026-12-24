@@ -378,3 +378,24 @@ called significant.**
   first cut, high when above the second, and mid otherwise. Ties at a cut therefore go to the lower group, and the
   three groups need not be equal (the first run's were 340, 328 and 330). The reading uses that rule as written;
   this note records it before the reading.
+
+- **2026-12-23 — a note from the whole-project review, NOT an adjustment and NOT a strike (no bucket bound, threshold,
+  window or computation of H4 moves; H4 has not been read).** *The date row does not keep its 5% once runs overlap.*
+  "What the tests are worth" (16 Sep) was simulated for runs one day long, which is all there was on 14-15 September. A
+  run now lasts a median of 7 trading days (90th percentile 12; 88% last more than one) and `hedged.py` files it under the
+  day it starts, so neighbouring dates share most of their hedging days. `tools/h4_overlap.py --through 2026-12-23` repeats
+  the simulation on the real calendar: 20,268 runs from 67 start dates, made-up gains with a true mean of zero and the
+  same noise as in September, no recorded gain used. False alarms at a nominal 5%:
+
+  | share of a day's shock common to all underlyings | underlying-day | date | volume contrast | calendar day |
+  |---|---|---|---|---|
+  | 0.0 | 31.6% | 37.4% | 5.3% | 5.1% |
+  | 0.3 | 55.0% | 49.2% | 5.3% | 4.5% |
+  | 0.6 | 63.5% | 50.3% | 5.7% | 4.7% |
+
+  With every run cut to one day (`--one-day`) the date row reads 4.5-6.3%, as in September. So, beside the original:
+  (1) "Only clustering on date holds across the sweep" and "roughly 40 day pairs is enough" are true of one-day runs, not
+  of H4a as `hedged.py` computes it today; (2) every date-level t printed since runs grew past a day, the 8 October ones
+  above included, overstates its evidence; (3) H4c's volume contrast keeps its 5% in the same simulation. H4a stays
+  descriptive. A unit that does not overlap exists (the gain made on each calendar day, counted once: the last column), but
+  reading H4a that way would be a new, registered reading. That is Gabriel's decision, and nothing of it has been computed.
