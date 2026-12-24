@@ -5544,17 +5544,19 @@ Global Markets. Aggregates only.*
   README said 60, as it should. The poster's code says 60 now; the poster shown on 21 Nov is in git before this date.
 - *A slip, recorded:* while fixing the poster plan a search printed three of its rounded VIX closes into this session's own
   tool output. Nothing went into a commit, a packet or a message.
-- *The audit run twice.* The first full run (commit `bb6fdfa`, from 17:20 UTC) crawled for nearly two hours while the Mac
+- *The audit, four starts.* The first full run (commit `bb6fdfa`, from 17:20 UTC) crawled for nearly two hours while the Mac
   was short of memory (Roblox Studio held 3 GB of its 8), and left copy 480 of 482 half made, so it most likely died there.
-  Its output was in the scratchpad, which the restart at 22:10 UTC emptied: no result is claimed from it. The run that
-  counts was made on the final code; its output is kept in `.codex-reviews/held/audit_24dec.txt`.
+  Its output was in the scratchpad, which the restart at 22:10 UTC emptied: no result is claimed from it. The next two were
+  stopped within minutes, when the comparisons by value above found something to fix. The run that counts was made on the
+  final code (`5e9ead2`, 484 breakages); its output is kept in `.codex-reviews/held/audit_24dec.txt`.
 - *Ideas, for him to pick from; none is started* (the page: `.codex-reviews/held/ideas/`). First: a button that re-runs a public
   number in the visitor's own browser (tried 24 Dec: eight of eight funds equal to this Mac to the last digit); H8's ending
   written both ways and committed before 30 Jan; a third implementation by Gemini from H8's public text, on made-up quotes until
   the verdict. Later: the gap split by cause; every reasonable version on one chart (exploratory); an interview drill; gaps in
   dollars; guess first; a plan for a wild day; H4's calendar-day companion; one alarm clock; a second free feed; receipts; a
   citable version; a one-page leave-behind; a finish line. To take out: most of this file after H8's verdict; connectors this
-  project never uses; five old meeting files; four finished workflows; two leftover worktrees; nightly buying after 29 Jan; the
+  project never uses; five old meeting files; four finished workflows; two leftover worktrees (checked: nothing in
+  them is missing from `main`); nightly buying after 29 Jan; the
   three standing warnings. Turned down: a forecast on the live panel, more watchers, a site framework.
 - *Reminder added (one-off, read-only, no connectors; read back 24 Dec):* `trig_01TejFY4xpgsBNGxQxzvgo6v` (Sun 31 Jan 2027 17:00
   UTC = 09:00 Pacific): the recorder fixes.
@@ -5563,7 +5565,8 @@ Global Markets. Aggregates only.*
 - *People:* names of professors and two people's addresses came out of this file; the mentor's stays, as credited on the poster.
 - *My slip:* two commands printed the 11 September levels into this session's own output. None went into a packet or a message.
 - *Decided (Vega, under Gabriel's go-ahead; his to veto):* the wording, the merged opening section, the guard's signal, the
-  refusal in analyze.py, light runs instead of `--changed`.
+  refusal in analyze.py, light runs instead of `--changed`, the check by value, and the printed Bloomberg figures taken out
+  of H3's and H5's after-data prose.
 - *Needs Gabriel:* the push; the recorder fixes after 29 January; the private `daily.yml` before 30 January (it does not stage
   H8's file, so its push would fail with nothing public, and it has no run on New York's Saturday the 30th). The fix is ready and
   rehearsed on a made-up repository, old failing and new saving both files: `.codex-reviews/held/private-daily-h8.patch`; a rule
