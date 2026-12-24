@@ -5515,11 +5515,13 @@ Global Markets. Aggregates only.*
   Every broken copy started seven helper programs again and held the surface file twice. A copy now gets a light run first (13
   processor-seconds instead of 61; `AUDITOR.md` has the rule), and the rows are read once (564 MB at the peak, not 887). This
   takes the place of the `--changed` option of 3 Dec, never built: the 14 Dec rule and `-k` already choose the mutants.
-- *The tests left their folders behind.* Found 24 Dec: this Mac's temporary folder held 214,711 entries, nearly all from this
-  project's test programs (about 3 GB, by a sample of 400, on a disk 91% full). Each run of the pressure test left 64 folders, about 9
-  MB, so a full audit of the old kind left about 4 GB. `tools/tidy.py` gives a program one folder and removes it at the end; seven
-  test programs call it, `tools/test_tidy.py` holds them to it, and their output is unchanged. The pressure test's own three (636
-  KB) stay until that file next changes: it was under audit. The old folders are still there; clearing them is Gabriel's call.
+- *The tests left their folders behind.* Found 24 Dec: this Mac's temporary folder held some 217,000 of this project's test
+  folders. 189,492 were old and empty by then; the 27,383 of the last day held 4.2 GB of made-up files, on a disk 91% full.
+  Each run of the pressure test left 64 folders, about 9 MB, so a full audit of the old kind left about 4 GB.
+  `tools/tidy.py` gives a program one folder and removes it at the end; seven test programs call it, `tools/test_tidy.py`
+  holds them to it, and their output is unchanged. The pressure test's own three (636 KB) stay until that file next changes:
+  it was under audit. The old folders are still there; clearing them is Gabriel's call
+  (`.codex-reviews/held/clear_leftovers.py` counts them, and removes only with `--go`).
 - *Ideas, for him to pick from; none is started* (the page: `.codex-reviews/held/ideas/`). First: a button that re-runs a public
   number in the visitor's own browser (tried 24 Dec: eight of eight funds equal to this Mac to the last digit); H8's ending
   written both ways and committed before 30 Jan; a third implementation by Gemini from H8's public text, on made-up quotes until
