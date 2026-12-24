@@ -1881,7 +1881,7 @@ useful: SPY's 221 strikes span -61% to +32% of forward, TSLA's 50 span ±34%, an
 every decision. This section is the only one guaranteed current. Read it, run
 `tools/daily.py`, and open section 17 only when a task needs the why.
 
-### System status, checked 24 Dec 2026 (UTC; recorders green to 23 Dec; H8's window open; the review's branch waits for his yes; the 24 Dec entry has the detail)
+### System status, checked 24 Dec 2026 (UTC; recorded to 24 Dec, the half day by the guard; H8's window open; the review's branch waits for his yes; the 24 Dec entry has the detail)
 
 | check | result |
 |---|---|
@@ -5487,6 +5487,8 @@ Global Markets. Aggregates only.*
   generated from the hypothesis files. Shared files are named by their content (`tools/site_results.py --keys`).
 - *Licensing plan A* (his choice of 18 Nov, due the week of 23 Nov) had not been done. The page, README and paper now give
   five-fund averages only; dated notes stand beside the registered blocks in H3's and H5's files; a pressure-test check holds it.
+  On 24 Dec two of that day's levels, rounded to whole numbers, came out of Figure 1, the README and the paper draft; the check
+  looks for exact values and had passed them. The example there is now any fund at 16 or at 60, which gives the same 2.2 and 0.6.
 - *The verdict writer's H8 part* reworked with 81 cases (the 14 Dec review's findings); the linter and paper check likewise.
 - *H4:* its date row is no test while runs overlap. Simulated on the real run calendar (`tools/h4_overlap.py`: 20,268 runs,
   67 start dates) it rejects a true null 37.4, 49.2 and 50.3% of the time as the common share goes 0, 0.3, 0.6. No H4 number
@@ -5504,15 +5506,35 @@ Global Markets. Aggregates only.*
   The page for him: `.codex-reviews/held/recorder-fixes.md`.
 - *Seen at 1280 and 375 px, live data, consoles clean, no sideways scroll:* the three pages. Figure 1's plot now fills its frame.
 - *The full audit* ran on this commit; its result is recorded with the push.
+- *The half day, 24 Dec (New York closed at 13:00):* the 11:30 and 11:40 copies on cron-job.org started nothing, as on 27 Nov.
+  The 12:00 guard run (51630013734) found the day missing, started both recorders itself, and both landed before the close: 109
+  tickers at 12:02 (`f84f452`), 3,388 surface rows over all eight underlyings at 12:04 (`a235db6`). Why the copies did not run
+  cannot be read from here; their history on cron-job.org shows it. H8's day stands: its minute is the
+  median of that day's own quote times. The next early close is Fri 26 Nov 2027, so all four copies can go now.
+- *A lighter auditor:* the full audit begun on 23 Dec took this Mac's load to about 500 with swap nearly full, and was stopped.
+  Every broken copy started seven helper programs again and held the surface file twice. A copy now gets a light run first (13
+  processor-seconds instead of 61; `AUDITOR.md` has the rule), and the rows are read once (564 MB at the peak, not 887). This
+  takes the place of the `--changed` option of 3 Dec, never built: the 14 Dec rule and `-k` already choose the mutants.
+- *Ideas, for him to pick from; none is started* (the page: `.codex-reviews/held/ideas/`). First: a button that re-runs a public
+  number in the visitor's own browser (tried 24 Dec: eight of eight funds equal to this Mac to the last digit); H8's ending
+  written both ways and committed before 30 Jan; a third implementation by Gemini from H8's public text, on made-up quotes until
+  the verdict. Later: the gap split by cause; every reasonable version on one chart (exploratory); an interview drill; gaps in
+  dollars; guess first; a plan for a wild day; H4's calendar-day companion; one alarm clock; a second free feed; receipts; a
+  citable version; a one-page leave-behind; a finish line. To take out: most of this file after H8's verdict; connectors this
+  project never uses; five old meeting files; four finished workflows; two leftover worktrees; nightly buying after 29 Jan; the
+  three standing warnings. Turned down: a forecast on the live panel, more watchers, a site framework.
+- *Reminder added (one-off, read-only, no connectors; read back 24 Dec):* `trig_01TejFY4xpgsBNGxQxzvgo6v` (Sun 31 Jan 2027 17:00
+  UTC = 09:00 Pacific): the recorder fixes.
 - *Corrected:* "about six independent episodes" was six months' worth (three by 23 Dec); "127 windows per pair" is up to 127;
   the 14 Dec review had 20 findings, not 19; the plan for the surface file's size limit was already here (30 Oct entry).
 - *People:* names of professors and two people's addresses came out of this file; the mentor's stays, as credited on the poster.
 - *My slip:* two commands printed the 11 September levels into this session's own output. None went into a packet or a message.
 - *Decided (Vega, under Gabriel's go-ahead; his to veto):* the wording, the merged opening section, the guard's signal, the
-  refusal in analyze.py.
+  refusal in analyze.py, light runs instead of `--changed`.
 - *Needs Gabriel:* the push; the recorder fixes after 29 January; the private `daily.yml` before 30 January (it does not stage
   H8's file, and its schedule reaches the 30th in New York only when GitHub runs late); a rule protecting `main`;
-  surface.py's docstring; five old meeting files; NVDA's newest ex-dividend date in `data/dividends.csv`.
+  surface.py's docstring; five old meeting files; NVDA's newest ex-dividend date in `data/dividends.csv`; the four early-close
+  copies on cron-job.org; which ideas to start; whether the Bloomberg visit planned for 23-25 Nov took place (no file or note of it).
 
 ### Prompt for the next session
 

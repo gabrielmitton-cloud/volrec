@@ -67,7 +67,7 @@
           <div>
             <p class="ctl-k">Volatility of the fund, in points</p>
             <div class="seg" id="u-seg" role="group" aria-label="volatility of the fund, in points"></div>
-            <p class="hint">16 is a calm stock index; crude oil was near 59 in September.</p>
+            <p class="hint">16 is a calm stock index; 60 is crude oil in a rough month.</p>
           </div>
           <div>
             <p class="ctl-k">Strike band</p>
@@ -106,7 +106,7 @@
       <p>On 4 September, the project's at-the-money readings sat below Cboe's published index for every matched pair, by <span class="m">3.61</span> volatility points on average. The obvious explanation was the feed. Alpaca's free options data is indicative rather than consolidated OPRA, and its own staff describe it as meant for debugging code, not testing strategies.</p>
       <p>The obvious explanation was premature. An at-the-money quote is a single point on the volatility smile, while Cboe's indices integrate every strike. Cboe's own model-free method, rebuilt a week later on the same free feed across a wide enough band of strikes, left a mean absolute gap of <span class="m">0.59</span> points across five funds.</p>
       <p>The error was strike truncation. Cboe's formula sums out-of-the-money option prices across every strike until quotes run out, and the tails carry real weight. Stop the sum at a fixed percentage of spot and whatever lies beyond it is lost. How much is lost depends on how wide the distribution is, which is to say on volatility.</p>
-      <p>A <span class="m">±10%</span> band covers <span class="m">2.2</span> standard deviations of a 16-volatility index and only <span class="m">0.6</span> of 59-volatility crude oil, so oil was the worst of the five. A model with no skew and no market data already loses <span class="m">2.58</span> of the <span class="m">3.97</span> points measured at ±10%. It should understate the real shortfall, and it does at every band. The practical consequence is uncomfortable: <strong>any study using a fixed percentage strike band is most biased on exactly the high-volatility names most likely to be interesting.</strong></p>
+      <p>A <span class="m">±10%</span> band covers <span class="m">2.2</span> standard deviations of a month's move when volatility is 16, and only <span class="m">0.6</span> when it is 60. Crude oil was the most volatile of the five, so it was the worst. A model with no skew and no market data already loses <span class="m">2.58</span> of the <span class="m">3.97</span> points measured at ±10%. It should understate the real shortfall, and it does at every band. The practical consequence is uncomfortable: <strong>any study using a fixed percentage strike band is most biased on exactly the high-volatility names most likely to be interesting.</strong></p>
       <p>That mechanism is not new. Jiang and Tian (<i>Journal of Derivatives</i>, 2007) showed in simulation that truncation error rises with volatility for a fixed strike range, and that it becomes negligible once the range reaches three standard deviations either side of spot. What this project adds is the measurement: the same effect, on free data, against the published index.</p>
     </div>
     <aside class="aside">
@@ -442,7 +442,7 @@
 
   // 23 Dec 2026: five-fund averages only (Cboe approved aggregates). `model` is tools/volrec.js's own shortfall at each
   // fund's index volatility that day, averaged; tools/test_site_js.py recomputes both from H3's registered table.
-  const VOLS = [16, 20, 25, 40, 59];
+  const VOLS = [16, 20, 25, 40, 60];
   const BANDS = [
     { b: 0.10, strikes: 20, mean: 3.97, model: 2.58 },
     { b: 0.20, strikes: 30, mean: 1.31, model: 0.59 },

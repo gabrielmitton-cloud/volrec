@@ -312,8 +312,8 @@ Cboe's approval of 4 Nov covers aggregate statistics. The registered table in H3
 
 The gap was never data quality. It was strike truncation, and it bites hardest
 where volatility is highest: a fixed +/-10% band spans about 2.2 standard
-deviations on a 16-vol name but only 0.6 on 59-vol crude oil, the worst of
-the five. **Any study using a fixed percentage strike band is
+deviations of a month's move at a volatility of 16, but only 0.6 at 60. Crude oil,
+the most volatile of the five, was the worst. **Any study using a fixed percentage strike band is
 therefore most biased on exactly the high-volatility names most likely to be
 interesting.**
 

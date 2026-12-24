@@ -179,8 +179,8 @@ strikes it integrates. On 11 September 2026, against Cboe's published closes:
 approval covers aggregate statistics. The registered table is in H3's file.)*
 
 Most of the
-gap was truncation: a fixed ±10% band spans about 2.2 standard deviations on a 16-volatility fund but 0.6
-on crude oil near 59, the worst of the five. This is Jiang and Tian's (2005)
+gap was truncation: a fixed ±10% band spans about 2.2 standard deviations of a month's move at a volatility of 16
+but 0.6 at 60; crude oil, the most volatile of the five, was the worst. This is Jiang and Tian's (2005)
 mechanism, measured on free data. Widening the band shows a coverage effect; it does not by itself rule
 out the feed's own error, the snapshot's timing or the index-versus-fund difference, which sections 5.1,
 5.4 and 6 measure separately. *(Wording narrowed 28 Oct 2026 after an outside review, M09; it read "the gap
