@@ -1980,12 +1980,12 @@ ok("MAX_QUOTE_GAP_MIN" in bc and "MIN_MATCHED" in bc and "MAX_MID_VS_SPREAD" in 
 # Strike and every parser silently read zero quotes from it. Both must parse alike.
 _bcs = _iu.spec_from_file_location("bcmp", R / "tools/bloomberg_compare.py")
 _bcm = _iu.module_from_spec(_bcs); _bcs.loader.exec_module(_bcm)
-_old = ["116", "USO 10/16/26 C116", "39.65", "42.2", "41.08", "0", "3",
-        "116", "USO 10/16/26 P116", "0.31", "0.59", "0.38", "60.96", "17"]
-_new = ["USO 10/16/26 C116", "116", "39.65", "42.2", "41.08", "0", "3",
-        "USO 10/16/26 P116", "116", "0.31", "0.59", "0.38", "60.96", "17"]
+_old = ["116", "USO 10/16/26 C116", "7.40", "7.95", "7.65", "0", "5",
+        "116", "USO 10/16/26 P116", "0.41", "0.72", "0.55", "48.25", "12"]
+_new = ["USO 10/16/26 C116", "116", "7.40", "7.95", "7.65", "0", "5",
+        "USO 10/16/26 P116", "116", "0.41", "0.72", "0.55", "48.25", "12"]
 _hdr = ["Ticker", "Strike", "Bid", "Ask", "Last", "IVM", "Volm"] * 2
-_blk = ["16-Oct-26 (28d); CSize 100; IBrw 1.51; R 4.31; IFwd 154.52", "", "", "", "", "", ""]
+_blk = ["16-Oct-26 (28d); CSize 100; IBrw 1.11; R 2.22; IFwd 123.45", "", "", "", "", "", ""]
 ok(_bcm.strike_cells(_old) == _bcm.strike_cells(_new) and len(_bcm.strike_cells(_new)) == 2
    and not _bcm.strike_cells(_hdr) and not _bcm.strike_cells(_blk),
    "OMON exports parse identically whether Strike or Ticker comes first, and headers parse to nothing")
@@ -2015,16 +2015,16 @@ with _tf.TemporaryDirectory() as _bd:
         _z.writestr("xl/sharedStrings.xml", _sxml)
     _brows = _bcm.read_sheet(_bp)
     _bcells = [_bcm.strike_cells(_r) for _r in _brows]
-ok([len(_c) for _c in _bcells[:3]] == [2, 2, 2] and _bcells[1][0][5] is None and _bcells[1][1][2] == 0.31
-   and _bcells[2][1][3] == 0.59 and _bcells[0] == _bcm.strike_cells(_new),
+ok([len(_c) for _c in _bcells[:3]] == [2, 2, 2] and _bcells[1][0][5] is None and _bcells[1][1][2] == 0.41
+   and _bcells[2][1][3] == 0.72 and _bcells[0] == _bcm.strike_cells(_new),
    "a Bloomberg row with an omitted IVM cell keeps its put, and a missing call IVM reads blank, not as volume")
 # 12 Nov 2026 (Astra's follow-up review): the 17 Oct fix filled a row only as far as its last STORED cell, so a row
 # whose LAST cell the file left out (the put's volume, column N; or N and the put's IVM, M) came back 13 or 12
 # cells long and strike_cells, which needs 14, dropped the put - the 17 Oct bug again, at the row's end. No export
 # on disk has such a row (all 1,917 strike rows carry 14 cells), so no figure moves; rows 4 and 5 are that case.
 ok([len(_c) for _c in _bcells[3:]] == [2, 2]
-   and _bcells[3][1][2:6] == (0.31, 0.59, 0.38, 60.96) and _bcells[3][1][6] is None
-   and _bcells[4][1][2:5] == (0.31, 0.59, 0.38) and _bcells[4][1][5] is None and _bcells[4][1][6] is None
+   and _bcells[3][1][2:6] == (0.41, 0.72, 0.55, 48.25) and _bcells[3][1][6] is None
+   and _bcells[4][1][2:5] == (0.41, 0.72, 0.55) and _bcells[4][1][5] is None and _bcells[4][1][6] is None
    and _bcells[3][0] == _bcells[0][0] and _bcells[4][0] == _bcells[0][0],
    "a Bloomberg row whose LAST cells the file left out keeps its put, with the absent volume or IVM read as blank")
 for _tool in ("model_gap", "iv_convention"):

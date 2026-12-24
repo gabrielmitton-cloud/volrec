@@ -29,7 +29,7 @@ HEAD = ("Bloomberg against the free feed, {d}\n  free feed snapshot   17:55:21 U
         "       matched      expiry  IV med  IV mean  IV p90   mid %  mid c  of sprd sprd free sprd bbg  vol free  vol bbg\n")
 ROW = "{s:<6}{n:>9}  {e}    1.11     0.37    4.47    0.43    5.0     {sp}       4.7      4.8     18112    25614\n"
 WING = ("      strikes 108-200 matched; the recorder covers 108-200\n"
-        "      parity forward free 154.60, Bloomberg 154.52: -0.05% between snapshots; calls +0.030, puts +0.005 "
+        "      parity forward free 149.25, Bloomberg 150.00: -0.50% between snapshots; calls +0.030, puts +0.005 "
         "(free minus Bloomberg, median)\n"
         "      WINGS, 56 wide rows; export reaches 0.03x-2.04x spot\n"
         "        put wing   n=19  mid gap {p} of a spread; zero bid on both 13, free only 0, Bloomberg only 1\n"

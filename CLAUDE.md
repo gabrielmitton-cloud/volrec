@@ -122,7 +122,7 @@ sessions. Use the framework python below for everything. CI is unaffected (`acti
     $PY tools/pressure_test.py            # before and after ANY change: "RESULT: 0 fail" (about 16 s)
     for t in tools/test_*.py lab/test_lab.py poster/test_*.py; do $PY "$t" >/dev/null 2>&1 || echo "FAILED $t"; done
     $PY tools/audit.py -k NAME            # only the mutants whose name contains NAME (--list shows them all)
-    $PY tools/audit.py -j 6               # all, 30-40 min; must end "RESULT: N of N safeguards proven ..."
+    $PY tools/audit.py -j 6               # all; must end "RESULT: N of N safeguards proven ..."
     $PY tools/independent_check.py        # the second implementation agrees with every reading
 
     FRED_KEY=use-cache $PY modelfree.py --wide          # H3 and H5e; without the prefix r = 0
@@ -311,7 +311,7 @@ the ones a careful model still makes.
     (load `audit.MUTANTS`, call each, reset between), then audit per section 3's step 2.
 16. **A fixture that does not look like the real file.** Databento writes a missing bid as a blank, the free
     feed as 0; a test that wrote "0.0" hid a bug the size of a registered bar. Open a real file and copy its
-    layout, missing values included.
+    layout, missing values included, never its numbers.
 17. **A check that agrees with itself.** Comparing a page with another passage of the same page, right
     numbers under wrong labels, the next table row's figure, agreement on nothing at all, strings in the
     right order around an `if False:`: each passed here once. Check label and value together against the

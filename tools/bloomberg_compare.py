@@ -165,7 +165,7 @@ def parse_omon(path, expiry_label):
     """{(type, strike): {bid, ask, iv, volume}} for one expiry block of an OMON export.
 
     The sheet stacks one block per expiry, each introduced by a header row like
-    "16-Oct-26 (31d); CSize 100; R 4.26; IFwd 358.17", then strike rows carrying
+    "16-Oct-26 (31d); CSize 100; R 2.22; IFwd 123.45", then strike rows carrying
     calls on the left and puts on the right.
     """
     out, block, forward = {}, None, None

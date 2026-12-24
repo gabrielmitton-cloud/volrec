@@ -5530,6 +5530,16 @@ Global Markets. Aggregates only.*
   value. The pressure test runs it, so every push does; on GitHub it is skipped, because a chance match must not stop a
   verdict. Two mutants prove it. What stays: git's history still holds the old lines (rewriting it stays a no, 18 Nov), and
   H5e's gaps by day stand in the registered H5 file.
+- *Raw Bloomberg numbers, the same day and the same way.* One strike's call and put from the 18 September export (bid, ask,
+  last, IVM, volume), with that expiry's header line, had stood in the pressure test since that day as a sample of the
+  exports' form. The header's rate and forward were also the format example in two tools and in `BLOOMBERG-MONDAY.md`, one
+  printed forward stood in a test's sample output, and three in the after-data prose of H3's and H5's files (no registered
+  text, log entry or verdict). All are invented now, or taken out with a dated note. Every line was compared with the 1,917
+  strike rows and 32 header lines of the exports here; what still shares three prices with a row is chance (a table of
+  limits, and a line of 32 numbers in H5's file). By the same method the tests' OPRA sample is invented, and no index price
+  from WRDS is quoted. The scripts print counts only: `.codex-reviews/held/value-scans/`. The cause was a rule of ours:
+  `CLAUDE.md` said to copy a real file's layout and never said to leave its numbers. It does now (mistake 16). Git's history
+  keeps the old lines; whether to tell the library is Gabriel's call.
 - *The poster's example* followed the README's old one, a rounded index level of one day, and its own test failed once the
   README said 60, as it should. The poster's code says 60 now; the poster shown on 21 Nov is in git before this date.
 - *A slip, recorded:* while fixing the poster plan a search printed three of its rounded VIX closes into this session's own

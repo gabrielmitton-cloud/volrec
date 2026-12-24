@@ -327,8 +327,9 @@ Source: Bloomberg Finance L.P.*
   both expiries: no zero bids, no inflation, as H5d predicts.
 - **USO's parity forwards differ by 0.30-0.90% between the feeds** although the pulls
   were minutes apart. USO's markets are 11-17% of the mid wide, so a forward read off
-  mids is noisy (Bloomberg's own two printed forwards, 148.18 and 149.21, differ by
-  more than a week's carry). The price gate passes; nothing is re-scored.
+  mids is noisy (Bloomberg's own two printed forwards differ by
+  more than a week's carry). The price gate passes; nothing is re-scored. *(24 Dec 2026: the two
+  printed figures taken out; raw Bloomberg values stay out of this repository.)*
 - Scratch computation behind the pooled figures below: the same contract rule as
   `bloomberg_compare.wings()` (out of the money, an ask on both feeds, a missing bid
   read as zero), pooled over every matched wing day on disk.

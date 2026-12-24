@@ -369,7 +369,7 @@ tighter and no longer drifts toward the close.
 4. Export: the green **Export** button, or `Actions > Export to Excel`
 5. Save as `TICKER_OMON_YYYY-MM-DD.xlsx`
 6. **Record the `IFwd` and `R` printed in each expiry block header** - they look
-   like `16-Oct-26 (31d); CSize 100; R 4.26; IFwd 358.17`, and both tools read them
+   like `16-Oct-26 (31d); CSize 100; R 2.22; IFwd 123.45`, and both tools read them
 7. Note the pull time
 
 ## Where the files go

@@ -179,8 +179,10 @@ percent, and on TSLA within half of the quoted bid-ask spread. Volumes agree to 
 both single names. Two feeds cannot disagree on volatility while agreeing on price
 unless they are inverting those prices differently, so the gap is a **convention
 difference, not a quote-quality difference**. Bloomberg prints its own implied forward
-on every block - 358.17 against a 357.04 spot on TSLA - and the free feed's greeks come
+on every block, above the spot on TSLA, and the free feed's greeks come
 from Alpaca's own model with its own forward, rate and dividend assumptions.
+*(24 Dec 2026: the two printed figures taken out; raw Bloomberg values stay out of this
+repository.)*
 
 **Why this matters for H3.** `modelfree.py` integrates out-of-the-money *prices*, never
 implied volatilities. An implied-volatility convention gap therefore does not enter the

@@ -102,7 +102,7 @@ def omon_blocks(path):
     """Every expiry block: label -> {dte, rate, fwd, quotes}.
 
     Block headers look like
-        16-Oct-26 (31d); CSize 100; R 4.26; IFwd 358.17
+        16-Oct-26 (31d); CSize 100; R 2.22; IFwd 123.45
     and are followed by strike rows carrying calls on the left, puts on the right.
     """
     out, cur = {}, None
