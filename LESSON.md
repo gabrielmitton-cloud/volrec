@@ -154,7 +154,7 @@ published it daily since 1990, free. Similar indices for Nasdaq (VXN), Russell
 Two samples, same code:
 
 - **Sample A:** VIX-family indices as implied vol, ETF prices for realized,
-  2016-2026, ~127 independent windows per pair. Where you check the method works.
+  2016-2026, up to 127 independent windows per pair. Where you check the method works.
 - **Sample B:** your own panel, one more independent episode a month. The actual study.
 
 Why it's the strong move: the premium is ALREADY known in Sample A, it's in the
@@ -322,7 +322,7 @@ own panel you're stuck with ATM unless you start recording strikes.
 1. Implied vol is a forecast backed out of a price. Realized vol is what
    happened. The premium is the gap, usually positive because options are
    insurance.
-2. You have ~6 independent observations, not 4,400, because tickers move
+2. You have two or three independent observations, not 4,400, because tickers move
    together and days overlap. Your own simulation proves the naive approach lies
    9 times in 10.
 3. Sample A exists to prove your code works on data where the answer is known.

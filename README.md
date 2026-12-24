@@ -369,7 +369,7 @@ tools/h4_overlap.py        how often H4's tests reject a true null on the real c
 tools/site_results.py      the page's and this file's results, written from the hypothesis files
 tools/site_bloomberg.py    the page's Bloomberg figures against the reader's own output
 tools/paper_check.py       the paper draft's numbers against the record
-tools/lint.py              ruff and actionlint, pinned; runs on every push that touches code
+tools/lint.py              pyflakes, pinned: names that do not exist; runs on every push that touches Python
 tools/seed_frozen_rate.py  gives a fresh clone the frozen rate the registered numbers use
 tools/test_*.py, lab/test_lab.py, poster/test_*.py   the unit suites: hand-computed cases, synthetic data
 ```

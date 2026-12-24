@@ -49,6 +49,7 @@ jobs:
           PUSHOVER_USER: ${{ secrets.PUSHOVER_USER }}
         run: python tools/alert.py --test --url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
       - name: Guard the day's recordings
+        id: guard
         if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.test_alerts) }}
         env:
           GH_TOKEN: ${{ github.token }}
@@ -61,3 +62,13 @@ jobs:
           GUARD_RUN_WORKFLOW: ${{ github.event.workflow_run.path }}
           GUARD_RUN_URL: ${{ github.event.workflow_run.html_url || format('{0}/{1}/actions/runs/{2}', github.server_url, github.repository, github.run_id) }}
         run: python tools/guard.py
+      # 24 Dec 2026: cron-job.org starts the recorders AND this guard. If it stops, nothing here runs before the close and
+      # the first alarm is freshness's that night, with the day lost. This ping says "today is on main, or the market is
+      # closed". healthchecks.io, outside both, expects it by 15:10 New York on weekdays and tells Gabriel's phone when it
+      # does not come, 50 minutes before the close. It cannot fail this job; without the secret it does nothing.
+      - name: Tell healthchecks.io the day is recorded
+        if: steps.guard.outputs.day == 'recorded' || steps.guard.outputs.day == 'closed'
+        env:
+          HC: ${{ secrets.HC_DAY }}
+        run: |
+          if [ -n "$HC" ]; then curl -fsS -m 10 --retry 3 -o /dev/null "$HC" && echo "pinged" || echo "ping failed (ignored)"; else echo "no ping URL set"; fi

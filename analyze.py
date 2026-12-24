@@ -633,10 +633,12 @@ def report(panel):
             print(f"   -> {100*r2:.0f}% of the day-to-day swing in the premium is the market,")
             print(f"      not the individual names.")
             mr, sr_, tr, pr = newey_west([v + yb for v in resid], lag)
-            print(f"   premium AFTER removing the market factor: {mr:+.3f} vol pts  "
+            # 24 Dec 2026: this printed "premium AFTER removing the market factor ... if it survives, it is not just beta".
+            # The fit has an intercept, so its mean IS the raw mean of these days, whatever the data: no such claim follows.
+            print(f"   with VIX's part of the daily swing taken out: the same mean {mr:+.3f} vol pts  "
                   f"t {tr:+.2f}  p {pr:.4f}")
-            print(f"   (raw was {mu:+.3f}. If the premium survives here it is not just beta")
-            print(f"    to the market, which is the harder and more interesting claim.)")
+            print("   (Only the error bar can change: the fit has an intercept. It says how much of the noise is the")
+            print("    market, never that the premium is separate from it.)")
         if ms_by_day:
             inv = sum(1 for d in ms_by_day if ms_by_day[d] < 0)
             print(f"\n   market term structure inverted (VIX3M < VIX9D) on "
@@ -878,7 +880,9 @@ def status():
         print("Run `python analyze.py --simulate` meanwhile - it validates the")
         print("statistics under a true null and needs no market data.")
     else:
-        print(f"\nREADY: {len(days)} trading days. Run `python analyze.py`.")
+        # 24 Dec 2026: this said "READY: run python analyze.py". 40 days was only ever the least the code needs.
+        print(f"\nEnough days for the code, not for a conclusion: about {len(days) // NONOVERLAP_STRIDE} independent episodes.")
+        print("The premium's level is reported from the ten-year Cboe sample; no file registers a test of this panel's.")
 
 
 def main():
@@ -901,9 +905,10 @@ def main():
         return report_simulate_surface()
     rows = load_rows()
     days = sorted({r["date"] for r in rows})
-    if len(days) < MIN_DAYS_FOR_ANALYSIS and "--force" not in a:
+    if "--force" not in a:            # 24 Dec 2026: it was "too few days" only, so from November a plain run was a first look
         status()
-        sys.exit("\nRefusing to run: too few days. Pass --force to override.")
+        sys.exit("\nRefusing to run: this panel's premium is not a registered analysis (CLAUDE.md, hard stop 3). Register what "
+                 "it would test first; --force is for that run.")
     syms = sorted({r["symbol"] for r in rows})
     start = date.fromisoformat(days[0]) - timedelta(days=5)
     end = date.today()

@@ -86,6 +86,17 @@ def coverage(panel, path, day):
     return today, max(1, int(base * COMPLETE_SHARE))
 
 
+def day_state(now_ny, cov_fn=None):
+    """'recorded' when both panels hold today, 'closed' on a day with no trading, else 'open': read from the data, after any
+    re-run. On the first two, guard.yml's last step tells healthchecks.io, which is outside both GitHub and cron-job.org
+    (24 Dec 2026): cron-job.org starts the recorders and this guard, so nothing here can report cron-job.org stopping."""
+    day, cov_fn = now_ny.date(), cov_fn or coverage
+    if not trading_day(day):
+        return "closed"
+    held = [cov_fn(p, PANELS[p][1], day) for p in PANELS]
+    return "recorded" if all(have >= need for have, need in held) else "open"
+
+
 def decide(panel, now_ny, have, need, runs, event):
     """The first decision, pure. runs: today's runs of this panel's workflow (dicts with id,
     status, actor), or None if GitHub's run list could not be read. event: {'kind':
@@ -332,8 +343,12 @@ def main(argv=None):
              "run_event": os.environ.get("GUARD_RUN_EVENT", ""),
              "workflow": Path(os.environ.get("GUARD_RUN_WORKFLOW", "")).name}
     # Both panels on every event: one recorder's completion is the other's timer (16 Oct).
-    return run_panels(a.panel or sorted(PANELS), now_ny, event, repo, os.environ.get("GUARD_RUN_URL"), a.dry_run,
-                      now_fn=now_fn)
+    rc = run_panels(a.panel or sorted(PANELS), now_ny, event, repo, os.environ.get("GUARD_RUN_URL"), a.dry_run,
+                    now_fn=now_fn)
+    if os.environ.get("GITHUB_OUTPUT"):
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+            f.write(f"day={day_state(now_fn())}\n")
+    return rc
 
 
 if __name__ == "__main__":

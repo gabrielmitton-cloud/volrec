@@ -247,7 +247,7 @@ number, never guess to please him. A bad idea gets a plain no with the specific 
 - No live premium figure anywhere. Every documented number carries its date and source. A block built on
   licensed data shows medians, counts and fitted lines only, and ends with its credit line.
 - It works at 375 px wide with no sideways scroll, meets WCAG AA contrast and loads with a clean console.
-  After editing `volrec.css`, change the `?v=` cache key on all three pages. `tools/volrec.js` repeats
+  After editing `volrec.css` or `.js`, run `tools/site_results.py --keys`. `tools/volrec.js` repeats
   constants from the recorders and `tools/panel_health.py`: change them together (the pressure test checks).
 
 **Charts.** Follow the `dataviz` skill when the session has it: the form first, colour last, its palette

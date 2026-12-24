@@ -1221,7 +1221,7 @@ pressure test.
 3. **The Bloomberg session.** `BLOOMBERG-MONDAY.md` is the checklist. It is a
    validation exercise, not a collection exercise, and it is the only way to
    separate feed quality from strike coverage inside H3's residual gap.
-4. **Goukasian has not replied** to the follow-up sent 11 Sep. Six questions,
+4. **No reply yet** to the follow-up questions sent 11 Sep. Six questions,
    four practical and two marked no-rush. The publishing question matters most:
    whether Bloomberg-derived output may appear in a public repo.
 
@@ -1881,10 +1881,11 @@ useful: SPY's 221 strikes span -61% to +32% of forward, TSLA's 50 span ±34%, an
 every decision. This section is the only one guaranteed current. Read it, run
 `tools/daily.py`, and open section 17 only when a task needs the why.
 
-### System status, checked 10 Dec 2026 (Thu: H8's window days 1-3 recorded and bought; the private nightly's not-released fix pushed; the 10 Dec entry has the detail)
+### System status, checked 24 Dec 2026 (UTC; recorders green to 23 Dec; H8's window open; the review's branch waits for his yes; the 24 Dec entry has the detail)
 
 | check | result |
 |---|---|
+| diagnostic, 24 Dec | `daily.py` **ALL CLEAR** at 20:51 New York on 23 Dec: 76 ATM days, 71 surface days, 8 symbols; 23 Dec landed by 19:32 and 19:41 UTC, guards green. On the review's branch: pressure test 0 fail, 3 warn (the standing two, and NVDA's newest ex-date missing from the hand-kept dividends file), 21 suites pass |
 | diagnostic, 10 Dec | Public runs green, 7-9 Dec recorded (one snapshot and one surface commit a day). Private nightly: four red runs on 8-10 Dec, each a day Databento had not released yet, nothing charged or lost; fixed in the private `dbix-h8/buy.py` (fc64d69: skip and retry such a day, fail 5 days on), 29 checks in `dbix-h8/test_buy.py`, two Astra reviews, every in-scope finding fixed; the 17:57 UTC run green. OPRA and sealed index files held for 7, 8 and 9 Dec. `daily.py` LOOK AT: 1 fail, the lab purchase check past its time limit (a read of one lab file stalls; iCloud), 3 warn (FXE's one-sided quote now on 9 Dec too, FXE's vendor IV missing on the latest day from the same quote, the cron backup) |
 | diagnostic, 4 Dec | **H8 registered** (`hypotheses/2026-12-04-h8-free-feed-vs-opra-quotes.md`; window 7 Dec 2026 - 29 Jan 2027). Cold re-read: no defect. 17 suites pass; pressure test 0 fail, 2 warn (the standing two), lab purchase check skipped (evicted files). Pushed `102c404..decbdfa` 17:17 New York on the quick checks at his word (audit gate lifted, his call; hook 0 fail, 2 warn, lab check skipped); the full audit of the same tree then read 420 of 420 at 17:48. On OSF: https://osf.io/nzshu, public 4 Dec (title and description corrected after submission) |
 | diagnostic, 3 Dec (afternoon and evening) | `c647f30..50f2c6c` pushed 17:47 UTC after **407 of 407**, Pages green; 3 Dec recorded 19:30 / 19:40 UTC. Three local commits (site corrections, the nightly alarm with H8's empty-file guard, Astra's 9 findings answered: 6 fixed, 3 no change) rebased onto the recorders' commits: pressure test 0 fail, 2 warn (the standing two); 17 suites pass; `test_h8.py` 131; site check VERIFIED; H8's calibration report identical byte for byte; 420 mutants dry-applied (418 + the 2 ignored-file ones); new mutants 5 of 5 and 2 of 2 alone. Follow-up review not run (ChatGPT usage limit). Reminder `trig_013BTGeUqiFKMpH3uUAUNeBk` (Wed 9 Dec). |
@@ -1915,7 +1916,7 @@ every decision. This section is the only one guaranteed current. Read it, run
 | cloud routines, 19 Nov | the reminder for the choices after SCCUR, `trig_01DNAYTxk8jGsp79gmidw5zK` (Mon 23 Nov 18:00 UTC = 10:00 Pacific), read-only, no connectors (read back on creation: none) |
 | cloud routines, 18 Nov | the print reminder `trig_01DaJqzzcv3rQGv979YWr8J8` (Thu 19 Nov 16:30 UTC = 08:30 Pacific), read-only, the connectors the server attached cleared on creation (read back: none) |
 | cloud routines, 13 Nov | read in the tool's 20-item view: none with a connector. The 16 Nov reminder (`trig_01WeRHdAkoi1zrk7XcBMUfWT`, Mon 16 Nov 17:00 UTC = 9:00 Pacific) reworded 13 Nov to the print order: "order the SCCUR poster print today: FedEx Office, 48 x 36 in, plain paper, the PDF Vega sent 13 Nov; pick up Tue or Wed. Send Marc the reply and the PDF", connectors cleared. Enabled ahead: 16, 19, 20 Nov and 20 Nov evening; 22, 23 and 24 Nov; 4 Dec; 4 Jan; 11 Jan |
-| cloud routines, 12 Nov | 11 enabled in the tool's 20-item view and none of the 20 with a connector; read by id, the 13 Nov verdict check (enabled, no connector). Out of the tool's reach, as on 6 Nov: the Monday auditor and the Wednesday watchdog. One-off reminders ahead: 13 Nov verdict check (its push ends "Open Claude and say: H7 is in" since 12 Nov); 16 Nov (has the final poster gone to Marc) and 19 Nov (pitch, parking, badge); 20 Nov (printed poster in hand, post-verdict steps done); 20 Nov evening (SCCUR tomorrow); 22 Nov (nightly-run edit and the `requests` pin), 23 and 24 Nov; 4 Dec; 4 Jan; 11 Jan; the 13, 16, 20 and 22 Nov texts reworded on 12 Nov after the H7 discussion. Disabled: the 12 Nov top-up reminder (done before it fired), the 13 Nov poster-questions reminder (answered 11 Nov), the 7 Nov backup one and the 30 Oct Goukasian one |
+| cloud routines, 12 Nov | 11 enabled in the tool's 20-item view and none of the 20 with a connector; read by id, the 13 Nov verdict check (enabled, no connector). Out of the tool's reach, as on 6 Nov: the Monday auditor and the Wednesday watchdog. One-off reminders ahead: 13 Nov verdict check (its push ends "Open Claude and say: H7 is in" since 12 Nov); 16 Nov (has the final poster gone to Marc) and 19 Nov (pitch, parking, badge); 20 Nov (printed poster in hand, post-verdict steps done); 20 Nov evening (SCCUR tomorrow); 22 Nov (nightly-run edit and the `requests` pin), 23 and 24 Nov; 4 Dec; 4 Jan; 11 Jan; the 13, 16, 20 and 22 Nov texts reworded on 12 Nov after the H7 discussion. Disabled: the 12 Nov top-up reminder (done before it fired), the 13 Nov poster-questions reminder (answered 11 Nov), the 7 Nov backup one and the 30 Oct mentor one |
 | OSF | both registrations public, read from OSF's API on 12 Nov: https://osf.io/z5gfu (H5e and H7, registered 10 Oct) and https://osf.io/4mcgf (the timing measurement, 6 Nov); neither withdrawn nor pending. The site links both |
 | pre-push hook | installed (`core.hooksPath tools/hooks`, checked 13 Nov); every push runs the pressure test |
 | iMessage (launchd `com.volrec.daily`) | **retired 23 Oct**; still unloaded (12 Nov: no volrec job in `launchctl list`); plist kept at ~/Documents/volrec-retired/ |
@@ -2448,7 +2449,7 @@ fixed, none of which moves a registered verdict. Each has a known-answer check a
     registration to 23 Oct). A 244-word abstract was drafted for Gabriel the same evening.
   - **Done by Gabriel 9 Oct evening:** SCCUR abstract submitted (decision by 20 Oct; if accepted,
     register by 23 Oct for $90); the consent email sent to Alpaca (record its reply verbatim here). Next:
-    ask Professor Connie James to be faculty sponsor (email drafted 10 Oct, DESIGN-MEMO.md attached);
+    ask a professor to be faculty sponsor (email drafted 10 Oct, DESIGN-MEMO.md attached);
     an OSF account (Gabriel creates it) to freeze H5e/H7 registrations before 11 Nov.
 - **Terms audit, 10 Oct** (every source, read at the provider's own page; README "Data availability
   and terms of use" is the public summary):
@@ -2561,8 +2562,8 @@ fixed, none of which moves a registered verdict. Each has a known-answer check a
   waits until he says it is ready (script in this section's LSEG entry). Cost of waiting: the 30-day
   window loses one early day per day after ~20 Oct (H5e's window starts 23 Sep). Fallback if still
   blocked by ~15 Oct: ask Marc Vinyard to run the same pull on his account. Exploratory only either way.
-- **Faculty sponsor, 10 Oct:** Professor Connie James teaches Gabriel's Foundations of Reasoning
-  (philosophical reasoning) course, with corporate finance experience. DESIGN-MEMO.md draft 3 asks her to
+- **Faculty sponsor, 10 Oct:** the professor asked teaches one of Gabriel's courses. DESIGN-MEMO.md draft 3
+  asks them to
   judge the REASONING (claims vs evidence, the decomposition's order, honesty of the testing) and to
   sponsor; a PDF copy is on Gabriel's Desktop (Mitton-design-memo.pdf). Gabriel replaces his scheduled
   Monday email with the new one, memo attached. **Done 10 Oct: the new email is scheduled for Mon 12 Oct.**
@@ -2610,9 +2611,9 @@ fixed, none of which moves a registered verdict. Each has a known-answer check a
   have hit $1 - check that limit first if a 402 ever returns. The lab now buys everything in one
   resumable queue (`lab/buy_days.py --kind all --workers 30`: entry days, stress-month 15:55 marks,
   weekly Wednesdays; ~8,200 files, ~$53).
-  **Sponsor, 14 Oct: Professor James cannot sponsor.** Still needed: a faculty mentor for SCCUR (check
+  **Sponsor, 14 Oct: the professor asked cannot sponsor.** Still needed: a faculty mentor for SCCUR (check
   whether the 9 Oct submission named one; decisions 20 Oct, registration 23 Oct), Seaver and JURF.
-  Suggested: Levon Goukasian (met 11 Sep) - his advice was years of raw option prices, impossible on
+  Suggested: the finance professor met on 11 Sep - the advice was years of raw option prices, impossible on
   Bloomberg (90 days) but now done on OPRA back to 2016 in lab/; DESIGN-MEMO.md would be re-addressed.
   LSEG: Gabriel emailed them, still waiting. Cboe: still waiting (follow-up due Mon 19 Oct).
   **lab/ COMPLETE, 14 Oct (Plans 1-5; plans in docs/superpowers/plans/).** Every rule, prediction and
@@ -2670,8 +2671,8 @@ fixed, none of which moves a registered verdict. Each has a known-answer check a
   related work (premium size: long variance -26.30%/month, selling Sharpe 0.42). No number changed. All
   requested papers are now read; PDFs in ~/Documents/volrec-papers.
   **Decisions, 16 Oct (Gabriel delegated them to Vega after a cold-review subagent; findings verified first):**
-  (1) Mentor: Gabriel also asks Marc on Tue 20 Oct, AFTER the scheduled Goukasian email goes out, to be his
-  SCCUR mentor in the meantime (Goukasian went silent once before; SCCUR decides ~20 Oct). (2) Descriptive
+  (1) Mentor: Gabriel also asks Marc on Tue 20 Oct, AFTER the scheduled email to the finance professor goes
+  out, to be his SCCUR mentor in the meantime (SCCUR decides ~20 Oct). (2) Descriptive
   intervals + n_eff beside every verdict, and a whole-project test count with Holm column: script built before
   the verdicts, run once after (PAPER-OUTLINE). (3) If SCCUR accepts: a poster ready ~6 Nov with script-filled
   result boxes. (4) Discovery system PARKED until the JURF submission (spec header). (5) No new monitors before
@@ -2751,7 +2752,7 @@ fixed, none of which moves a registered verdict. Each has a known-answer check a
   writes the companion readings (describe.py intervals, the frozen H3 scorer, H7a on matched strikes) ONCE, the
   first night both final readings are recorded, to licensed/reports/companions.txt, and sends a Pushover NOTICE.
   One-off phone reminders (Claude app; no connectors): 19 Oct Cboe follow-up; 20 Oct Marc mentor ask + SCCUR;
-  22 Oct green week + early-close guard jobs; 30 Oct Goukasian fallback; 20 Nov verdicts in / companions / site
+  22 Oct green week + early-close guard jobs; 30 Oct mentor fallback; 20 Nov verdicts in / companions / site
   discussion; 23 Nov Bloomberg intraday pull; 1 Dec token renewal + cleanup. (h5f_pooled.py's zero-division in
   --preview stays as it is: the script is frozen byte-for-byte and H5f is recorded - see above.)
   **Independent re-implementation, 17 Oct (Gabriel: "save them into the project"):** after he asked whether every
@@ -2843,10 +2844,9 @@ fixed, none of which moves a registered verdict. Each has a known-answer check a
   at the first terminal visit AFTER the 19 Nov verdicts (whole H5e/H7 window in one pull; 1-minute history
   reaches months back, so nothing is lost by waiting), analyse after the verdicts as a dated, exploratory
   limitation measurement beside the registered numbers; raw files in ~/Documents/volrec-bloomberg/, never the
-  repo; "Source: Bloomberg Finance L.P." (3) Mentor: he recommends Dr. Levon Goukasian and offers himself if
-  Goukasian is unavailable. Plan: Gabriel asks Goukasian once (email drafted 15 Oct; attach
-  ~/Desktop/Mitton-design-memo-Goukasian.pdf, source DESIGN-MEMO-GOUKASIAN.md). Marc thanked 15 Oct (sent);
-  the Goukasian email is SCHEDULED for Tue 20 Oct 9:30 a.m. (after fall break). No answer by Fri 30 Oct ->
+  repo; "Source: Bloomberg Finance L.P." (3) Mentor: he recommends the finance professor and offers himself if
+  that is not possible. Plan: Gabriel asks once (email drafted 15 Oct, a design memo attached). Marc thanked
+  15 Oct (sent); the email is SCHEDULED for Tue 20 Oct 9:30 a.m. (after fall break). No answer by Fri 30 Oct ->
   accept Marc's offer.
   **Goyal & Saretto (2009) read, 14 Oct:** logged in lab/REGISTRATION.md; R1 is a cousin of their signal, not
   their rule (spec note + PAPER-OUTLINE/PAPER-DRAFT wording). Their exact signal on the five funds is queued
@@ -2889,20 +2889,18 @@ fixed, none of which moves a registered verdict. Each has a known-answer check a
   pays; $100 to Sat 8 Nov, the presenters' hard deadline). Format (poster or talk) is in the acceptance email -
   Gabriel forwards it. Per Decision (3), 16 Oct: a poster ready ~6 Nov with script-filled result boxes; the
   verdict boxes fill only after 12-19 Nov, so the poster prints with them the weekend of 20-21 Nov or carries
-  "registered, reading due 19 Nov". (2) **Goukasian declined** mentoring. Marc Vinyard's 15 Oct offer is the
-  fallback; email to Marc drafted 21 Oct. The 30 Oct Goukasian reminder (`trig_018gPmAWkwUPGK94zuWNmjJw`)
+  "registered, reading due 19 Nov". (2) **The finance professor cannot mentor.** Marc Vinyard's 15 Oct offer
+  is the fallback; email to Marc drafted 21 Oct. The 30 Oct mentor reminder (`trig_018gPmAWkwUPGK94zuWNmjJw`)
   disabled. (3) **Cboe follow-up sent** (19-21 Oct; the 14 Oct draft, its index list pointed back to the
-  original eleven). Still no answer; fallback stays FRED's reprints. (4) **Prof. Scott Baier** (Clemson,
-  economics) emailed 21 Oct (sent). Gabriel met him at Vanderbilt's Economics for Leaders;
-  he had offered letters of recommendation. Asked to read a summary or the February draft as an outside reader
-  ("where an economist would push back") and, later, a letter. His role: design and inference review, not the
-  options math; he may see public material and aggregates only, never licensed raw files. If he replies, send
-  a retitled copy of DESIGN-MEMO-GOUKASIAN.md. Marc stays the SCCUR mentor. (5) **Marc asked 21 Oct (sent)**
+  original eleven). Still no answer; fallback stays FRED's reprints. (4) **An economics professor** emailed 21
+  Oct (sent), asked to read a summary or the February draft as an outside reader ("where an economist would
+  push back"). The role: design and inference review, not the options math; public material and aggregates
+  only, never licensed raw files. Marc stays the SCCUR mentor. (5) **Marc asked 21 Oct (sent)**
   to be faculty mentor, taking up his 15 Oct offer; awaiting his reply.
-  (6) **SCCUR registered** (Gabriel, 21 Oct, early rate). Acceptance email (Hsien-Chang Lin for the committee):
+  (6) **SCCUR registered** (Gabriel, 21 Oct, early rate). Acceptance email:
   title "What Does Free Options Data Cost? Measuring a Retail-Grade Feed Against Cboe's Volatility Indices";
   SDSU, Sat 21 Nov; no reviewer comments; format (poster or oral) NOT stated - check Whova; presenter schedule
-  after 8 Nov; questions to 2026sccur@sdsu.edu.
+  after 8 Nov; questions to the address in that email.
   (7) **Marc Vinyard said YES (21 Oct): he is the project's mentor** (poster credit: "Mentor: Marc Vinyard,
   Pepperdine University Libraries"). **Poster begun 21 Oct:** `poster/build_poster.py` (48x36 in landscape,
   Better Poster layout; SCCUR limit 56x42, taped to boards). Frozen figures copied with their sources; H3's box
@@ -2916,11 +2914,10 @@ fixed, none of which moves a registered verdict. Each has a known-answer check a
   10:30-5, Student Union courtyard); parking in P3/P4 is included but the car must be registered in advance;
   conference hotel rate at the Marriott Mission Valley ($189) until 30 Oct (Sheraton's ended 20 Oct); poster
   schedule after 8 Nov.
-  (9) **Prof. Scott Baier said YES (21 Oct)** to being an outside reader. Summary written for him:
-  DESIGN-MEMO-BAIER.md (PDF on Gabriel's Desktop, Mitton-research-summary-Baier.pdf): the Goukasian memo
-  retitled, the mentor ask removed, wording tightened (bars dated before each test, not before all data;
+  (9) **The economics professor said YES (21 Oct)** to being an outside reader. Summary written for them: the
+  design memo retitled, the mentor ask removed, wording tightened (bars dated before each test, not before all data;
   H8's figure labelled a pilot; n_eff/intervals/Holm described as planned, not done), three economist's
-  questions. Credit him on the poster only if he reviews it and agrees to be named. Gabriel sent it 21 Oct (the copy
+  questions. Credit them on the poster only if they review it and agree to be named. Gabriel sent it 21 Oct (the copy
   before a one-word fix: it says the snapshot is ~90 minutes before the close; the outline says ~80 - harmless).
   (10) **Poster decisions, Gabriel 21 Oct, BEFORE any H5e FINAL / H7 verdict:** the AI-use line is approved
   ("Code written with the help of an AI coding assistant (Claude Code); the research question, decisions and
@@ -2986,10 +2983,9 @@ fixed, none of which moves a registered verdict. Each has a known-answer check a
     split rule's cash-in-lieu limit stated and bounded (0.00017); R4 tested through score() itself. All taken.
   - Tests: pressure 0 fail; H3 +11, H7 +5, describe +1, lab +7, poster 19; 15 new auditor mutants (127 total).
 - **Wed 28 Oct, Gabriel's updates:** Marc spoke with Gabriel 27 Oct - no meeting date set yet; **poster printing will be
-  funded** (no cost to Gabriel). Prof. Baier has not replied; Gabriel will send him the paper draft in February (no
-  chasing before then). Cboe: still nothing (third request 21 Oct); the FRED fallback stands from ~13 Nov. Pitch
+  funded** (no cost to Gabriel). The outside reader gets the paper draft in February. Cboe: still nothing (third request 21 Oct); the FRED fallback stands from ~13 Nov. Pitch
   practice: not yet (Gabriel's call) - offer again closer to 21 Nov.
-- **Fri 30 Oct, SCCUR's presenter email (Liza Bennett, 29 Oct) + guide updated 23 Oct:** POSTER confirmed. Session time
+- **Fri 30 Oct, SCCUR's presenter email (29 Oct) + guide updated 23 Oct:** POSTER confirmed. Session time
   and room announced **Mon 16 Nov** (in Whova). Badge pickup at least 30 min before the session (early check-in Fri 20
   Nov 10:30-5); 10 min setup, 75 min at the poster, 5 min breakdown; double-sided tape provided; max 56 x 42 in.
   Parking: register the car on OffStreet for Lot P3 or P4 before arriving. Conference wifi 2026SCCUR (21 Nov only);
@@ -5462,7 +5458,7 @@ Global Markets. Aggregates only.*
   their mutants and a full audit, before H8's reading (Sat 30 Jan 2027). Rushed tonight with no audit, they would be the
   kind of check that passes falsely (mistake 14). This note was pushed without a full audit at his word ("ur gonna skip
   the audit"); it changes only this file.
-- *Next session, first:* the 19 findings above (the report is in `~/Documents/volrec-review-runs/out-63/`), then the
+- *Next session, first:* the 19 findings above *(20, corrected 24 Dec 2026: 6 high, 13 medium, 1 low)* (the report is in `~/Documents/volrec-review-runs/out-63/`), then the
   hook's lab check once the lab files are back.
 - *Three cuts (his words: "this shit is so heavy like we need to cut some shit out", then "whatever is best, hwatver u
   would do" to the three proposed; decided by Gabriel, worded by Vega):*
@@ -5476,28 +5472,43 @@ Global Markets. Aggregates only.*
      days of a verdict. Other files a mutant breaks: dry-apply every mutant, then `-k` their own mutants. Anything else:
      the hook alone. The Monday auditor routine (AUDITOR.md) still runs the full audit each week.
   3. *Astra reviews only for code that writes a verdict or computes a registered number* (CLAUDE.md's local section):
-     never docs, checks, tools or pages. 12 of tonight's 19 findings were in the linter, the paper check and test code.
+     never docs, checks, tools or pages. 12 of tonight's 19 findings *(20, corrected 24 Dec 2026)* were in the linter, the paper check and test code.
   CLAUDE.md stays under the reviewer's 32,000 bytes (31,994): the Vibe-Trading tool lists were summarised and the
   TimesFM line repeating hard stop 6 removed. This push changed the hook (two mutants), so it went by the new step 2.
 
-**Thu 24 Dec 2026 (UTC) - the whole-project review: part done, on a local branch, nothing pushed**
+**Thu 24 Dec 2026 (UTC) - the whole-project review**
 
 - *Gabriel (23 Dec):* "review everything i have done, improve, add or subtract if neccesary, everything from code, to design,
-  to security", then ideas, leaning on Astra 6.3, and whether to connect Gemini. The session's usage limit stopped it here.
-- *Where it is:* branch `review-23dec`, kept as `.codex-reviews/held/review-23dec.bundle`. The full audit has NOT run on it.
-- *Done, tests first:* the verdict writer's H8 part; a check that no public file is an orphan; pages read only the tail of the
-  surface file; the front page opens with its answer, shows every limit and lists H8; the README leads with the question and
-  a results table generated from the hypothesis files; shared files are named by their content.
+  to security", then ideas, and whether to connect Gemini. Later the same night: "continue skip astra review".
+- *Where it is:* branch `review-23dec` (a copy: `.codex-reviews/held/review-23dec.bundle`). Not pushed until he has seen the
+  new page and said yes.
+- *The page and README:* the page opens with its answer, shows every limit in one chart, folds the detail, lists H8 and reads
+  only the tail of the surface file (it was downloading all of it). The README leads with the question and a results table
+  generated from the hypothesis files. Shared files are named by their content (`tools/site_results.py --keys`).
+- *Licensing plan A* (his choice of 18 Nov, due the week of 23 Nov) had not been done. The page, README and paper now give
+  five-fund averages only; dated notes stand beside the registered blocks in H3's and H5's files; a pressure-test check holds it.
+- *The verdict writer's H8 part* reworked with 81 cases (the 14 Dec review's findings); the linter and paper check likewise.
 - *H4:* its date row is no test while runs overlap. Simulated on the real run calendar (`tools/h4_overlap.py`: 20,268 runs,
   67 start dates) it rejects a true null 37.4, 49.2 and 50.3% of the time as the common share goes 0, 0.3, 0.6. No H4 number
   moves. Gemini, asked blind on public text, found the same cause, and that the volume contrast needs contracts that move alike.
-- *Licensing plan A* (his choice of 18 Nov, due the week of 23 Nov) had not been done. The page, README and paper now give
-  five-fund averages only, notes stand beside the registered blocks in H3's and H5's files, and a check holds it.
+- *analyze.py:* since November `--status` said "READY: run python analyze.py" for an analysis no file registers; a plain run now
+  refuses. Its report claimed the premium "survives" once VIX is fitted out; with an intercept that mean cannot change, so the
+  claim is gone. Neither had ever been run on the panel.
+- *The one failure nothing could report in time:* cron-job.org starts the recorders and the guard. If it stops, the first alarm
+  was that night, with the day lost. The guard now says "today is on main" to healthchecks.io, outside both. It does nothing
+  until Gabriel makes the check there and adds its address as the secret `HC_DAY`.
+- *The six high recorder findings of 18 Nov, read again in today's code:* no lost or one-sided day in the record (every expiry
+  in the three surface files holds both calls and puts). Four fixes touch the recorders and wait for 29 January's data and his
+  yes; one is the signal above; one is a guard message. The page for him: `.codex-reviews/held/recorder-fixes.md`.
 - *Corrected:* "about six independent episodes" was six months' worth (three by 23 Dec); "127 windows per pair" is up to 127;
   the 14 Dec review had 20 findings, not 19; the plan for the surface file's size limit was already here (30 Oct entry).
+- *People:* names of professors and two people's addresses came out of this file; the mentor's stays, as credited on the poster.
 - *My slip:* two commands printed the 11 September levels into this session's own output. None went into a packet or a message.
-- *Left:* Astra 6.3's reviews; the recorders page he was promised on 18 Nov; the ideas; names of people in this file; the
-  friend's document (its finding count); surface.py's docstring (his yes); then every suite, the full audit, and his yes to push.
+- *Decided (Vega, under Gabriel's go-ahead; his to veto):* the wording, the merged opening section, the guard's signal, the
+  refusal in analyze.py.
+- *Needs Gabriel:* the push; the recorder fixes after 29 January; the private `daily.yml` before 30 January (it does not stage
+  H8's file, and its schedule reaches the 30th in New York only when GitHub runs late); a rule protecting `main`;
+  surface.py's docstring; five old meeting files; NVDA's newest ex-dividend date in `data/dividends.csv`.
 
 ### Prompt for the next session
 
@@ -5505,9 +5516,8 @@ Global Markets. Aggregates only.*
 > `tools/daily.py` with the framework python and report its verdict. Then work from section 18's dated plan
 > ("Fri 9 Oct - the dated plan from here") and the newest dated entries above it. Report numbers before
 > recommending; never adjust a registered threshold; keep licensed data out of the repo; push only when
-> `tools/audit.py` reads N of N. Open work: H8's registration awaits Gabriel's yes
-> (`docs/drafts/2026-12-02-h8-registration-draft.md`; window Mon 7 Dec 2026 - Fri 29 Jan 2027; the instrument
-> finished 2 Dec; the cloud buys its OPRA daily), and `DESIGN-MEMO.md` is being revised with Gabriel. The
+> `tools/audit.py` reads N of N. Open work: H8, registered 4 Dec (window Mon 7 Dec 2026 - Fri 29 Jan 2027),
+> read once after it by the writer; until then no look at its numbers. The
 > `lab/` side project (retail implementation audit) is COMPLETE (14 Oct; lab/REGISTRATION.md) - read its
 > 14 Oct entries above before touching it. Its public page `tools/lab.html` (4 Nov) is rendered by
 > `lab/report.py` from the private summaries: re-render it, never edit it by hand.

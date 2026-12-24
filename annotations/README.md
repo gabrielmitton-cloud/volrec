@@ -10,8 +10,8 @@ the media said next to each."*
 **Nothing in this directory may become a numeric feature in any model.**
 
 The moment an annotation becomes a regressor, the study has an unvalidated,
-LLM-generated, look-ahead-prone variable estimated on roughly six independent
-observations. It will find something. It will not be real.
+LLM-generated, look-ahead-prone variable estimated on a handful of independent
+observations (about one a month). It will find something. It will not be real.
 
 A media or attention variable may enter a model only if **both** hold:
 

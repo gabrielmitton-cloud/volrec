@@ -4,7 +4,7 @@ Deliberately generic. As of 9 Sep 2026 nothing in the analysis consumes this
 yet, on purpose: a meeting with a volatility researcher on Fri 11 Sep is
 expected to name specific series, and wiring series in before knowing which
 ones matter is how a project ends up with a pile of macro regressors fitted to
-six independent episodes. See HANDOFF section 11.1.
+a handful of independent episodes. See HANDOFF section 11.1.
 
 So: the transport is built and tested, the choice of series is not made.
 

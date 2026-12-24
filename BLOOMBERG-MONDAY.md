@@ -334,10 +334,8 @@ ticker. TSLA and USO on any two further days would move H3 from "a cross-check" 
   Library guides say 90 calendar days; the whole Bloomberg plan was rewritten on
   that claim and it is still unconfirmed.
 - **Is there a visible export limit?** Any warning about daily or monthly caps.
-- **Goukasian on publishing derived Bloomberg figures.** Still unanswered, sent
-  11 Sep. **This is now blocking**: HANDOFF section 17 action 2 is to put the
-  Bloomberg result on the public site, and that cannot proceed on an assumption.
-  Worth a short chase.
+- ~~May derived Bloomberg figures be published?~~ Answered 17 Sep 2026: aggregates with the source named, yes;
+  raw data, never (HANDOFF, "The Bloomberg licensing question is ANSWERED").
 
 ---
 

@@ -1017,6 +1017,33 @@ try:
 except Exception as _e3:
     _rep_ok = False
 ok(_rep_ok, "analyze.py's live-panel report runs end to end on a synthetic 50-day panel")
+# 24 Dec 2026: the report fitted the premium on VIX and printed "premium AFTER removing the market factor ... if it survives
+# it is not just beta". The fit has an intercept, so that mean IS the raw mean, whatever the data: it could never fail.
+# And since November --status said "READY: run python analyze.py" for an analysis no file registers (CLAUDE.md, hard stop 3).
+_vixp = [dict(r_, vix=15 + 5 * ((i // 3) % 7) / 7, mkt_slope=1.0) for i, r_ in enumerate(_pnl)]
+_buf4, _buf5 = _io3.StringIO(), _io3.StringIO()
+with _ctx3.redirect_stdout(_buf4):
+    _az.report(_vixp)
+_said4 = _buf4.getvalue()
+_mean4 = re.search(r"-- \(1\) PRIMARY.*\n +mean ([+-][\d.]+) vol pts", _said4)
+_adj4 = re.search(r"same mean ([+-][\d.]+) vol pts", _said4)
+ok(bool(_mean4 and _adj4) and _mean4.group(1) == _adj4.group(1) and "not just beta" not in _said4,
+   "analyze.py says what fitting out VIX does: the same mean, a narrower error, no claim that the premium 'survives'")
+_argv5, _load5 = sys.argv, _az.load_rows
+try:
+    _fetch5, _az.fetch_closes = _az.fetch_closes, None        # a regression must not reach the network from here
+    sys.argv, _az.load_rows = ["analyze.py"], (lambda: [{"date": f"2026-{9 + d // 28:02d}-{1 + d % 28:02d}", "symbol": "SPY"} for d in range(60)])
+    with _ctx3.redirect_stdout(_buf5):
+        _az.main()
+    _ref5 = "it ran"
+except SystemExit as _e5:
+    _ref5 = str(_e5)
+except Exception as _e5:
+    _ref5 = f"it went on: {type(_e5).__name__}"
+finally:
+    sys.argv, _az.load_rows, _az.fetch_closes = _argv5, _load5, _fetch5
+ok("not a registered analysis" in _ref5 and "READY" not in _buf5.getvalue(),
+   "analyze.py will not read the live panel's premium, however many days it holds, until a file registers it")
 
 # 8 Oct 2026 (methods audit A10): the single-expiry fallback in model_free_30d is cruder than
 # Cboe's extrapolation. It has never fired (0 of 136 day-symbols to 7 Oct); if it ever does,
@@ -1321,6 +1348,14 @@ ok(set(_gy[True]["workflow_run"]["workflows"]) == {"record", "surface"}
    and _gy["concurrency"]["group"] == "guard" and _gy["concurrency"]["cancel-in-progress"] is False
    and "python tools/guard.py" in _gy_txt,
    "the guard runs after every recorder run and when dispatched (cron-job.org), in ONE queue, and actually runs guard.py")
+# 24 Dec 2026: cron-job.org starts the recorders and this guard, so nothing here can report cron-job.org stopping. The
+# last step pings a watcher outside both, only when guard.py read today as recorded (or closed) from the data.
+_gs = _gy["jobs"]["guard"]["steps"]
+_gping = [i for i, st in enumerate(_gs) if "secrets.HC_DAY" in str(st)]
+_gread = [i for i, st in enumerate(_gs) if "python tools/guard.py" in str(st.get("run", "")) and st.get("id") == "guard"]
+ok(len(_gping) == 1 and len(_gread) == 1 and _gread[0] < _gping[0]
+   and _gs[_gping[0]].get("if") == "steps.guard.outputs.day == 'recorded' || steps.guard.outputs.day == 'closed'",
+   "the guard tells the outside watcher the day is recorded only when it read that from the data")
 _hl_txt = (R / ".github/workflows/health.yml").read_text()
 _fr_txt = (R / ".github/workflows/freshness.yml").read_text()
 ok("--level red" not in _hl_txt and "alert.py" not in _fr_txt

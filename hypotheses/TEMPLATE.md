@@ -8,7 +8,7 @@
 
 What question it answers, and why it is worth spending observations on. If the
 honest answer is "it seemed interesting," stop: that is not a hypothesis, and
-with ~6 independent episodes in Sample B there is no budget for it.
+with about one independent episode a month in Sample B there is no budget for it.
 
 ## The hypothesis, stated before the join
 

@@ -5,6 +5,7 @@ No network: Pushover is replaced by a fake opener, GitHub's run list by plain di
 """
 import contextlib
 import io
+import os
 import sys
 import urllib.error
 from datetime import datetime
@@ -300,6 +301,35 @@ t, b = guard.message("atm", "red", "nothing recorded today", 0, 99, at(f"{THU}T1
 check("red names the workflow and the deadline", "record.yml" in b and "4:00 pm New York" in b)
 t, b = guard.message("atm", "red", "x", 0, 99, at("2026-12-24T12:00"))
 check("on an early close the deadline is 1:00", "1:00 pm New York" in b)
+# 24 Dec 2026: the day's state, for the ping that says "today is on main" to a watcher outside GitHub and cron-job.org.
+_state = getattr(guard, "day_state", lambda *a: None)
+_cov = lambda atm, surface: (lambda panel, path, day: {"atm": atm, "surface": surface}[panel])   # noqa: E731
+FULL = _cov((109, 98), (8, 7))
+check("both panels complete -> the day is recorded", _state(at(f"{THU}T14:42"), FULL) == "recorded")
+check("either panel empty or short -> the day is open, whatever the other holds",
+      [_state(at(f"{THU}T15:20"), c) for c in (_cov((0, 98), (8, 7)), _cov((109, 98), (0, 7)), _cov((97, 98), (8, 7)))] == ["open"] * 3)
+check("a holiday and a Saturday are closed, not lost",
+      _state(at("2026-12-25T15:00"), _cov((0, 98), (0, 7))) == "closed" and _state(at("2026-10-17T15:00"), _cov((0, 98), (0, 7))) == "closed")
+
+
+def _main_says(cov):
+    """What guard.main() leaves for the workflow's next step, the clock fixed and nothing dispatched or sent."""
+    import tempfile
+    keep, env = (guard.coverage, guard.run_panels), dict(os.environ)
+    with tempfile.TemporaryDirectory() as d:
+        out = Path(d) / "out"
+        try:
+            guard.coverage, guard.run_panels = cov, (lambda *a, **k: 0)
+            os.environ.update(GUARD_NOW=at(f"{THU}T14:42").isoformat(), GITHUB_OUTPUT=str(out))
+            rc = guard.main([])
+        finally:
+            guard.coverage, guard.run_panels = keep
+            os.environ.clear(); os.environ.update(env)
+        return rc, out.read_text() if out.exists() else ""
+
+
+check("main() hands the state to the workflow: recorded only from the data",
+      _main_says(FULL) == (0, "day=recorded\n") and _main_says(_cov((0, 98), (8, 7))) == (0, "day=open\n"))
 check("the guard and the sender use only the standard library",
       all("import requests" not in (R / "tools" / n).read_text() for n in ("guard.py", "alert.py")))
 

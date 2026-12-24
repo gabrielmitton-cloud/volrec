@@ -1,7 +1,7 @@
 # Design memo for a faculty reader (DRAFT 3, 10 Oct 2026 - to revise with Gabriel)
 
 **From:** Gabriel Mitton, Pepperdine University (first-year)  
-**To:** Professor Connie James  
+**To:** a faculty reader  
 **Project:** volrec - github.com/gabrielmitton-cloud/volrec (site: gabrielmitton-cloud.github.io/volrec)  
 **What I am asking for:** your judgement on whether the reasoning holds up (about 20 minutes to read,
 and a short conversation), and whether you would act as faculty sponsor for presenting it.

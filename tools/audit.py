@@ -1924,6 +1924,20 @@ MUTANTS += [
     ("site-readme-table-stale", "a figure in the README's results table is typed over by hand",
      lambda w: _sub(w / "README.md", "five funds together | **0.708** |", "five funds together | **0.41** |"),
      "the README's results table is what the hypothesis files record"),
+    # 24 Dec 2026: the day's signal to the watcher outside, and analyze.py's report on the live panel.
+    ("guard-day-always-recorded", "the guard calls the day recorded whatever the data holds",
+     lambda w: _sub(w / "tools/guard.py", 'return "recorded" if all(have >= need for have, need in held) else "open"', 'return "recorded"'),
+     "the guard and alert tests pass"),
+    ("guard-ping-unconditional", "the outside watcher is told the day is recorded without anyone reading it",
+     lambda w: _sub(w / ".github/workflows/guard.yml",
+                    "if: steps.guard.outputs.day == 'recorded' || steps.guard.outputs.day == 'closed'", "if: always()"),
+     "the guard tells the outside watcher the day is recorded only when it read that from the data"),
+    ("analyze-first-look-open", "a plain run of analyze.py reads the live panel's premium once it holds 40 days",
+     lambda w: _sub(w / "analyze.py", '    if "--force" not in a:', '    if len(days) < MIN_DAYS_FOR_ANALYSIS and "--force" not in a:'),
+     "analyze.py will not read the live panel's premium"),
+    ("analyze-premium-survives", "the report says the premium 'survives' a fit that cannot change it",
+     lambda w: _sub(w / "analyze.py", "the same mean {mr:+.3f} vol pts", "it is not just beta: {mr:+.3f} vol pts"),
+     "analyze.py says what fitting out VIX does"),
 ]
 # The pressure test runs the site's countdown in node; where node is missing that check is only a WARN, so
 # its mutant would be INCONCLUSIVE rather than KILLED. It runs wherever the check can.
