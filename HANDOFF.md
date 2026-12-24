@@ -5505,16 +5505,19 @@ Global Markets. Aggregates only.*
   Four fixes touch the recorders and wait for 29 January's data and his yes; one is the signal above; one is a guard message.
   The page for him: `.codex-reviews/held/recorder-fixes.md`.
 - *Seen at 1280 and 375 px, live data, consoles clean, no sideways scroll:* the three pages. Figure 1's plot now fills its frame.
-- *The full audit* ran on this commit; its result is recorded with the push.
+- *The full audit:* **484 of 484** on `5e9ead2`, 22:39:18-23:30:03 UTC on 24 Dec (51 min, six copies at a time, the lab
+  files left out as since 18 Nov): 438 proven by a light run, 46 judged by the whole pressure test. Only this file and
+  `SESSION-START.md` changed after it, and no breakage touches either.
 - *The half day, 24 Dec (New York closed at 13:00):* the 11:30 and 11:40 copies on cron-job.org started nothing, as on 27 Nov.
   The 12:00 guard run (51630013734) found the day missing, started both recorders itself, and both landed before the close: 109
   tickers at 12:02 (`f84f452`), 3,388 surface rows over all eight underlyings at 12:04 (`a235db6`). Why the copies did not run
   cannot be read from here; their history on cron-job.org shows it. H8's day stands: its minute is the
   median of that day's own quote times. The next early close is Fri 26 Nov 2027, so all four copies can go now.
-- *A lighter auditor:* the full audit begun on 23 Dec took this Mac's load to about 500 with swap nearly full, and was stopped.
-  Every broken copy started seven helper programs again and held the surface file twice. A copy now gets a light run first (13
-  processor-seconds instead of 61; `AUDITOR.md` has the rule), and the rows are read once (564 MB at the peak, not 887). This
-  takes the place of the `--changed` option of 3 Dec, never built: the 14 Dec rule and `-k` already choose the mutants.
+- *A lighter auditor:* the full audit begun on 23 Dec took this Mac's load to about 500 with swap nearly full, and was
+  stopped. Every broken copy started seven helper programs again and held the surface file twice. A copy now gets a light
+  run first (13 processor-seconds instead of 61; `AUDITOR.md` has the rule), and the rows are read once (564 MB at the peak,
+  not 887; 415 MB on the final code). This takes the place of the `--changed` option of 3 Dec, never built: the 14 Dec rule
+  and `-k` already choose the mutants.
 - *The tests left their folders behind.* Found 24 Dec: this Mac's temporary folder held some 217,000 of this project's test
   folders. 189,492 were old and empty by then; the 27,383 of the last day held 4.2 GB of made-up files, on a disk 91% full.
   Each run of the pressure test left 64 folders, about 9 MB, so a full audit of the old kind left about 4 GB.
@@ -5542,22 +5545,23 @@ Global Markets. Aggregates only.*
   keeps the old lines; whether to tell the library is Gabriel's call.
 - *The poster's example* followed the README's old one, a rounded index level of one day, and its own test failed once the
   README said 60, as it should. The poster's code says 60 now; the poster shown on 21 Nov is in git before this date.
-- *A slip, recorded:* while fixing the poster plan a search printed three of its rounded VIX closes into this session's own
-  tool output. Nothing went into a commit, a packet or a message.
+- *Two slips, recorded:* while fixing the poster plan a search printed three of its rounded VIX closes into this session's
+  own tool output, and an earlier search printed the Bloomberg row that had been public since 18 September. Nothing went
+  into a commit, a packet or a message.
 - *The audit, four starts.* The first full run (commit `bb6fdfa`, from 17:20 UTC) crawled for nearly two hours while the Mac
   was short of memory (Roblox Studio held 3 GB of its 8), and left copy 480 of 482 half made, so it most likely died there.
   Its output was in the scratchpad, which the restart at 22:10 UTC emptied: no result is claimed from it. The next two were
   stopped within minutes, when the comparisons by value above found something to fix. The run that counts was made on the
   final code (`5e9ead2`, 484 breakages); its output is kept in `.codex-reviews/held/audit_24dec.txt`.
-- *Ideas, for him to pick from; none is started* (the page: `.codex-reviews/held/ideas/`). First: a button that re-runs a public
-  number in the visitor's own browser (tried 24 Dec: eight of eight funds equal to this Mac to the last digit); H8's ending
-  written both ways and committed before 30 Jan; a third implementation by Gemini from H8's public text, on made-up quotes until
-  the verdict. Later: the gap split by cause; every reasonable version on one chart (exploratory); an interview drill; gaps in
-  dollars; guess first; a plan for a wild day; H4's calendar-day companion; one alarm clock; a second free feed; receipts; a
-  citable version; a one-page leave-behind; a finish line. To take out: most of this file after H8's verdict; connectors this
-  project never uses; five old meeting files; four finished workflows; two leftover worktrees (checked: nothing in
-  them is missing from `main`); nightly buying after 29 Jan; the
-  three standing warnings. Turned down: a forecast on the live panel, more watchers, a site framework.
+- *Ideas, for him to pick from; none is started* (the page: `.codex-reviews/held/ideas/`). First: a button that re-runs a
+  public number in the visitor's own browser (tried 24 Dec: eight of eight funds equal to this Mac to the last digit); H8's
+  ending written both ways and committed before 30 Jan; a third implementation by Gemini from H8's public text, on made-up
+  quotes until the verdict. Later: the gap split by cause; every reasonable version on one chart (exploratory); an interview
+  drill; gaps in dollars; guess first; a plan for a wild day; H4's calendar-day companion; one alarm clock; a second free
+  feed; receipts; a citable version; a one-page leave-behind; a finish line. To take out: most of this file after H8's
+  verdict; connectors this project never uses; five old meeting files; four finished workflows; two leftover worktrees
+  (checked: nothing in them is missing from `main`); nightly buying after 29 Jan; the three standing warnings. Turned down:
+  a forecast on the live panel, more watchers, a site framework.
 - *Reminder added (one-off, read-only, no connectors; read back 24 Dec):* `trig_01TejFY4xpgsBNGxQxzvgo6v` (Sun 31 Jan 2027 17:00
   UTC = 09:00 Pacific): the recorder fixes.
 - *Corrected:* "about six independent episodes" was six months' worth (three by 23 Dec); "127 windows per pair" is up to 127;

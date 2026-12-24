@@ -32,7 +32,7 @@ session's job is to read results, answer a question, or do one bounded thing.
     $PY tools/opra_reference.py --all                  # fetch what Databento has released
     $PY tools/opra_reference.py --all --compare        # free feed vs OPRA, same minute
     $PY tools/daily.py --notify                        # and text the verdict (tools/notify.py)
-    $PY tools/audit.py -j 6                            # break every safeguard, prove each check fails (~25-30 min; -k NAME for one)
+    $PY tools/audit.py -j 6                            # break every safeguard, prove each check fails (about 50 min here, 24 Dec; -k NAME for one)
     $PY tools/independent_check.py                     # a second, independent implementation agrees with every reading
 
 `analysis/` runs in `.venv` instead. Pushes to main run the pressure test through
