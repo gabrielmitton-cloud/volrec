@@ -38,6 +38,7 @@ import re
 import statistics as st
 import subprocess
 import sys
+from collections import namedtuple
 from datetime import date, datetime, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -446,8 +447,9 @@ def h8_reasons(q):
 # test builds its reading through the reader itself, so a form below that drifted from it fails there.
 _D3 = r"[+-](?:\d+\.\d{3}|nan|inf)"
 _A3 = r"(?:\d+\.\d{3}|nan|inf)"
-H8_MEASURED = re.compile(r"mean " + _D3 + r"  NW se (?:\d+\.\d{4}|nan|inf)  lag (?P<lag>\d+)   p lower (?P<pl>\d\.\d{6}|nan)  "
-                         r"p upper (?P<pu>\d\.\d{6}|nan)   t\(T-1\): (?:\d\.\d{4}|nan), (?:\d\.\d{4}|nan)   "
+H8_MEASURED = re.compile(r"mean (?P<mean>" + _D3 + r")  NW se (?P<se>\d+\.\d{4}|nan|inf)  lag (?P<lag>\d+)   "
+                         r"p lower (?P<pl>\d\.\d{6}|nan)  p upper (?P<pu>\d\.\d{6}|nan)   "
+                         r"t\(T-1\): (?P<tl>\d\.\d{4}|nan), (?P<tu>\d\.\d{4}|nan)   "
                          r"(?P<v>shows equivalence|does not show equivalence)(?: \((?P<why>.+)\))?")
 H8_QUOTE = re.compile(r"        bid / ask / mid \(item 5, descriptive\): (?:no at-the-money contract matched|median free "
                       r"- OPRA " + _D3 + " / " + _D3 + " / " + _D3 + r" points  \(\d+ contracts\))")
@@ -457,14 +459,16 @@ H8_SIDE = re.compile(r"        by side \(item 7, descriptive\): (?:no fund-day w
                      + _D3 + r"  \(\d+ days\))")
 
 
-def parse_h8(out):
-    """The reading -> (its headline line, {fund: the rest of that fund's line}). Nothing is recomputed: the whole output
+def parse_h8(out, day):
+    """The reading made on New York's `day` -> (its headline line, {fund: the rest of that fund's line}). Nothing is recomputed: the whole output
     is held, in order, to the reading's fixed wording (11 Dec 2026, Astra), and refused - never guessed - on anything
     missing, extra or out of place: the registered first line (the frozen rate, the window and its trading days, the
     bound, the draws, the minimum); one headline, third; each fund's line in the registered order, measured only from
     the minimum, with every window day it lacks named once beneath it; the headline's two counts equal to the funds'
     own lines, at least one fund-day in; the descriptive readings, each fund's two in their place; and Databento's
-    credit, exactly, last."""
+    credit, exactly, last. Since 23 Dec 2026 (Astra 6.3's review of 14 Dec) also: every number a verdict rests on is a
+    number, an equivalence has its mean inside the bound, and no reading made before READ_BY names a missing OPRA file
+    (until then the reader waits for it)."""
     q = _h8q()
     cal = q.window_days()
     n = len(cal)
@@ -503,17 +507,21 @@ def parse_h8(out):
             v = H8_MEASURED.fullmatch(rest)
             if not v or not q.MIN_DAYS <= t <= n:
                 refuse(f"{f}'s line is not a measured fund's line over {q.MIN_DAYS} to {n} days")
-            pl, pu, lag = float(v.group("pl")), float(v.group("pu")), int(v.group("lag"))
-            finite = math.isfinite(pl) and math.isfinite(pu)
-            if lag != q.lag_for(t):
+            mean, se, pl, pu, tl, tu = (float(v.group(k)) for k in ("mean", "se", "pl", "pu", "tl", "tu"))
+            tested = math.isfinite(pl)
+            if int(v.group("lag")) != q.lag_for(t):
                 refuse(f"{f}'s lag is not the registered rule's ({q.lag_for(t)} at {t} days)")
-            if not all(0.0 <= x <= 1.0 for x in (pl, pu) if math.isfinite(x)):
-                refuse(f"{f}'s p-values are not probabilities")
+            if any(math.isfinite(x) != tested for x in (pu, tl, tu)) or (tested and not max(pl, pu, tl, tu) <= 1.0):
+                refuse(f"{f}'s p-values are not four probabilities, or four absent")
+            if not math.isfinite(mean) or (tested and not math.isfinite(se)):
+                refuse(f"{f}'s mean, or the standard error its test rests on, is not a finite number")
             shows = v.group("v") == "shows equivalence"
-            if shows != (finite and pl < 0.05 and pu < 0.05):
+            if shows != (tested and pl < 0.05 and pu < 0.05):
                 refuse(f"{f}'s verdict does not follow from its printed p-values (equivalence: both below 0.05)")
-            if (v.group("why") is not None) == math.isfinite(pl) or v.group("why") not in (None, *H8_WHY):
-                refuse(f"{f}: a reason is given exactly when its lower p-value is not finite, and only the reader's")
+            if shows and abs(mean) > q.BOUND:
+                refuse(f"{f} shows equivalence with its mean outside +/-{q.BOUND:.2f}")
+            if v.group("why") != (None if tested else H8_WHY[0] if math.isfinite(se) else H8_WHY[1]):
+                refuse(f"{f}: a reason is given exactly when no test was run, and the reader's own for that case")
             shown += shows
             measured += 1
         funds[f] = rest
@@ -526,6 +534,8 @@ def parse_h8(out):
                 refuse(f"{f}'s line of days not measured is not the reading's form: {lines[i].strip()[:80]}")
             if s.group(1) not in why_ok:
                 refuse(f"{f}'s line of days not measured is not the reading's form: {lines[i].strip()[:80]}")
+            if s.group(1) == "no OPRA file" and str(day) < str(q.READ_BY):
+                refuse(f"{f} names a missing OPRA file before {q.READ_BY}, while the reader still waits for it")
             reasons.append(s.group(1))
             missing += ds
             i += 1
@@ -569,21 +579,98 @@ def h8_unpinned(pins):
     return [p for p, sha in pins.items() if hashlib.sha256((ROOT / p).read_bytes()).hexdigest() != sha]
 
 
-def h8_destinations(h8, hand):
-    """None when each place the reading is written to is there once - the registration's Result heading and Status
-    line, and the H8 row in HANDOFF's current-state table - else what is wrong. Checked before the reader runs, for a
-    write, a dry run and a preview alike (14 Dec 2026, Astra's follow-up: a missing row hid behind a wait)."""
+STATUS = re.compile(r"^\*\*Status:\*\*.*(?:\n(?!\*\*).+)*", re.M)     # its paragraph: to a bold label or a blank line
+H8_NOTED = re.compile(r"H8 read \d{1,2} \w{3} \d{4} \(see Result\)\.")
+
+
+def h8_note(day):
+    return f"H8 read {day:%-d %b %Y} (see Result)."
+
+
+def h8_row(day, headline):
+    return f"| H8 | **read {day:%-d %b}** | {headline} The whole output is in the H8 file's Result. |"
+
+
+def h8_recorded(h8, hand):
+    """Is H8 recorded (True) or still to be read (False), in all three places at once: its file's Result, its file's
+    Status and HANDOFF's current-state row? Anything in between - a save cut short, a block that is not whole, a row
+    that says otherwise - stops the writer before anything is read (23 Dec 2026, Astra 6.3: a row cut after "**read "
+    passed as done, and a finished row beside a pending file let the reader run again). Words added later, after the
+    block or at the end of the row, are left alone."""
+    def refuse(why):
+        raise SystemExit(f"H8: {why} - refusing (nothing was read; put the file right by hand)")
     if h8.count("\n## Result\n") != 1:
-        return "the registration has no single Result heading"
-    if len(re.findall(r"^\*\*Status:\*\*", h8, re.M)) != 1:
-        return "the registration has no single Status line"
-    heads = list(re.finditer(r"^## (\d+)\. Current state", hand, re.M))
-    if not heads:
-        return "HANDOFF has no current-state section"
-    start = max(heads, key=lambda m: int(m.group(1))).start()
-    if len(re.findall(r"^\| H8 \|", hand[start:], re.M)) != 1:
-        return "HANDOFF's current-state table has no single H8 row"
-    return None
+        refuse("the registration has no single Result heading")
+    status = STATUS.findall(h8)
+    if len(status) != 1:
+        refuse("the registration has no single Status line")
+    a, b = current_state(hand)
+    rows = re.findall(r"^\| H8 \|.*$", hand[a:b], re.M)
+    if len(rows) != 1:
+        refuse("HANDOFF's current-state table has no single H8 row")
+    result, noted = result_of(h8), H8_NOTED.findall(status[0])
+    if MARK_H8 not in h8:
+        if noted:
+            refuse("its Status says it was read, but its Result holds no reading")
+        if not re.match(r"\| H8 \|[^|]*not yet read", rows[0]):
+            refuse("its file holds no reading, but HANDOFF's H8 row does not say 'not yet read'")
+        return False
+    if h8.count(MARK_H8) != 1 or MARK_H8 not in result:
+        refuse("its result's mark does not stand exactly once, inside its Result")
+    block = result[result.index(MARK_H8):]
+    m = re.match(re.escape(MARK_H8) + r", read (\d{1,2} \w+ \d{4})\*\*.*?\n```text\n(.*?\n)```\n", block, re.S)
+    pins = h8_pins(h8)
+    day = datetime.strptime(m.group(1), "%d %B %Y").date() if m else None
+    if not m or not (block + "\n").startswith(block_h8(m.group(2), day, pins) + "\n"):
+        refuse("its recorded block is not whole")
+    if not h8_unpinned(pins):              # while the reader is still the registered one, the reading is held to it again
+        parse_h8(m.group(2), day)
+    if noted != [h8_note(day)]:
+        refuse("its Status does not carry the reading's note exactly once")
+    if not rows[0].startswith(h8_row(day, m.group(2).split("\n")[2])[:-2]):
+        refuse("HANDOFF's H8 row does not carry the recorded reading's date and headline")
+    return True
+
+
+H8Step = namedtuple("H8Step", "h8 hand notes wrote")
+
+
+def h8_step(h8, hand, today=None, dry_run=False, preview=False):
+    """H8's turn (11 Dec 2026; its own function since 23 Dec) -> H8Step(the H8 file's new text or None, HANDOFF's text,
+    notes to print, the headline recorded or None). It is read once, after its window, in this order (Astra, 11 Dec):
+    the registration must be there; its file and HANDOFF must agree on whether it was read; both files that print the
+    reading must match their registered sha256 before any H8 code is imported or run; nothing runs before New York's
+    30 Jan, a preview included; the reading is held to its fixed wording; and what is about to be saved must itself read
+    as recorded. Nothing is saved here."""
+    if not h8.strip():
+        raise SystemExit(f"H8: its registration ({H8.name}) is missing or empty - refusing (nothing was read)")
+    if h8_recorded(h8, hand):
+        if preview:
+            print("RECORDED\n" + result_of(h8).strip() + "\n")
+        return H8Step(None, hand, ["H8: already recorded - skipped"], None)
+    pins = h8_pins(h8)
+    bad = h8_unpinned(pins)
+    if bad:
+        raise SystemExit(f"H8: {', '.join(bad)} no longer match(es) the sha256 pinned at registration - refusing "
+                         "(item 11: these files are not edited; nothing was read)")
+    day, notes = ny_today(), []                 # never --today (14 Dec 2026, Astra): H8 is read by New York's date
+    if today and today != str(day):
+        notes.append(f"H8: follows New York's date ({day}), not --today")
+    if str(day) < h8_due():
+        return H8Step(None, hand, notes + [f"H8: due {h8_due()} (New York)"], None)
+    read, out = run_h8(day)
+    if not read:
+        return H8Step(None, hand, notes + [f"H8: not read - {out}"], None)
+    headline, _ = parse_h8(out, day)
+    block = block_h8(out, day, pins)
+    if preview or dry_run:
+        print("DUE\n" + block + "\n")
+        return H8Step(None, hand, notes, None)
+    new_h8 = append_status(append_result(h8, block), h8_note(day))
+    new_hand, _ = replace_row(hand, "H8", h8_row(day, headline))
+    if not h8_recorded(new_h8, new_hand):
+        raise SystemExit("H8: the record about to be saved does not read as recorded - refusing to write")
+    return H8Step(new_h8, new_hand, notes, headline)
 
 
 def block_h8(out, today, pins):
@@ -605,21 +692,37 @@ def append_result(text, block):
 
 
 def append_status(text, note):
-    m = re.search(r"^\*\*Status:\*\*.*$", text, re.M)
+    """The note at the end of the Status paragraph (23 Dec 2026: it went at the end of the paragraph's first line, which
+    would have cut H8's wrapped sentence in two in the public registration)."""
+    m = STATUS.search(text)
     return text[:m.end()] + " " + note + text[m.end():]
+
+
+def result_of(text):
+    """A hypothesis file's Result section: from its heading to the next level-two heading or the end."""
+    i = text.index("\n## Result\n") + len("\n## Result\n")
+    j = text.find("\n## ", i)
+    return text[i:] if j < 0 else text[i:j]
+
+
+def current_state(text):
+    """(start, end) of HANDOFF's highest-numbered current-state section, up to the next level-two heading; (0, 0) if
+    there is none."""
+    heads = list(re.finditer(r"^## (\d+)\. Current state", text, re.M))
+    if not heads:
+        return 0, 0
+    a = max(heads, key=lambda m: int(m.group(1))).start()
+    b = text.find("\n## ", a)
+    return a, len(text) if b < 0 else b
 
 
 def replace_row(text, key, row):
     """Replace the `| key |` row inside HANDOFF's highest-numbered current-state section."""
-    heads = [m for m in re.finditer(r"^## (\d+)\. Current state", text, re.M)]
-    if not heads:
-        return text, False
-    start = max(heads, key=lambda m: int(m.group(1))).start()
-    m = re.search(rf"^\| {re.escape(key)} \|.*$", text[start:], re.M)
+    a, b = current_state(text)
+    m = re.search(rf"^\| {re.escape(key)} \|.*$", text[a:b], re.M)
     if not m:
         return text, False
-    a, b = start + m.start(), start + m.end()
-    return text[:a] + row + text[b:], True
+    return text[:a + m.start()] + row + text[a + m.end():], True
 
 
 def main():
@@ -768,67 +871,19 @@ def main():
                 wrote.append(f"H7: H7a {va} (USO {_f3(v['USO_a'][1])}, GLD {_f3(v['GLD_a'][1])} vs 0.25), "
                              f"H7b {vb} (GLD {_f3(v['GLD_b'][1])} vs 0.30)" + ("" if ok else " [HANDOFF row not found]"))
 
-    # H8, read once after its window (11 Dec 2026), in this order (Astra, the same day): the registration must be
-    # there; both files that print the reading must match their registered sha256 before any H8 code is imported or
-    # run; nothing runs before New York's 30 Jan, a preview included; the reading is held to its fixed wording; and
-    # HANDOFF's H8 row must be there to replace before anything is written.
-    h8 = H8.read_text() if H8.exists() else ""
-    h8_wrote = False
-    if not h8.strip():
-        raise SystemExit(f"H8: its registration ({H8.name}) is missing or empty - refusing (nothing was read)")
-    h8_res = h8.split("\n## Result\n", 1)[1] if "\n## Result\n" in h8 else ""
-    if MARK_H8 in h8 and MARK_H8 not in h8_res:
-        raise SystemExit("H8: its result's mark stands outside its Result section - refusing (read the file by hand)")
-    if MARK_H8 in h8_res:
-        # Recorded: the record and HANDOFF's row must agree (14 Dec 2026, Astra's follow-up: a save interrupted between
-        # the two files must stop the next run, never read as done). A preview shows the stored block; nothing re-runs.
-        if not re.search(r"^\| H8 \| \*\*read ", hand, re.M):
-            raise SystemExit("H8: recorded in its file, but HANDOFF's H8 row does not say so - refusing (a save was "
-                             "interrupted: restore the row by hand from the file's Result; nothing was read)")
-        if a.preview:
-            print("RECORDED\n" + h8_res.strip() + "\n")
-        notes.append("H8: already recorded - skipped")
-    else:
-        pins = h8_pins(h8)
-        bad = h8_unpinned(pins)
-        if bad:
-            raise SystemExit(f"H8: {', '.join(bad)} no longer match(es) the sha256 pinned at registration - refusing "
-                             "(item 11: these files are not edited; nothing was read)")
-        h8_day = ny_today()             # never --today (14 Dec 2026, Astra's follow-up): H8 is read by New York's date
-        if a.today and a.today != str(h8_day):
-            notes.append(f"H8: follows New York's date ({h8_day}), not --today")
-        if str(h8_day) < h8_due():
-            notes.append(f"H8: due {h8_due()} (New York)")
-        else:
-            dest = h8_destinations(h8, hand)
-            if dest:
-                raise SystemExit(f"H8: {dest} - refusing (nothing was read)")
-            read, h8out = run_h8(h8_day)
-            if not read:
-                notes.append(f"H8: not read - {h8out}")
-            else:
-                headline, _ = parse_h8(h8out)
-                hand_h8, row_ok = replace_row(hand, "H8", f"| H8 | **read {h8_day:%-d %b}** | {headline} The whole "
-                                                          "output is in the H8 file's Result. |")
-                if not row_ok:
-                    raise SystemExit("H8: HANDOFF's current-state table has no H8 row to replace - refusing to write")
-                blk = block_h8(h8out, h8_day, pins)
-                if a.preview or a.dry_run:
-                    print("DUE\n" + blk + "\n")
-                else:
-                    h8 = append_status(append_result(h8, blk), f"H8 read {h8_day:%-d %b %Y} (see Result).")
-                    hand, h8_wrote = hand_h8, True
-                    wrote.append(headline)
+    s8 = h8_step(H8.read_text() if H8.exists() else "", hand, a.today, a.dry_run, a.preview)
+    hand = s8.hand
+    notes += s8.notes
+    wrote += [s8.wrote] if s8.wrote else []
 
     if wrote and not (a.dry_run or a.preview):
-        # H8's record is saved before HANDOFF's row that reports it (14 Dec 2026): a failure between the two leaves a
-        # state the next run refuses (recorded, row not), never a row claiming a result the file does not hold.
-        if h8_wrote:
-            H8.write_text(h8)
-        H5.write_text(h5)
-        HANDOFF.write_text(hand)
-        if h7_wrote:
-            H7.write_text(h7)
+        # Each hypothesis's own file before the HANDOFF row that reports it (14 Dec 2026): a failure between the two
+        # leaves a state the next run refuses, never a row claiming a result its file does not hold.
+        # The whole file or nothing (23 Dec 2026, Astra 6.3: written in place, a full disk emptied the registration).
+        from opra_reference import write_atomic
+        for path, text, new in ((H8, s8.h8, s8.wrote), (H5, h5, True), (H7, h7, h7_wrote), (HANDOFF, hand, True)):
+            if new:
+                write_atomic(path, text)
     for line in notes + wrote:
         print(line)
     if a.summary:

@@ -52,6 +52,10 @@ check("another exit code (a crash) is not a pass", lint.verdict(3, [], [], []) =
 check("nothing reported and exit 0 passes", lint.verdict(0, [], [], []) == 0)
 check("a message that merely contains a harmless kind's words mid-line still fails",
       lint.classify("a.py:1:1: undefined name 'imported but unused_x'\n")[0] != [])
+check("two findings run together on one line are never a warning (Astra 6.3, 14 Dec: the second one's words passed it)",
+      lint.classify("a.py:1:1: undefined name 'x'b.py:2:1: 'os' imported but unused\n")[1] == [])
+check("a harmless kind's words after other words are not that kind",
+      lint.classify("a.py:1:1: something else local variable 'e' is assigned to but never used\n")[1] == [])
 check("the exec'd re-check folder is the one thing set aside", list(lint.EXCLUDED) == ["docs/recheck-2026-10-17/"])
 
 if importlib.util.find_spec("pyflakes"):

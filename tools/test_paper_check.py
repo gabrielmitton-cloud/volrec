@@ -92,5 +92,34 @@ check("a table with no figure at all is refused: agreement on nothing is not agr
 p, _ = problems(paper(ROWS + [ROWS[0]]))
 check("a test listed twice is refused", any("twice" in x and "H3a" in x for x in p))
 
+# 23 Dec 2026, from Astra 6.3's review of 14 Dec: each case below passed before.
+p, _ = problems(paper(swap(1, "-0.444", "0.708")))
+check("a figure from a sibling test in the same record row is refused (H3a's 0.708 under H3b)",
+      len(p) == 1 and "H3b" in p[0] and "0.708" in p[0])
+p, _ = problems(paper(swap(4, "0.316 (USO); bar 0.25", "0.25 (USO); bar 0.316")))
+check("an estimate and its bar that have traded places are refused", any("H7a" in x and "bar" in x for x in p))
+p, _ = problems(paper(answer="H5e held at 0.316 and H7a failed at 0.91."))
+check("an answer that gives two tests each other's figures and one the wrong verdict is refused on each count",
+      any("H5e" in x and "0.316" in x for x in p) and any("H7a" in x and "0.91" in x for x in p)
+      and any("H5e" in x and "holds" in x for x in p))
+p, _ = problems(paper(answer="Free data costs little."))
+check("an answer with no figure is refused", any("answer" in x for x in p))
+for written, name in (("-.999", "a decimal without its leading zero"), ("\u22120.445", "a minus sign U+2212"),
+                      ("-0.444e9", "an exponent")):
+    p, _ = problems(paper(swap(1, "-0.444", written)))
+    check(f"a wrong figure written with {name} is refused, not skipped", len(p) == 1 and "H3b" in p[0])
+p, _ = problems(paper(swap(1, "-0.444", "\u22120.444")))
+check("the recorded figure written with a true minus sign passes", p == [])
+p, _ = problems(paper(swap(1, "| H3b |", "| H3zz |")))
+check("a test name the record does not hold is refused, never read as its hypothesis", any("H3zz" in x for x in p))
+p, _ = problems(paper(swap(1, "| H3b |", "| H3 |")))
+check("a hypothesis named where the record judges its lettered tests is refused", any("H3:" in x for x in p))
+p, _ = problems(paper(ROWS + [" | H3b | | | **Holds**: 9.999 |"]))
+check("a row that starts with a space is read like any other", any("twice" in x for x in p) and any("9.999" in x for x in p))
+p, _ = problems(paper(ROWS + ["a line that is no row"]))
+check("text between the table's markers that is not a row is refused", any("not a row" in x for x in p))
+p, _ = problems(paper(swap(1, "| H3b | | |", "| H3b | |")))
+check("a row with another number of cells than the header is refused", any("cells" in x for x in p))
+
 print(f"\nRESULT: {fails} failure(s)")
 sys.exit(1 if fails else 0)

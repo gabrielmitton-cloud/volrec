@@ -24,10 +24,12 @@ PYFLAKES = "4.1.0"                       # the version .github/workflows/lint.ym
 # Set aside, each with its reason: their names are defined at run time, so pyflakes cannot see them.
 EXCLUDED = {"docs/recheck-2026-10-17/": "the 17 Oct re-check scripts exec() each other's text; a dated record"}
 
-# The harmless kinds: printed as warnings, never a failure. Every other finding is a defect.
-WARN_KINDS = (re.compile(r" imported but unused$"), re.compile(r"^f-string is missing placeholders$"),
-              re.compile(r" is assigned to but never used$"), re.compile(r" shadowed by loop variable$"),
-              re.compile(r"unable to detect undefined names$"))
+# The harmless kinds: printed as warnings, never a failure. Every other finding is a defect. Each is pyflakes' whole
+# message (23 Dec 2026, Astra 6.3: matched at its end only, two findings run together on one line passed as the second).
+WARN_KINDS = tuple(re.compile(k) for k in (
+    r"'[\w.* ]+' imported but unused", r"f-string is missing placeholders",
+    r"local variable '\w+' is assigned to but never used", r"import '[\w.]+' from line \d+ shadowed by loop variable",
+    r"'from [\w.]+ import \*' used; unable to detect undefined names"))
 FINDING = re.compile(r"^(?P<path>[^:\n]+\.py):(?P<line>\d+):(?:(?P<col>\d+):?)? (?P<msg>.+)$")
 
 
@@ -47,7 +49,7 @@ def classify(text):
     for ln in text.splitlines():
         m = FINDING.match(ln)
         if m:
-            kind = warns if any(k.search(m["msg"]) for k in WARN_KINDS) else defects
+            kind = warns if any(k.fullmatch(m["msg"]) for k in WARN_KINDS) else defects
             kind.append(ln)
             after_syntax = kind is defects
         elif not ln.strip():
