@@ -12,6 +12,7 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import tidy; tidy.one_folder()                      # noqa: E402  (24 Dec 2026: a run leaves nothing behind)
 import lint  # noqa: E402
 
 failures = 0

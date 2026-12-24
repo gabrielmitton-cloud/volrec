@@ -10,6 +10,7 @@ from pathlib import Path
 
 R = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(R), str(R / "tools")]
+import tidy; tidy.one_folder()                      # noqa: E402  (24 Dec 2026: a run leaves nothing behind)
 _s = iu.spec_from_file_location("h7", R / "tools/h7_reader.py")
 h7 = iu.module_from_spec(_s); _s.loader.exec_module(h7)
 from calibrate import black76                      # noqa: E402

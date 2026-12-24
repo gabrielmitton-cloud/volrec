@@ -9,6 +9,7 @@ from pathlib import Path
 
 R = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(R), str(R / "tools"), str(R / "lab")]
+import tidy; tidy.one_folder()                      # noqa: E402  (24 Dec 2026: a run leaves nothing behind)
 fails = []
 
 

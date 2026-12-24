@@ -5515,6 +5515,11 @@ Global Markets. Aggregates only.*
   Every broken copy started seven helper programs again and held the surface file twice. A copy now gets a light run first (13
   processor-seconds instead of 61; `AUDITOR.md` has the rule), and the rows are read once (564 MB at the peak, not 887). This
   takes the place of the `--changed` option of 3 Dec, never built: the 14 Dec rule and `-k` already choose the mutants.
+- *The tests left their folders behind.* Found 24 Dec: this Mac's temporary folder held 214,711 entries, nearly all from this
+  project's test programs (about 3 GB, by a sample of 400, on a disk 91% full). Each run of the pressure test left 64 folders, about 9
+  MB, so a full audit of the old kind left about 4 GB. `tools/tidy.py` gives a program one folder and removes it at the end; seven
+  test programs call it, `tools/test_tidy.py` holds them to it, and their output is unchanged. The pressure test's own three (636
+  KB) stay until that file next changes: it was under audit. The old folders are still there; clearing them is Gabriel's call.
 - *Ideas, for him to pick from; none is started* (the page: `.codex-reviews/held/ideas/`). First: a button that re-runs a public
   number in the visitor's own browser (tried 24 Dec: eight of eight funds equal to this Mac to the last digit); H8's ending
   written both ways and committed before 30 Jan; a third implementation by Gemini from H8's public text, on made-up quotes until
@@ -5532,7 +5537,9 @@ Global Markets. Aggregates only.*
 - *Decided (Vega, under Gabriel's go-ahead; his to veto):* the wording, the merged opening section, the guard's signal, the
   refusal in analyze.py, light runs instead of `--changed`.
 - *Needs Gabriel:* the push; the recorder fixes after 29 January; the private `daily.yml` before 30 January (it does not stage
-  H8's file, and its schedule reaches the 30th in New York only when GitHub runs late); a rule protecting `main`;
+  H8's file, so its push would fail with nothing public, and it has no run on New York's Saturday the 30th). The fix is ready and
+  rehearsed on a made-up repository, old failing and new saving both files: `.codex-reviews/held/private-daily-h8.patch`; a rule
+  protecting `main`;
   surface.py's docstring; five old meeting files; NVDA's newest ex-dividend date in `data/dividends.csv`; the four early-close
   copies on cron-job.org; which ideas to start; whether the Bloomberg visit planned for 23-25 Nov took place (no file or note of it).
 

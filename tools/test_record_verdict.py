@@ -27,6 +27,7 @@ class NothingStarts:
 subprocess.Popen = NothingStarts
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
+import tidy; tidy.one_folder()                      # noqa: E402  (24 Dec 2026: a run leaves nothing behind)
 fails = 0
 
 
