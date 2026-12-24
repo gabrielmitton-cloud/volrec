@@ -30,11 +30,20 @@ licensed lab files (18 Nov, run_pressure): no verdict depends on them, and keepi
 18.3 GB on the disk for a whole audit is what macOS could not hold. Doc-drift checks
 follow (stale "current state" dates).
 
+Since 24 Dec 2026 a copy is judged first by a LIGHT RUN: the pressure test without the
+helper programs it starts (VOLREC_HELPERS=off), 13 of its 61 processor-seconds and half its
+memory, because 480 whole runs had driven this Mac's load to 500. The checks that judge a
+helper FAIL in a light run. So a light run is asked only about a check that reads PASS in a
+light run of the unbroken copy, under the same lines as in a whole one, and it counts only
+when it reads FAIL on the broken copy. Every other case is run whole, in a fresh copy, as
+before: a light run can prove a safeguard, never clear or condemn one.
+
 USAGE
 -----
   python3 tools/audit.py              # all mutants, 4 at a time (~1 min in Sep; 130 took ~25-30 min at -j 6, 31 Oct)
   python3 tools/audit.py --list       # what each mutant breaks, run nothing
   python3 tools/audit.py -k credit    # only mutants whose name contains "credit"
+  python3 tools/audit.py --full       # every copy runs the whole pressure test: no light runs
 """
 import argparse
 import os
@@ -1935,6 +1944,12 @@ MUTANTS += [
     ("half-chain-unseen", "a chain recorded with only its puts passes the nightly health check",
      lambda w: _sub(w / "tools/panel_health.py", "if len(t) == 1]", "if len(t) == 0]"),
      "panel_health names a chain recorded with only its calls or only its puts"),
+    ("helper-left-out-passes", "a helper program a light run leaves out reads as a clean exit",
+     lambda w: _sub(w / "tools/pressure_test.py", 'subprocess.CompletedProcess([rel], 1, ""', 'subprocess.CompletedProcess([rel], 0, ""'),
+     "a helper program that a light run leaves out reads as failed"),
+    ("light-run-trusted-blind", "the auditor lets a light run prove a check that already fails there on the unbroken copy",
+     lambda w: _sub(w / "tools/audit.py", "find(whole, needle) == " + 'find(light, needle) == "PASS"', "True"),
+     "the auditor lets a light run prove only a check that passes there"),
     ("analyze-first-look-open", "a plain run of analyze.py reads the live panel's premium once it holds 40 days",
      lambda w: _sub(w / "analyze.py", '    if "--force" not in a:', '    if len(days) < MIN_DAYS_FOR_ANALYSIS and "--force" not in a:'),
      "analyze.py will not read the live panel's premium"),
@@ -2003,15 +2018,26 @@ def find(res, needle):
     return hits[0] if hits else None
 
 
-def run_pressure(tree):
+def light_enough(whole, light, needle):
+    """Can a light run prove this check (24 Dec 2026)? Only one that PASSes in both runs of the unbroken copy, and whose
+    text names the same lines in both: a helper's check FAILs in every light run, and its own lines are missing there."""
+    named = [k for k in whole if needle in k]
+    return bool(named) and named == [k for k in light if needle in k] and find(whole, needle) == find(light, needle) == "PASS"
+
+
+def run_pressure(tree, light=False):
     """One copy's pressure test, without the licensed lab files (18 Nov 2026, Gabriel: "14 gb is atrocious").
     Every copy used to run lab/verify_purchases.py over the lab's 8,073 licensed files (18.3 GB), so all of them had
     to stay on the disk through the whole audit while macOS keeps 11-14 GiB free by moving iCloud files off it: the
     audits of 14 and 17 Nov were voided by the downloads (HANDOFF 18). No verdict depends on those files: no mutant
     names that check, and without them it reads SKIP while every other line is the same. VOLREC_LICENSED_DIR names a
     folder beside the copies that never exists; the weekly cloud audit runs the same way, and the pre-push hook's
-    pressure test still reads the files."""
+    pressure test still reads the files. light (24 Dec 2026): without the helper programs; a whole run always has
+    them, whatever the shell's own VOLREC_HELPERS says."""
     env = dict(os.environ, VOLREC_LICENSED_DIR=str(tree.parent / "no-licensed-lab-data"))
+    env.pop("VOLREC_HELPERS", None)
+    if light:
+        env["VOLREC_HELPERS"] = "off"
     p = subprocess.run([PY, "tools/pressure_test.py"], cwd=tree, capture_output=True, text=True,
                        timeout=600, env=env)
     return check_lines(p.stdout)
@@ -2061,7 +2087,7 @@ def _drop(tree, stop):
         raise RuntimeError(f"git could not remove the worktree {tree}: the run is void")
 
 
-def audit_one(base, rev, stop, i, mutate=None):
+def audit_one(base, rev, stop, i, mutate=None, light=False):
     """Build worktree i of commit rev, break it (not the baseline, i = 0), run the pressure test there, remove it.
 
     Returns (check results, None), or (None, why) when the mutation could not apply or the run was already void
@@ -2082,13 +2108,23 @@ def audit_one(base, rev, stop, i, mutate=None):
             _drop(tree, stop)
             return None, f"could not apply: {e}"
     try:
-        return run_pressure(tree), None
+        return run_pressure(tree, light), None
     except BaseException:
         stop.set()
         raise
     finally:
         with _GIT:
             _drop(tree, stop)
+
+
+def audit_mutant(base, rev, stop, i, mutate, check, light):
+    """(check results, why not, proven by a light run?). light: a light run can prove this check (light_enough). If it
+    does not read FAIL there, nothing is concluded from it: the whole pressure test decides, in a fresh copy."""
+    if light:
+        res, err = audit_one(base, rev, stop, i, mutate, light=True)
+        if err is not None or find(res, check) == "FAIL":
+            return res, err, err is None
+    return (*audit_one(base, rev, stop, i, mutate), False)
 
 
 # HANDOFF's dated entry headings ("**Thu 12 Nov (later, UTC) - what happened**", "**Mon 16 Nov - ...**", and an older
@@ -2204,6 +2240,7 @@ def main():
     ap.add_argument("--list", action="store_true")
     ap.add_argument("-k", help="only mutants whose name contains this")
     ap.add_argument("-j", type=positive, default=4, help="parallel worktrees (1 or more)")
+    ap.add_argument("--full", action="store_true", help="run every copy's whole pressure test, without light runs")
     a = ap.parse_args()
     muts = [m for m in MUTANTS if not a.k or a.k in m[0]]
     if a.list:
@@ -2218,12 +2255,19 @@ def main():
                          capture_output=True, text=True).stdout.strip()   # one commit for every copy (18 Nov)
     stop = threading.Event()
     base = Path(tempfile.mkdtemp(prefix="volrec-audit-")).resolve()
-    jobs, results = [], {}
+    jobs, results, light_runs = [], {}, 0
     try:
         with ThreadPoolExecutor(max_workers=a.j) as ex:
             try:
                 first = ex.submit(audit_one, base, rev, stop, 0)
-                futures = [(name, what, check, ex.submit(audit_one, base, rev, stop, i, mutate))
+                enough = set()                     # the checks a light run can prove, from the unbroken copy both ways
+                if not a.full:
+                    second = ex.submit(audit_one, base, rev, stop, len(muts) + 1, light=True)
+                    for f in as_completed([first, second]):
+                        f.result()
+                    enough = {check for *_, check in muts
+                              if light_enough(first.result()[0], second.result()[0], check)}
+                futures = [(name, what, check, ex.submit(audit_mutant, base, rev, stop, i, mutate, check, check in enough))
                            for i, (name, what, mutate, check) in enumerate(muts, 1)]
                 for f in as_completed([first] + [f for *_, f in futures]):
                     f.result()                     # the first to raise, in whatever order it finishes, voids the run
@@ -2233,7 +2277,8 @@ def main():
                 raise
         baseline = first.result()[0]
         for name, what, check, f in futures:
-            res, err = f.result()
+            res, err, by_light = f.result()
+            light_runs += by_light
             jobs.append((name, what, check, None, err))
             if err is None:
                 results[name] = res
@@ -2264,6 +2309,9 @@ def main():
                 verdict, why = "SURVIVED", "the check PASSED on a broken repository - a false check"
         bad += verdict != "KILLED"
         print(f"  {verdict:12} {name:32} {what}" + (f"\n{'':15}{why}" if why else ""))
+    if not a.full:
+        print(f"\n  {light_runs} proven by a light run (helper programs off), {len(jobs) - light_runs} judged by the whole "
+              f"pressure test")
     print()
     for level, msg in drift_report():
         print(f"  {level:12} {msg}")

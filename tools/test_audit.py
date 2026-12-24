@@ -30,6 +30,12 @@ After Astra's follow-up (one HIGH, three MEDIUM, one LOW): headings are read onl
 full form; the status table is its own heading, once; every line is ASCII; RESULT must be the last line. The HIGH (a
 mistyped weekday that fits a later year) cannot be closed while headings carry no year: HANDOFF 18, 2 Dec, for Gabriel.
 
+24 Dec 2026: the full audit of 480 mutants drove this Mac's load to 500 and was stopped (every copy's pressure test
+starts six helper programs, about half its processor time and more than half its memory, for six checks). A copy is now
+judged first by a light run, without them, where a light run can judge its check; anything a light run does not prove is
+run whole, in a fresh copy. The cases below hold that rule. `--full` runs every copy whole, as before; the older cases
+use it.
+
   python tools/test_audit.py
 """
 import contextlib
@@ -78,7 +84,8 @@ def live_copies(repo):
 
 def run_audit(n_mutants, j, broken=(), raise_at=None, delay=0.05, late_drop=False, hold=False,
               hold_baseline=False, advance=False, stuck_at=None, stale_other=False, add_fails_at=None,
-              drop_raises_at=None, drift_stub=None, handoff=None, ascii_out=False):
+              drop_raises_at=None, drift_stub=None, handoff=None, ascii_out=False, full=True, helper=(), absent=(),
+              late=(), survives=(), twin=(), light_raises=False):
     """Run audit.main() with n fake mutants. Each writes its own name into file.txt; the fake pressure test
     FAILs exactly the check named in file.txt. Every copy the auditor makes is counted through git right after it
     is made (max_live), and again whenever a pressure test starts (max_at_start, the first version's count).
@@ -94,14 +101,19 @@ def run_audit(n_mutants, j, broken=(), raise_at=None, delay=0.05, late_drop=Fals
     drift_stub: stands in for the doc-drift checks (by default they give no line); handoff: instead, the real checks
     run over a HANDOFF.md holding this text (2 Dec 2026). ascii_out: the audit prints to a stream that refuses any
     character outside ASCII, as a strict terminal or log would.
+    full: every copy runs the whole pressure test (audit.py --full). Otherwise light runs come first, and these name
+    the mutants whose check behaves differently in one: helper - a helper judges it, so it FAILs in every light run,
+    the unbroken copy's too; absent - only a helper prints its line, so a light run has none; late - its breakage
+    shows in a whole run only; survives - it PASSes on its broken copy either way; twin - a whole run prints a second
+    line that holds the check's text, a light run does not. light_raises: the unbroken copy's light run times out.
     Returns what was observed; "made" lists the copies asked for, in order, and with add_fails_at or drop_raises_at,
     "stop_at_release" says whether stop was already set when that planted failure left the auditor's lock."""
     spec = iu.spec_from_file_location("audit_under_test", R / "tools/audit.py")
     au = iu.module_from_spec(spec)
     spec.loader.exec_module(au)
     names = [f"mut{k:02d}" for k in range(1, n_mutants + 1)]
-    seen = {"max_live": 0, "max_at_start": 0, "runs": [], "bases": set(), "marked": 0, "stuck": [], "released": [],
-            "made": []}
+    seen = {"max_live": 0, "max_at_start": 0, "runs": [], "light": [], "bases": set(), "marked": 0, "stuck": [],
+            "released": [], "made": []}
     lock = threading.Lock()
     released = threading.Event()
     real_make, real_drop = au.make_tree, getattr(au, "drop_tree", None)
@@ -157,9 +169,9 @@ def run_audit(n_mutants, j, broken=(), raise_at=None, delay=0.05, late_drop=Fals
 
     real_audit_one = au.audit_one
 
-    def watched_audit_one(base, rev, stop, i, mutate=None):
+    def watched_audit_one(base, rev, stop, i, mutate=None, **kw):
         seen["stop"] = stop
-        return real_audit_one(base, rev, stop, i, mutate)
+        return real_audit_one(base, rev, stop, i, mutate, **kw)
 
     class HeldPool(au.ThreadPoolExecutor):
         """Lets the held pressure tests go only once shutdown has run, after any cancelling it was asked for."""
@@ -168,12 +180,12 @@ def run_audit(n_mutants, j, broken=(), raise_at=None, delay=0.05, late_drop=Fals
             released.set()
             super().shutdown(wait=wait)
 
-    def fake_pressure(tree):
+    def fake_pressure(tree, light=False):
         tree = Path(tree)
         content = (tree / "file.txt").read_text().strip()
         with lock:
             seen["bases"].add(tree.parent)
-            seen["runs"].append(content)
+            seen["light" if light else "runs"].append(content)
             seen["marked"] += (tree / "marker.txt").exists()
             seen["max_at_start"] = max(seen["max_at_start"], live_copies(au.ROOT))
         if advance and content == "unbroken":       # a commit lands while the audit runs
@@ -193,9 +205,17 @@ def run_audit(n_mutants, j, broken=(), raise_at=None, delay=0.05, late_drop=Fals
                 seen["released"].append(got)
         else:
             time.sleep(delay)
-        if raise_at is not None and content == raise_at:
+        if (raise_at is not None and content == raise_at) or (light_raises and light and content == "unbroken"):
             raise subprocess.TimeoutExpired("pressure_test.py", 600)
-        return {f"check for {n}": ("FAIL" if content == n else "PASS") for n in names}
+        lines = {}
+        for n in names:
+            if n in twin and not light:             # printed first, so the auditor's lookup meets it first
+                lines[f"check for {n}, as its helper says"] = "FAIL" if content == n else "PASS"
+            if light and n in absent:
+                continue
+            broken_here = content == n and n not in survives and not (light and n in late)
+            lines[f"check for {n}"] = "FAIL" if broken_here or (light and n in helper) else "PASS"
+        return lines
 
     with tempfile.TemporaryDirectory() as tmp:
         repo = tiny_repo(tmp)
@@ -225,7 +245,7 @@ def run_audit(n_mutants, j, broken=(), raise_at=None, delay=0.05, late_drop=Fals
         out = io.TextIOWrapper(io.BytesIO(), encoding="ascii", errors="strict") if ascii_out else io.StringIO()
         errs, err, code = io.StringIO(), None, None
         argv = sys.argv
-        sys.argv = ["audit.py", "-j", str(j)]
+        sys.argv = ["audit.py", "-j", str(j)] + (["--full"] if full else [])
         try:
             with contextlib.redirect_stdout(out), contextlib.redirect_stderr(errs):
                 code = au.main()
@@ -339,6 +359,58 @@ check(f"and stop is already set when that removal's failure leaves the auditor's
       f"(saw {s.get('stop_at_release')})", s.get("stop_at_release") is True)
 check("and the final clean-up still removes that copy", s["worktrees_left"] == 0 and not s["bases_left"])
 
+print("\n=== a copy is judged without the helper programs wherever that is enough (24 Dec 2026) ===")
+
+
+def verdict(s, name):
+    return next((ln.split()[0] for ln in s["out"].splitlines() if f" {name} " in ln), None)
+
+
+s = run_audit(8, 2, full=False)
+check(f"each broken copy is proven by one light run; the unbroken copy is run both ways "
+      f"(light: {sorted(s['light'])}, whole: {sorted(s['runs'])})",
+      sorted(s["light"]) == sorted(["unbroken"] + s["names"]) and s["runs"] == ["unbroken"]
+      and "RESULT: 8 of 8 safeguards proven to fail when broken" in s["out"] and s["code"] == 0)
+check(f"at most J=2 copies at once in this mode too (saw {s['max_live']}), and none is left behind",
+      0 < s["max_live"] <= 2 and s["worktrees_left"] == 0 and not s["bases_left"])
+s = run_audit(3, 1, full=False)
+check(f"with J=1, one copy at a time (saw {s['max_live']}) and still 3 of 3",
+      s["max_live"] == 1 and "RESULT: 3 of 3 safeguards proven" in s["out"])
+
+s = run_audit(6, 2, full=False, helper=("mut02",), absent=("mut03",), late=("mut04",), survives=("mut05",),
+              twin=("mut06",))
+check(f"a check a helper judges fails in every light run, so no light run is taken for proof: its copy is run whole, "
+      f"once (light: {sorted(s['light'])})",
+      "mut02" not in s["light"] and s["runs"].count("mut02") == 1 and verdict(s, "mut02") == "KILLED")
+check("nor is one whose line only a helper prints", "mut03" not in s["light"] and s["runs"].count("mut03") == 1
+      and verdict(s, "mut03") == "KILLED")
+check("nor one whose text names other lines in a whole run than in a light one", "mut06" not in s["light"]
+      and s["runs"].count("mut06") == 1 and verdict(s, "mut06") == "KILLED")
+check(f"a breakage a light run does not show is run whole, in a fresh copy (copies asked for: {s['made']}), and "
+      f"proven there", s["light"].count("mut04") == 1 and s["runs"].count("mut04") == 1 and s["made"].count(4) == 2
+      and verdict(s, "mut04") == "KILLED")
+check("a check that passes on its broken copy both ways reads SURVIVED, and the audit fails: 5 of 6, exit 1",
+      s["light"].count("mut05") == 1 and s["runs"].count("mut05") == 1 and verdict(s, "mut05") == "SURVIVED"
+      and "RESULT: 5 of 6 safeguards proven" in s["out"] and s["code"] == 1)
+check("the report says how many were proven each way", "1 proven by a light run" in s["out"]
+      and "5 judged by the whole pressure test" in s["out"])
+
+s = run_audit(5, 2, full=False, broken=("mut03",))
+check("a mutation that cannot apply is INCONCLUSIVE here too, and nothing ran on its copy",
+      verdict(s, "mut03") == "INCONCLUSIVE" and "mut03" not in s["light"] + s["runs"]
+      and "RESULT: 4 of 5 safeguards proven" in s["out"])
+s = run_audit(6, 2, full=False, raise_at="mut01")
+check("a light run that times out voids the run: no RESULT line, nothing left behind",
+      isinstance(s["err"], subprocess.TimeoutExpired) and "RESULT:" not in s["out"]
+      and s["worktrees_left"] == 0 and not s["bases_left"])
+s = run_audit(6, 2, full=False, light_raises=True)
+check(f"so does the unbroken copy's light run, before any copy is broken (ran: {sorted(set(s['light'] + s['runs']))})",
+      isinstance(s["err"], subprocess.TimeoutExpired) and "RESULT:" not in s["out"]
+      and set(s["light"] + s["runs"]) == {"unbroken"} and s["worktrees_left"] == 0 and not s["bases_left"])
+s = run_audit(4, 2)
+check("--full makes no light run at all", s["light"] == [] and sorted(s["runs"]) == sorted(["unbroken"] + s["names"])
+      and "RESULT: 4 of 4 safeguards proven" in s["out"])
+
 print("\n=== -j must be 1 or more ===")
 for _bad in (0, -2):
     s = run_audit(3, _bad)
@@ -378,6 +450,52 @@ with tempfile.TemporaryDirectory() as tmp:
           == {k: v for k, v in os.environ.items() if k != "VOLREC_LICENSED_DIR"})
     check("its lines are read as before, in the copy, with the 600 s limit",
           res == {"a check": "PASS", "another": "FAIL"} and seen.get("cwd") == tree and seen.get("timeout") == 600)
+    # 24 Dec 2026: a light run switches the helper programs off; a whole run switches them on, whatever the shell says.
+    outer = os.environ.get("VOLREC_HELPERS")
+    os.environ["VOLREC_HELPERS"] = "off"
+    try:
+        au.run_pressure(tree)
+        whole = dict(seen["env"])
+        au.run_pressure(tree, light=True)
+    finally:
+        os.environ.pop("VOLREC_HELPERS") if outer is None else os.environ.update(VOLREC_HELPERS=outer)
+    check("a light run has the helper programs off; a whole run never does, even when the shell says off",
+          seen["env"].get("VOLREC_HELPERS") == "off" and "VOLREC_HELPERS" not in whole)
+
+print("\n=== the pressure test with its helper programs off can never read as a pass (24 Dec 2026) ===")
+# The real lines from the pressure test, run here with a stand-in for starting programs: with VOLREC_HELPERS=off none is
+# started and each helper reads as failed with no output, so the check it feeds FAILs and the test cannot end in 0 fail.
+_src = (R / "tools/pressure_test.py").read_text()
+_block = _src[_src.index("_HELPERS = ("):_src.index("BACKUP_MD5 = ")]
+
+
+def helpers(value):
+    started = []
+
+    class Started:
+        args, returncode = ["x"], 0
+
+        def __init__(self, args, **kw):
+            started.append(Path(args[1]).name)
+
+        def wait(self): return 0
+        def poll(self): return 0
+
+    env = {} if value is None else {"VOLREC_HELPERS": value}
+    ns = {"os": types.SimpleNamespace(environ=env), "sys": sys, "tempfile": tempfile, "R": R, "__name__": "helpers",
+          "subprocess": types.SimpleNamespace(Popen=Started, CompletedProcess=subprocess.CompletedProcess)}
+    exec(compile(_block.replace('@__import__("atexit").register\n', ""), "pressure_test.py", "exec"), ns)
+    got = {rel: ns["_result"](rel) for rel in list(ns["_JOBS"]) or ns.get("_HELPERS", ())}
+    ns["_reap"]()
+    return sorted(started), got
+
+
+_on, _ = helpers(None)
+_off, _got = helpers("off")
+check(f"as always, it starts all seven ({', '.join(_on)})", len(_on) == 7 and "panel_health.py" in _on)
+check(f"switched off, it starts none (started {len(_off)}), and all seven read as failed, with no output",
+      _off == [] and len(_got) == 7 and all(r.returncode == 1 and r.stdout == "" for r in _got.values()))
+check("any other value starts them all", len(helpers("on")[0]) == 7 and len(helpers("")[0]) == 7)
 
 
 # 18 Nov 2026 (later), Astra 2's review: this guard looked for "purchases verified" inside each target, while the

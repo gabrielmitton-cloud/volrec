@@ -48,19 +48,28 @@ subprocess.Popen = _NeverH8Reading
 # Started here, side by side, and collected where they are judged, a run takes ~12 s instead of ~37 s (the
 # pre-push hook waits on it; the auditor runs it once per mutant). Each is judged exactly as before, on its
 # own exit code and output, which go to files rather than pipes so a talkative child can never stall.
+# 24 Dec 2026: the auditor's light runs (tools/audit.py) set VOLREC_HELPERS=off, and none of them is started. The checks
+# that judge a helper need it to end well; no other line here looks at one. A helper that was not started reads as
+# failed, with no output, so those checks FAIL and such a run can never end in "0 fail": no hook, gate or night run can
+# take it for a pass.
+_HELPERS = ("tools/calibrate.py", "tools/test_h4_overlap.py", "tools/test_h3_scorer.py", "lab/verify_purchases.py",
+            "tools/panel_health.py", "tools/site_bloomberg.py", "tools/test_record_verdict.py")
+_HELPERS_OFF = os.environ.get("VOLREC_HELPERS") == "off"
+def _not_started(rel):
+    return subprocess.CompletedProcess([rel], 1, "", "not started: VOLREC_HELPERS=off")
 def _start(rel):
     out, err = tempfile.TemporaryFile("w+"), tempfile.TemporaryFile("w+")
     return subprocess.Popen([sys.executable, str(R / rel)], stdout=out, stderr=err, text=True), out, err
 def _result(rel):
+    if _HELPERS_OFF:
+        return _not_started(rel)
     p, out, err = _JOBS.pop(rel)
     p.wait(); out.seek(0); err.seek(0)
     try:
         return subprocess.CompletedProcess(p.args, p.returncode, out.read(), err.read())
     finally:
         out.close(); err.close()
-_JOBS = {rel: _start(rel) for rel in ("tools/calibrate.py", "tools/test_h4_overlap.py", "tools/test_h3_scorer.py", "lab/verify_purchases.py",
-                                      "tools/panel_health.py", "tools/site_bloomberg.py",
-                                      "tools/test_record_verdict.py")}
+_JOBS = {} if _HELPERS_OFF else {rel: _start(rel) for rel in _HELPERS}
 @__import__("atexit").register
 def _reap():                     # a run that ends early (a crash) leaves no child or open file behind
     for p, out, err in _JOBS.values():
@@ -335,8 +344,7 @@ for _exc in (RuntimeError("api down"), SystemExit(1), KeyError("x")):
 _sm.wide_rows_for, _sm.PACE = _orig, _pace
 # And the file-level separation, checked against the real data.
 if surf.exists():
-    _far = [r for r in csv.DictReader(surf.open(newline=""))
-            if r.get("moneyness") and abs(float(r["moneyness"]) - 1) > 0.305]
+    _far = [r for r in srows if r.get("moneyness") and abs(float(r["moneyness"]) - 1) > 0.305]
     ok(not _far, f"surface.csv holds no row beyond the registered band "
                  f"({len(_far)} found)")
 # --- which two expiries H3 integrates, and whether the wide pass covers them -------
@@ -1050,7 +1058,7 @@ ok("not a registered analysis" in _ref5 and "READY" not in _buf5.getvalue(),
 # that day's registered reading leans on it and should be read with that caveat.
 from collections import defaultdict as _ddict
 _bys = _ddict(list)
-for _r in csv.DictReader((R / "data/surface.csv").open(newline="")):
+for _r in srows:                        # section H2's rows, only read (24 Dec 2026: a second copy took 400 MB a run)
     _bys[(_r["date"], _r["symbol"])].append(_r)
 _single = [k for k, v in _bys.items() if (lambda g: g and g[2].startswith("single"))(_mfm.model_free_30d(v, 0.039))]
 warn(not _single, f"the single-expiry fallback has never been used ({len(_single)} day-symbols: "
@@ -3354,6 +3362,14 @@ _aus = _iu.spec_from_file_location("auditmod", R / "tools/audit.py")
 _aum = _iu.module_from_spec(_aus); _aus.loader.exec_module(_aum)
 _ptsrc = "\n".join([(R / "tools/pressure_test.py").read_text(), *(_ln[6:] for _ln in _trl)])   # and the writer suite's lines
 _orphans = [m[0] for m in _aum.MUTANTS if m[3] not in _ptsrc]
+# 24 Dec 2026: the auditor's light runs leave the helper programs out (VOLREC_HELPERS=off, the top of this file).
+_nst = _not_started("tools/x.py")
+ok(_nst.returncode != 0 and _nst.stdout == "",
+   "a helper program that a light run leaves out reads as failed, never as a pass")
+_le = _aum.light_enough
+ok(_le({"c": "PASS"}, {"c": "PASS"}, "c") and not _le({"c": "PASS"}, {"c": "FAIL"}, "c") and not _le({"c": "PASS"}, {}, "c")
+   and not _le({"c, says a helper": "PASS", "c": "PASS"}, {"c": "PASS"}, "c") and not _le({"c": "FAIL"}, {"c": "PASS"}, "c"),
+   "the auditor lets a light run prove only a check that passes there, under the same lines, on the unbroken copy")
 ok(len(_aum.MUTANTS) >= 20 and not _orphans,
    f"every auditor mutant names a check the pressure test still has ({len(_aum.MUTANTS)} mutants"
    + (f"; orphaned: {', '.join(_orphans)})" if _orphans else ")"))
