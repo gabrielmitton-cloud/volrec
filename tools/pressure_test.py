@@ -55,7 +55,8 @@ import tidy; tidy.one_folder()      # 24 Dec 2026: this run and the programs it 
 # failed, with no output, so those checks FAIL and such a run can never end in "0 fail": no hook, gate or night run can
 # take it for a pass.
 _HELPERS = ("tools/calibrate.py", "tools/test_h4_overlap.py", "tools/test_h3_scorer.py", "lab/verify_purchases.py",
-            "tools/panel_health.py", "tools/site_bloomberg.py", "tools/test_record_verdict.py", "tools/test_h11.py")
+            "tools/panel_health.py", "tools/site_bloomberg.py", "tools/test_record_verdict.py", "tools/test_h11.py",
+            "tools/test_h5d.py")
 _HELPERS_OFF = os.environ.get("VOLREC_HELPERS") == "off"
 def _not_started(rel):
     return subprocess.CompletedProcess([rel], 1, "", "not started: VOLREC_HELPERS=off")
@@ -554,6 +555,14 @@ _n11f = sum(1 for _ln in _t11.stdout.splitlines() if _ln.strip().startswith("FAI
 _n11p = sum(1 for _ln in _t11.stdout.splitlines() if _ln.strip().startswith("PASS"))
 ok(_t11.returncode == 0 and _n11f == 0 and _n11p >= 43,
    f"H11's reader passes its known-answer tests ({_n11p} cases, {_n11f} failures)")
+# H5d's reader (25 Dec 2026): a prediction registered on 19 Sep that nobody had gone back to read. Made-up surfaces only.
+# It must refuse until H5's log names its very sha256, agree with modelfree.py --wide on every underlying-day before it
+# shows anything, and always say that its window's end was named after the data.
+_t5d = _result("tools/test_h5d.py")
+_n5df = sum(1 for _ln in _t5d.stdout.splitlines() if _ln.strip().startswith("FAIL"))
+_n5dp = sum(1 for _ln in _t5d.stdout.splitlines() if _ln.strip().startswith("PASS"))
+ok(_t5d.returncode == 0 and _n5df == 0 and _n5dp >= 48,
+   f"H5d's reader passes its known-answer tests ({_n5dp} cases, {_n5df} failures)")
 # 28 Oct 2026 (outside review R3, M07): the scorer reads modelfree's PRINTED gaps (0.01 resolution), so its main
 # must judge them with the 0.005 slack; and the H4 delta sensitivity must drop H4's after-close days.
 ok('str(ROOT / "modelfree.py"), "--precise"]' in _h3src and "half_ulp=0.0000005 if precise else 0.005" in _h3src
