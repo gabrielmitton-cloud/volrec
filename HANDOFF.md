@@ -5747,7 +5747,11 @@ Global Markets. Aggregates only.*
 - *Next:* Vega's one-shot in this session, Sat 26 Dec 09:07 Pacific: H11's cold re-read and registration, then H5d's cold re-read
   and its one reading, written into H5's file. Nothing is pushed. If the app is closed then: "register the Apple test and read H5d".
 - *Checks:* pressure test 0 fail, 3 warn (the standing three; the lab check set aside); 26 unit suites pass; all 527 planted faults
-  still apply; each of the 18 new ones was caught, by the check meant for it, one at a time in a scratch copy.
+  still apply; each of the 18 new ones was caught, by the check meant for it, one at a time in a scratch copy. The slope, its two
+  errors and its p-value were also worked out a second way on 40 made-up panels (a dummy for each date, solved by elimination;
+  Student's t by integration; no shared code): the same to 1e-13. The script is kept in `.codex-reviews/held/h5d/`.
+- *Reminder:* `trig_015doL3LyFuAb3fRryKBrmC4` (Wed 13 Jan 2027 17:00 UTC, read back, no connectors) now covers H5d beside H11: silent
+  only if H11 is in `hypotheses/` and H5d's block is in H5's file, both on GitHub.
 - *A rule changed (Gabriel, 25 Dec):* "no need for the full audit everytime we do something small like check it then we good". The
   auditor's run on these 18 was stopped there and no full audit was started. CLAUDE.md section 3, step 2 now keeps the full one
   for the verdict writer, a recorder, an estimator or the week before a verdict; readers and checks get the quick check (the
@@ -5761,7 +5765,8 @@ Global Markets. Aggregates only.*
 > `tools/daily.py` with the framework python and report its verdict. Then work from section 18's dated plan
 > ("Fri 9 Oct - the dated plan from here") and the newest dated entries above it. Report numbers before
 > recommending; never adjust a registered threshold; keep licensed data out of the repo; push only when
-> `tools/audit.py` reads N of N. Open work: H8, registered 4 Dec (window Mon 7 Dec 2026 - Fri 29 Jan 2027),
+> Gabriel asks, by `CLAUDE.md` section 3 (a small change gets the quick check, not the full audit).
+> Open work: H8, registered 4 Dec (window Mon 7 Dec 2026 - Fri 29 Jan 2027),
 > read once after it by the writer; until then no look at its numbers. The
 > `lab/` side project (retail implementation audit) is COMPLETE (14 Oct; lab/REGISTRATION.md) - read its
 > 14 Oct entries above before touching it. Its public page `tools/lab.html` (4 Nov) is rendered by
