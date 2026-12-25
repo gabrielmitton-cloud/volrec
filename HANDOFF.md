@@ -1881,10 +1881,11 @@ useful: SPY's 221 strikes span -61% to +32% of forward, TSLA's 50 span ±34%, an
 every decision. This section is the only one guaranteed current. Read it, run
 `tools/daily.py`, and open section 17 only when a task needs the why.
 
-### System status, checked 24 Dec 2026 (UTC; recorded to 24 Dec, the half day by the guard; H8's window open; the review's branch waits for his yes; the 24 Dec entry has the detail)
+### System status, checked 25 Dec 2026 (UTC; recorded to 24 Dec, the half day by the guard; H8's window open; the review pushed 25 Dec, 03:31 UTC; the 24 Dec entry has the detail)
 
 | check | result |
 |---|---|
+| diagnostic, 25 Dec | The review pushed `a235db6..1a28927` at 22:31 New York on 24 Dec after **484 of 484**. Lint, the site build and a guard run started by hand green on the new code. `daily.py` **ALL CLEAR** after it (the lab data set aside): 77 ATM days, 72 surface days, 8 symbols. Pressure test 0 fail, 3 warn (one-sided quotes, NVDA's ex-date, the GitHub-cron backup) |
 | diagnostic, 24 Dec | `daily.py` **ALL CLEAR** at 20:51 New York on 23 Dec: 76 ATM days, 71 surface days, 8 symbols; 23 Dec landed by 19:32 and 19:41 UTC, guards green. On the review's branch: pressure test 0 fail, 3 warn (the standing two, and NVDA's newest ex-date missing from the hand-kept dividends file), 21 suites pass |
 | diagnostic, 10 Dec | Public runs green, 7-9 Dec recorded (one snapshot and one surface commit a day). Private nightly: four red runs on 8-10 Dec, each a day Databento had not released yet, nothing charged or lost; fixed in the private `dbix-h8/buy.py` (fc64d69: skip and retry such a day, fail 5 days on), 29 checks in `dbix-h8/test_buy.py`, two Astra reviews, every in-scope finding fixed; the 17:57 UTC run green. OPRA and sealed index files held for 7, 8 and 9 Dec. `daily.py` LOOK AT: 1 fail, the lab purchase check past its time limit (a read of one lab file stalls; iCloud), 3 warn (FXE's one-sided quote now on 9 Dec too, FXE's vendor IV missing on the latest day from the same quote, the cron backup) |
 | diagnostic, 4 Dec | **H8 registered** (`hypotheses/2026-12-04-h8-free-feed-vs-opra-quotes.md`; window 7 Dec 2026 - 29 Jan 2027). Cold re-read: no defect. 17 suites pass; pressure test 0 fail, 2 warn (the standing two), lab purchase check skipped (evicted files). Pushed `102c404..decbdfa` 17:17 New York on the quick checks at his word (audit gate lifted, his call; hook 0 fail, 2 warn, lab check skipped); the full audit of the same tree then read 420 of 420 at 17:48. On OSF: https://osf.io/nzshu, public 4 Dec (title and description corrected after submission) |
@@ -5480,8 +5481,12 @@ Global Markets. Aggregates only.*
 
 - *Gabriel (23 Dec):* "review everything i have done, improve, add or subtract if neccesary, everything from code, to design,
   to security", then ideas, and whether to connect Gemini. Later the same night: "continue skip astra review".
-- *Where it is:* branch `review-23dec` (a copy: `.codex-reviews/held/review-23dec.bundle`). Not pushed until he has seen the
-  new page and said yes.
+- *Where it is:* on GitHub since 25 Dec, 03:31 UTC (22:31 New York on the 24th), at his word ("Push it now"):
+  `a235db6..1a28927`, 17 commits. After it: lint, the site build and a guard run started by hand (51717686930) were green on
+  the new code; the guard counted 109 tickers and 8 underlyings, sent nothing, and its new ping waits for the `HC_DAY`
+  address. The live site serves the pushed files byte for byte; its three pages were seen at 1280 and 375 px, consoles
+  clean, no sideways scroll, no close beside its date. This Mac's folder took the commits with its private CLAUDE.md section
+  unchanged.
 - *The page and README:* the page opens with its answer, shows every limit in one chart, folds the detail, lists H8 and reads
   only the tail of the surface file (it was downloading all of it). The README leads with the question and a results table
   generated from the hypothesis files. Shared files are named by their content (`tools/site_results.py --keys`).
@@ -5556,7 +5561,9 @@ Global Markets. Aggregates only.*
 - *One draft folded away before the push.* A push publishes every commit, so all of them were read by value first. One page
   draft in the middle of the branch still showed a single day's index level, the one GitHub's page showed until this push.
   It was folded into the next commit. Every other commit kept its files byte for byte; the audited one, `8f27664`, is
-  `5e9ead2` in `.codex-reviews/held/review-23dec-as-audited.bundle`.
+  `5e9ead2` in `.codex-reviews/held/review-23dec-as-audited.bundle`. The pressure test's check by value reads the final
+  files only; `.codex-reviews/held/value-scans/scan_history.py` reads every line of every commit about to go out (5 s): run
+  it before a push of several commits.
 - *Ideas, for him to pick from; none is started* (the page: `.codex-reviews/held/ideas/`). First: a button that re-runs a
   public number in the visitor's own browser (tried 24 Dec: eight of eight funds equal to this Mac to the last digit); H8's
   ending written both ways and committed before 30 Jan; a third implementation by Gemini from H8's public text, on made-up
@@ -5575,12 +5582,12 @@ Global Markets. Aggregates only.*
 - *Decided (Vega, under Gabriel's go-ahead; his to veto):* the wording, the merged opening section, the guard's signal, the
   refusal in analyze.py, light runs instead of `--changed`, the check by value, and the printed Bloomberg figures taken out
   of H3's and H5's after-data prose.
-- *Needs Gabriel:* the push; the recorder fixes after 29 January; the private `daily.yml` before 30 January (it does not stage
-  H8's file, so its push would fail with nothing public, and it has no run on New York's Saturday the 30th). The fix is ready and
-  rehearsed on a made-up repository, old failing and new saving both files: `.codex-reviews/held/private-daily-h8.patch`; a rule
-  protecting `main`;
-  surface.py's docstring; five old meeting files; NVDA's newest ex-dividend date in `data/dividends.csv`; the four early-close
-  copies on cron-job.org; which ideas to start; whether the Bloomberg visit planned for 23-25 Nov took place (no file or note of it).
+- *Needs Gabriel:* the recorder fixes after 29 January; the private `daily.yml` before 30 January (it does not stage H8's
+  file, so its push would fail with nothing public, and it has no run on New York's Saturday the 30th). The fix is ready and
+  rehearsed on a made-up repository, old failing and new saving both files: `.codex-reviews/held/private-daily-h8.patch`; a
+  rule protecting `main`; surface.py's docstring; five old meeting files; NVDA's newest ex-dividend date in
+  `data/dividends.csv`; the four early-close copies on cron-job.org; which ideas to start; whether the Bloomberg visit
+  planned for 23-25 Nov took place (no file or note of it).
 
 ### Prompt for the next session
 
