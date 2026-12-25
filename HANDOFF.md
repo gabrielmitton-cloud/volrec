@@ -1885,6 +1885,7 @@ every decision. This section is the only one guaranteed current. Read it, run
 
 | check | result |
 |---|---|
+| data note, 14 Dec (found 25 Dec) | **53 of that day's 109 at-the-money rows hold quotes about 20 minutes old**: the free feed was down from about 14:12 to 14:30 New York. The surface file (H4, H7, H8) is normal that day; no registered reading uses the at-the-money file. Rows left as recorded; no check warns about it yet (the second 25 Dec entry) |
 | diagnostic, 25 Dec | The review pushed `a235db6..1a28927` at 22:31 New York on 24 Dec after **484 of 484**. Lint, the site build and a guard run started by hand green on the new code. `daily.py` **ALL CLEAR** after it (the lab data set aside): 77 ATM days, 72 surface days, 8 symbols. Pressure test 0 fail, 3 warn (one-sided quotes, NVDA's ex-date, the GitHub-cron backup) |
 | diagnostic, 24 Dec | `daily.py` **ALL CLEAR** at 20:51 New York on 23 Dec: 76 ATM days, 71 surface days, 8 symbols; 23 Dec landed by 19:32 and 19:41 UTC, guards green. On the review's branch: pressure test 0 fail, 3 warn (the standing two, and NVDA's newest ex-date missing from the hand-kept dividends file), 21 suites pass |
 | diagnostic, 10 Dec | Public runs green, 7-9 Dec recorded (one snapshot and one surface commit a day). Private nightly: four red runs on 8-10 Dec, each a day Databento had not released yet, nothing charged or lost; fixed in the private `dbix-h8/buy.py` (fc64d69: skip and retry such a day, fail 5 days on), 29 checks in `dbix-h8/test_buy.py`, two Astra reviews, every in-scope finding fixed; the 17:57 UTC run green. OPRA and sealed index files held for 7, 8 and 9 Dec. `daily.py` LOOK AT: 1 fail, the lab purchase check past its time limit (a read of one lab file stalls; iCloud), 3 warn (FXE's one-sided quote now on 9 Dec too, FXE's vendor IV missing on the latest day from the same quote, the cron backup) |
@@ -5600,7 +5601,8 @@ Global Markets. Aggregates only.*
   fund-days, 0.69 s each on this Mac). The seven evening runs since 17 Dec, each projected to the evening of 29 Jan: 15.5 to
   26.6 minutes, mean 22.4, before any verdict work; H8's reading adds 5 or 6 (296 fund-days). So the verdict run would
   probably have been cut off, that night and the nights after. *Decided (Vega, under his "Fix it now"; his to veto):* raise
-  the limit now; the cause sits in a file H8's reader imports, so it waits for Sun 31 Jan.
+  the limit now; the cause sits in a file H8's reader imports, so it waits for Sun 31 Jan. *Kept by him the same evening:*
+  "keep it at 60 minutes".
 - *Verdict night, rehearsed in throwaway copies* (clock at 31 Jan 02:10 UTC; a reading the frozen reader printed on made-up
   gaps, no OPRA file; the scripts are in `.codex-reviews/held/verdict-night/`): the old step exits 1 with nothing public. With the
   new one, both tokens' dates moved on and January's days stood in for, the real writer wrote H8's file and its row here, the
@@ -5615,6 +5617,47 @@ Global Markets. Aggregates only.*
 - *GitHub:* a price-only test run on 6e73550 (51718824422) was green in 22.4 minutes. It bought, wrote and sent nothing, and its
   writer step said "H8: due 2027-01-30"; it asks for the price of every fund-day again, so it is slower than a real run. The
   first scheduled run on the new file is not seen yet: the next is Friday's 03:05 UTC slot, which GitHub usually starts late.
+
+**Fri 25 Dec 2026 (UTC; later that evening in California) - the 60-minute limit stays; half of 14 December's at-the-money rows are old quotes; what to move into next**
+
+- *His words:* "keep it at 60 minutes, then any new tech, findings, directions etc etc u recommend moving into".
+- *Found: the free feed was down just before the recorder on Mon 14 Dec.* Alpaca's status page
+  (https://status.alpaca.markets/incidents/dn2g3wftk4k8, read 25 Dec) has options data and indicative quotes missing or late from
+  about 2:12 to 2:30 pm New York. In `data/iv_history.csv`, 53 of that day's 109 rows carry stamps from 13:40:19 to 14:11:06, SPY,
+  QQQ, USO and TSLA among them; the first fresh stamp is 14:30:22. On the other 75 days with stamps, no more than 2 rows sit over
+  15 minutes behind the day's middle stamp. The surface file, from 14:40, is normal (0.6% of its rows over 5 minutes behind; 0.0
+  to 1.4% on the other days since 18 Nov). That is the file H4, H7 and H8 read; no registered reading uses the at-the-money one.
+  Only time stamps were read: no price, no H8 number. Written down before the verdict; the rows stay as recorded.
+- *Nobody saw it.* The health run on that day's data (49595924592) said ALL CLEAR: `panel_health.check_landing` judges the
+  at-the-money panel by its middle stamp alone, and only the surface has a warning for old quotes. *Proposed, not built:* a WARN
+  when over 10% of the at-the-money rows are more than 15 minutes behind; it would have fired once in 76 days. The outage belongs
+  in the paper's data section: the feed kept serving old quotes, and only their stamps say so.
+- *Cboe revised its three rule books on Mon 21 Dec 2026* (read at cboe.com): VIX 6.3, the other indices 10.1, the formula 5.2; H7
+  and the site cite 9.0 and 5.0, the versions then used. Their change tables list nothing since the zero-bid-or-ask rule of 10 Feb
+  2025 that alters how the five we compare with are calculated. The paper should name the new versions.
+- *Cboe publishes an index for 20 of the 109 names; the project compares five.* All 20 history files run to 24 Dec (dates and row
+  counts only were read; Cboe Global Markets). **Apple's, VXAPL,** goes back to 7 Jan 2011 and is built from the options the surface
+  already records: 72 days, 42 of them to 11 Nov. H3's file and a comment in `surface.py` say Apple has none. That is wrong, and is
+  to be corrected beside the original when the Apple test is written. **Bitcoin's, BITVX,** launched 23 Mar 2026 on IBIT's options;
+  IBIT is in the 109 but not on the surface.
+- *Recommended, in this order; nothing is started, each is his pick:*
+  (1) **Apple.** H3's frozen recipe and its 1.0 bar, over H3's days, as a secondary-data analysis (PROTOCOL step 5: his dated
+  approval of the text first). To be registered and read before Sat 30 Jan, because H8's descriptive lines will show Apple beside
+  VXAPL. The record shows no earlier comparison of the two, and the strike band was set on 11 Sep against the five, never Apple, so
+  it tests whether the recipe travels. The other fourteen can follow with their one at-the-money quote a day, descriptive only.
+  (2) **Who builds it,** after H8. Separate AI coders (Claude, ChatGPT and Gemini, three each to start) get the same public rule
+  book and made-up files, never this repository or an answer. Their programs run here on the same days. Report how far apart they
+  land and how far each is from Cboe, beside what the free data costs. Two 2026 studies found that AI agents disagree on the same
+  data (arXiv 2603.16744; 2612.16805, where two identical Opus 5 runs gave the same estimate 1% of the time); their questions had no official
+  answer to check against, ours has. One evening's search found nobody doing this on a volatility index: search properly before
+  registering. "Gemini builds H8 blind" is its trial run.
+  (3) **Bitcoin on the surface,** with the recorder fixes of Sun 31 Jan (his yes): 40 days by Tue 30 Mar 2027.
+  (4) The paper's frozen version as a GitHub immutable release: files and tag locked, with a signed record (a setting, his).
+- *Looked at and left:* Dolt's free option history (27 strikes a date for SPY on 16 Dec, and no word on where its quotes come from).
+  Theta Data's free closing quotes (one page of theirs says both one year and since 1 Jun 2023): its terms bar publishing anything
+  derived from them without written permission, so an email from him would have to come first. The Academy of Economics and
+  Finance's undergraduate competition (Orlando, 17-20 Feb 2027; abstracts by Mon 28 Dec 2026; $60 and travel). NCUR 2027 closed on 4 Dec.
+- *Needs Gabriel:* which of these to start. This entry is committed on his Mac and not pushed; it goes out with the next push he asks for.
 
 ### Prompt for the next session
 
