@@ -1881,7 +1881,7 @@ useful: SPY's 221 strikes span -61% to +32% of forward, TSLA's 50 span ±34%, an
 every decision. This section is the only one guaranteed current. Read it, run
 `tools/daily.py`, and open section 17 only when a task needs the why.
 
-### System status, checked 25 Dec 2026 (UTC; recorded to 24 Dec, the half day by the guard; H8's window open; the review pushed 25 Dec, 03:31 UTC; the 24 Dec entry has the detail)
+### System status, checked 25 Dec 2026 (UTC; recorded to 24 Dec, the half day by the guard; H8's window open; the review pushed 25 Dec, 03:31 UTC, and the private job readied for H8's verdict; the 24 and 25 Dec entries have the detail)
 
 | check | result |
 |---|---|
@@ -1912,7 +1912,7 @@ every decision. This section is the only one guaranteed current. Read it, run
 | workflows, 12-13 Nov | every public run green: record and surface dispatched at 19:30 and 19:40 UTC on 12 and 13 Nov; their GitHub-cron backups started 20:58-21:37 UTC and found the day recorded ("already recorded ... skipping"); guard green on every run; freshness and health green (GitHub started them late: on 13 Nov freshness at 00:54 and 03:09 UTC, health at 03:31 UTC). volrec-licensed `daily.yml` green on all four runs of 12-13 Nov; the run GitHub started at 03:21 UTC on 13 Nov bought 11 Nov's data, wrote and pushed H7's reading (03:28 UTC) and committed the companions privately (`8762c3a` there) |
 | workflows, 7-12 Nov | record and surface dispatched at 19:30 and 19:40 UTC on 9, 10 and 11 Nov, green, their GitHub-cron backups standing aside (3 of 3 each; GitHub started the backups 6 to 9 hours after their slot). guard: 21 runs, 20 green and **one `startup_failure`**: the 15:20 New York dispatch of 11 Nov (20:20 UTC), inside GitHub's own incident (Webhooks from 20:22 UTC, Actions from 20:48 UTC), the first non-success in its last 300 runs; the day had landed and the 15:00 run had passed. freshness and health green on every run. volrec-licensed `daily.yml` green on every run since 7 Nov; the run of 12 Nov 03:45 UTC wrote and pushed H5e's FINAL reading |
 | cron-job.org, 13 Nov | record and surface triggers on time on 9-13 Nov (the runs they started on 12 and 13 Nov were created at 19:30:06-07 and 19:40:04 UTC); guard at 15:00 and 15:20 New York (20:00:15-16 and 20:20:09-10 UTC). The one-off 12:00 guard copy for Fri 27 Nov still fires at 12:00 New York on every November weekday (17:00 UTC on 12 and 13 Nov too), harmless as before: the guard waits and does nothing. Token `volrec-trigger` expires **Mon 1 Feb 2027** |
-| GitHub tokens | both renewed by Gabriel 3 Nov; both expire **Mon 1 Feb 2027**, after H8's last purchase (29 Jan). Both work (12 Nov): cron-job.org dispatched every day with `volrec-trigger`, and the private run of 12 Nov checked this repo out and pushed the verdict with `PUBLIC_REPO_TOKEN`. The pressure test dates both: WARN from Mon 4 Jan, FAIL from Mon 25 Jan. Renew both by **Fri 22 Jan**; reminder Mon 11 Jan |
+| GitHub tokens | both renewed by Gabriel 3 Nov; both expire **Mon 1 Feb 2027**, after H8's last purchase (29 Jan). Both work (12 Nov): cron-job.org dispatched every day with `volrec-trigger`, and the private run of 12 Nov checked this repo out and pushed the verdict with `PUBLIC_REPO_TOKEN`. The pressure test dates both: WARN from Mon 4 Jan, FAIL from Mon 25 Jan, **and a FAIL keeps H8's verdict private**. Renew both by **Fri 22 Jan** and push the new dates; reminders Mon 11 Jan and Wed 20 Jan (silent once the dates are in) |
 | phone (Pushover), 12 Nov | four levels live. The nightly GREEN step ran on every green health run, and the workflow's NOTICE step for H5e's verdict ran at 03:56 UTC on 12 Nov; whether each push arrived cannot be read from here. No RED: the guard never had to re-run a recorder |
 | cloud routines, 19 Nov | the reminder for the choices after SCCUR, `trig_01DNAYTxk8jGsp79gmidw5zK` (Mon 23 Nov 18:00 UTC = 10:00 Pacific), read-only, no connectors (read back on creation: none) |
 | cloud routines, 18 Nov | the print reminder `trig_01DaJqzzcv3rQGv979YWr8J8` (Thu 19 Nov 16:30 UTC = 08:30 Pacific), read-only, the connectors the server attached cleared on creation (read back: none) |
@@ -1932,7 +1932,7 @@ every decision. This section is the only one guaranteed current. Read it, run
 | `freshness.yml` | 20:00 and 23:00 daily | emails on a red X; no phone alert |
 | `health.yml` | 23:37 | the full daily check; Pushover GREEN when clear, YELLOW on a FAIL or crash |
 | healthchecks.io | pings from freshness, health, volrec-licensed | Pushover when a job never runs at all |
-| `volrec-licensed` daily.yml (private) | 23:05 UTC Mon-Fri, 03:05 UTC Tue-Sat | OPRA fetch, compare, verdicts on their dates (fixed wording), companions + the independent re-check once after both finals; since 22 Nov H8's six indices (from the 8 Dec run, 7 Dec onward; moved 2 Dec with the window) and a report of days Databento has still not released 5+ days on; Pushover NOTICE/YELLOW; RED if the repo is ever public; a run cut off at its 25-minute limit sends no alert (only the missing healthchecks.io ping) |
+| `volrec-licensed` daily.yml (private) | 23:05 UTC Mon-Fri, 03:05 UTC Tue-Sat; once Sat 30 Jan 2027, 23:05 UTC | OPRA fetch, compare, verdicts on their dates (fixed wording), companions + the independent re-check once after both finals; since 22 Nov H8's six indices (from the 8 Dec run, 7 Dec onward; moved 2 Dec with the window) and a report of days Databento has still not released 5+ days on; Pushover NOTICE/YELLOW; RED if the repo is ever public; a run cut off at its 60-minute limit (25 until 25 Dec) sends no alert (only the missing healthchecks.io ping) |
 | auditor routine | Mondays 16:30 UTC | `tools/audit.py` + doc drift; notifies only on a problem |
 | watchdog routine | Wednesdays 16:13 UTC | notifies only when something is wrong |
 | ~~launchd `com.volrec.daily` (this Mac)~~ | - | RETIRED 23 Oct; Pushover carries the daily alert (`tools/alert.py`) |
@@ -2884,7 +2884,7 @@ fixed, none of which moves a registered verdict. Each has a known-answer check a
   `volrec-trigger`: paste the new one into every job, then update `TRIGGER_TOKEN_EXPIRES` in `pressure_test.py`.
   (2) volrec-licensed's `PUBLIC_REPO_TOKEN` (the private nightly run checks this repo out with it, so a lapse stops
   the whole run): replace the secret, then `LICENSED_TOKEN_EXPIRES`. WARN from 4 Jan, FAIL - an email - from 25
-  Jan; the 11 Jan reminder carries both.
+  Jan, and a FAIL keeps H8's verdict private (25 Dec); the 11 and 20 Jan reminders carry both.
 - **February 2027:** the write-up, TimesFM's FAIL included.
 - **Wed 21 Oct (Gabriel):** (1) **SCCUR ACCEPTED.** Register by **Fri 23 Oct** for the $90 early rate (Gabriel
   pays; $100 to Sat 8 Nov, the presenters' hard deadline). Format (poster or talk) is in the acceptance email -
@@ -5433,7 +5433,7 @@ Global Markets. Aggregates only.*
 - *This Mac:* the checkout was fast-forwarded to today's recorder commits (afd2f6f, 93fe163; data only).
 - *Needs him:* the push of these changes (a full audit to N of N first, after 16:10 New York). After that push and
   after a day's private run has landed: the private `daily.yml` adds the H8 file to its `git add` list, and a run
-  must land on or after New York's 30 Jan. The private push token expires 1 Feb (his renewal, by Fri 22 Jan).
+  must land on or after New York's 30 Jan (both **done 25 Dec**, its entry). The private push token expires 1 Feb (his renewal, by Fri 22 Jan).
 - *Pushed (14 Dec, 16:46 New York):* 807fb75, after the full audit read 447 of 447; the hook's lab check was skipped at
   Gabriel's "do whatever is smartest, and fastest" (its read stalled on lab files macOS had moved to iCloud; a
   parallel read is bringing them back; he will run the hook's lab check separately). GitHub's lint run on 807fb75: success.
@@ -5582,12 +5582,39 @@ Global Markets. Aggregates only.*
 - *Decided (Vega, under Gabriel's go-ahead; his to veto):* the wording, the merged opening section, the guard's signal, the
   refusal in analyze.py, light runs instead of `--changed`, the check by value, and the printed Bloomberg figures taken out
   of H3's and H5's after-data prose.
-- *Needs Gabriel:* the recorder fixes after 29 January; the private `daily.yml` before 30 January (it does not stage H8's
-  file, so its push would fail with nothing public, and it has no run on New York's Saturday the 30th). The fix is ready and
-  rehearsed on a made-up repository, old failing and new saving both files: `.codex-reviews/held/private-daily-h8.patch`; a
-  rule protecting `main`; surface.py's docstring; five old meeting files; NVDA's newest ex-dividend date in
+- *Needs Gabriel:* both GitHub tokens by Fri 22 Jan (H8's verdict needs them: the 25 Dec entry); the recorder fixes after
+  29 January; a rule protecting `main`; surface.py's docstring; five old meeting files; NVDA's newest ex-dividend date in
   `data/dividends.csv`; the four early-close copies on cron-job.org; which ideas to start; whether the Bloomberg visit
   planned for 23-25 Nov took place (no file or note of it).
+
+**Fri 25 Dec 2026 (UTC; Thursday evening in California) - the private nightly job can save H8's verdict; verdict night rehearsed**
+
+- *His words:* "Fix it now", to the question whether to fix the private nightly job so that H8's verdict gets saved.
+- *Done (private `volrec-licensed`, 6e73550, 96c0239 and 42d7ec5, only its `daily.yml` and README; no run in progress, and nothing
+  records before Mon 28 Dec):* (1) the verdict step stages H8's file beside H5's and H7's; (2) one more run, Sat 30 Jan 2027 at
+  23:05 UTC (18:05 New York), the first day H8 may be read: no run fell between Saturday 03:05 and Monday 23:05 UTC; (3) the
+  time limit is 60 minutes, not 25; the failure message knows the new run. A Friday's quotes are on sale by Saturday evening:
+  those of 9 Oct and 11 Dec were bought at 18:57 and 18:07 UTC on the Saturday.
+- *Why the limit (found while rehearsing):* December's 32 green runs took 5 to 14 minutes, and a run grows with every recorded
+  day: `opra_reference.fetch` reads the whole panel for each fund-day before it looks whether the file is already here (432
+  fund-days, 0.69 s each on this Mac). The seven evening runs since 17 Dec, each projected to the evening of 29 Jan: 15.5 to
+  26.6 minutes, mean 22.4, before any verdict work; H8's reading adds 5 or 6 (296 fund-days). So the verdict run would
+  probably have been cut off, that night and the nights after. *Decided (Vega, under his "Fix it now"; his to veto):* raise
+  the limit now; the cause sits in a file H8's reader imports, so it waits for Sun 31 Jan.
+- *Verdict night, rehearsed in throwaway copies* (clock at 31 Jan 02:10 UTC; a reading the frozen reader printed on made-up
+  gaps, no OPRA file; the scripts are in `.codex-reviews/held/verdict-night/`): the old step exits 1 with nothing public. With the
+  new one, both tokens' dates moved on and January's days stood in for, the real writer wrote H8's file and its row here, the
+  full check read 0 fail, 5 warn, the step exited 0 with both files public, and a second pass changed nothing. The verdict
+  itself adds no FAIL and one WARN, the site's H8 row, which waits for him.
+- *What still stands in the way: the tokens.* The full check FAILS while either GitHub token has a week or less left, from Mon
+  25 Jan, and one FAIL keeps the verdict in the private repository. By Fri 22 Jan: both renewed, their new dates in
+  `tools/pressure_test.py`, an audit, a push.
+- *Reminders (read back, no connectors):* `trig_012t2aFXpRMmrH5PpxhbxQ1g` (Mon 11 Jan, the tokens) now names the verdict; new
+  `trig_013WNou72X2qRZEupdcQdfm7` (Wed 20 Jan, 17:00 UTC: silent if the new dates are in); `trig_01YTA7vyKkQhxbngxwC6Zr9r`
+  (Mon 1 Feb) asks whether the verdict is in; `trig_018bbr1YcteDXQqzzsJWzmAF` (11 Jan, ready the verdict path) is switched off.
+- *GitHub:* a price-only test run on 6e73550 (51718824422) was green in 22.4 minutes. It bought, wrote and sent nothing, and its
+  writer step said "H8: due 2027-01-30"; it asks for the price of every fund-day again, so it is slower than a real run. The
+  first scheduled run on the new file is not seen yet: the next is Friday's 03:05 UTC slot, which GitHub usually starts late.
 
 ### Prompt for the next session
 
