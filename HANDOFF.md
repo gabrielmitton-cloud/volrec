@@ -5706,6 +5706,27 @@ Global Markets. Aggregates only.*
 - *Needs Gabriel:* his dated yes (or no) to H11's text and exception; the paper in his own words; H5d's window; the push, which
   carries the 14 December note and should go before Sat 30 Jan; and, as before, both GitHub tokens by Fri 22 Jan.
 
+**Fri 25 Dec 2026 (New York, midday) - H11 approved; its cold re-read waits for the 26th; the OSF sheet is ready**
+
+- *His words (chat, 25 Dec, about 09:30 Pacific):* "Approve both", to "Do you approve the Apple test's text and its exception?"
+- *What that fixes:* the text of `docs/drafts/2026-12-25-h11-registration-draft.md` with sha256 `c378c928ededcbaa...`, and H11a's
+  secondary-data exception. The file says so itself, in four added lines; without them it still hashes to what he approved.
+- *Not registered today, on purpose.* The reader was last changed on 25 Dec at 04:47 UTC, and PROTOCOL step 2 and the approved text
+  both ask for a calendar day before the cold re-read. H8 counted that day in New York time, which would allow today; the approved
+  text says UTC, so that is followed: from Sat 26 Dec. Vega's own one-shot in this session does the re-read on Sat 26 Dec at 09:07
+  Pacific and, only if it is clean, commits the registration here without pushing. If the app is closed then, "register the Apple
+  test" starts it.
+- *The OSF sheet* (`.codex-reviews/held/h11/OSF-REGISTRATION-H11.md`, ignored by git until registration day): the form's 27 fields in
+  its own order, read from OSF's public pages today; the title and description come first, because OSF fills in the last
+  registration's. It restates the approved text and adds no rule.
+- *Reminder changed (read back, no connectors):* `trig_015doL3LyFuAb3fRryKBrmC4`, still Wed 13 Jan 2027 17:00 UTC; it now says
+  approved, and still to be pushed, frozen and read. Silent if H11 is in `hypotheses/` on GitHub.
+- *Order from here:* the re-read and the registration commit; his "push"; his OSF freeze; H11a read once, before Sat 30 Jan; H11b
+  and H11c from Wed 31 Mar 2027.
+- *Also:* the dividends warning names IWM beside NVDA since today: both need their newest ex-date in the hand-kept file (H4 only).
+- *Needs Gabriel:* "push" once the registration is committed, then the OSF form (about 15 minutes). Still open: H5d's window, and both
+  GitHub tokens by Fri 22 Jan.
+
 ### Prompt for the next session
 
 > Read `CLAUDE.md`, then `SESSION-START.md`, then HANDOFF section 18 - section 17 is history. Run

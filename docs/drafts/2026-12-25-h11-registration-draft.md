@@ -3,6 +3,10 @@
 **Registered:** not yet. Written by Vega on 25 Dec 2026 (UTC) at Gabriel's "do whatever u think is best i trust u, i want
 this paper to be soo good". It binds nothing until Gabriel approves, with a date, both this text and the exception it needs
 (see "The exception H11a needs"). Then it moves to `hypotheses/`, is frozen on OSF, and only then is anything read.
+**Approved:** Fri 25 Dec 2026, by Gabriel in chat: "Approve both", to "Do you approve the Apple test's text and its
+exception?" The text he approved is this file with sha256
+`c378c928ededcbaa2ab99ae41ade7596981e97521b8e6e9202c1cba4f984f1db`; these four lines are the only change since. Next: the cold
+re-read, from Sat 26 Dec (UTC), then registration.
 **Status:** a draft. Apple's estimate has not been set beside Cboe's index for Apple, by anyone, on any day.
 **Sample:** B (own panel). H11a: Mon 14 Sep to Wed 11 Nov 2026, H3's own 41 counted days, already recorded. H11b and H11c:
 Mon 1 Feb to Tue 30 Mar 2027, 40 trading days, not yet recorded.
