@@ -296,7 +296,7 @@ Nobody with a research budget
 measures what free data costs, because they buy OptionMetrics instead.
 
 *Corrected 3 Dec 2026, beside the original: as the paper states it, to our knowledge no study benchmarks a free
-retail options feed against OPRA or Cboe's indices (dated searches of 9 Oct 2026, the paper's Appendix D). Why
+retail options feed against OPRA or Cboe's indices (dated searches of 9 Oct and 25 Dec 2026, the paper's Appendix D). Why
 others have not is a guess, not a finding.*
 
 Calibrated 11 September 2026, implementing Cboe's own methodology:
@@ -368,7 +368,8 @@ tools/independent_check.py the second implementation, against every recorded rea
 tools/h4_overlap.py        how often H4's tests reject a true null on the real calendar of overlapping runs
 tools/site_results.py      the page's and this file's results, written from the hypothesis files
 tools/site_bloomberg.py    the page's Bloomberg figures against the reader's own output
-tools/paper_check.py       the paper draft's numbers against the record
+tools/paper_check.py       the paper draft's numbers, verdicts and citations against the record and its reference list
+tools/paper_build.py       the paper draft as a PDF to read, its figures drawn from the record (kept out of the repository)
 tools/lint.py              pyflakes, pinned: names that do not exist; runs on every push that touches Python
 tools/seed_frozen_rate.py  gives a fresh clone the frozen rate the registered numbers use
 tools/test_*.py, lab/test_lab.py, poster/test_*.py   the unit suites: hand-computed cases, synthetic data

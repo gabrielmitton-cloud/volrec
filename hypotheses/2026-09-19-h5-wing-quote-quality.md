@@ -546,3 +546,11 @@ the Newey-West interval with the fixed-b value, not kept inside 0 to 1. Read its
 (0.743, 26 of 35 days), its one-sided p (0.082), the registered count and the verdict are unchanged.
 
 *Index closes: Cboe Global Markets. Aggregates only.*
+
+**The strikes inside ±30%, added 25 Dec 2026 beside H5f's reading, never in place of it.** The registration prints this
+comparison and calls it descriptive: it has no bar and judges nothing. On H5f's five OPRA days (`tools/opra_reference.py
+--compare`, run again 25 Dec 2026; all ten readings equal the table the site has shown since September), the two feeds' mids
+sat a median 0.04 to 0.12 of OPRA's spread apart on USO, by day (688 contract-days), and 0.47 to 0.52 on TSLA (590), whose
+options trade a cent or two wide, so one cent is a whole spread. No contract there had a bid on one feed only.
+
+*Data provided by Databento (OPRA consolidated NBBO). Aggregates only.*

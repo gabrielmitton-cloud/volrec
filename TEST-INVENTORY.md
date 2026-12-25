@@ -19,7 +19,7 @@ question.
 | H5a | confirmatory | hypotheses/2026-09-19-h5-wing-quote-quality.md | holds, weakly (23 Sep); registered after one wing day | | |
 | H5b | confirmatory | same | holds (23 Sep) | | |
 | H5c | descriptive | same | descriptive | - | - |
-| H5d | confirmatory | same | see file | | |
+| H5d | confirmatory | same | **not read**: ten underlying-days were there by 23 Sep, on too few dates; the dates followed and nobody went back (found 25 Dec 2026) | | |
 | H5e | confirmatory | same | FAILS: first verdict 8 Oct; FINAL 12 Nov, 0.91 against 0.5, closer on 26 of 35 days | | |
 | H5f-a | confirmatory | same | see file (sat exactly on its bar, 0.500) | | |
 | H5f-b | confirmatory | same | see file | | |

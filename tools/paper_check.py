@@ -10,12 +10,20 @@ This reads them and refuses, naming the row:
   answer gives to the wrong test; a verdict the answer gives a test that the record does not;
 - a missing marker, a line in the table that is not a row of it, a table shorter than its floor, or a table or answer
   with no figure at all (agreement on nothing). The sibling, bar, answer and row rules: 23 Dec 2026 (Astra 6.3).
+25 Dec 2026: the prose too. In the sections of COVERED, a paragraph (or table, list or caption) with a figure in it opens
+with a comment naming the passages of the record it was copied from, for example
+    <!-- held: h3-result, h1; also 30; rounded -->
+and every figure in it must stand in one of those passages (SOURCES). "also" lists figures that are definitions, not
+readings (a 30-day horizon); "rounded" lets a recorded figure be given to fewer decimals. Dates, years, clock times and the
+numbers of sections, tables and figures are not readings. What it cannot see: a right figure in a wrong sentence, and a
+number written as a word. A person reads for those.
 It reads and prints; it writes nothing. Decided 11 Dec 2026 (Vega, under Gabriel's go-ahead; his to veto): a
 standalone check with its own suite while the paper is a draft; it joins the pressure test, with a mutant, when the
 paper's final text exists.
 Run: python tools/paper_check.py        (exit 0: VERIFIED; 1: a problem; each one named)"""
 import re
 import sys
+from decimal import ROUND_HALF_EVEN, ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -29,6 +37,45 @@ NUM = re.compile(r"(?<![\w.])[-+]?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][-+]?\d+)?")
 TEST = r"\bH\d+[a-z]\b"
 SAID = {"held": "holds", "hold": "holds", "failed": "fails", "fail": "fails"}
 VERDICTS = ("not supported", "not yet", "descriptive", "holds", "fails")
+H1, H3 = "hypotheses/2026-09-06-h1-vrp-long-sample.md", "hypotheses/2026-09-12-h3-free-data-model-free.md"
+H4 = "hypotheses/2026-09-13-h4-hedged-gains-across-the-surface.md"
+H5, H7 = "hypotheses/2026-09-19-h5-wing-quote-quality.md", "hypotheses/2026-10-08-h7-free-feed-cboe-replica.md"
+TIMING, LAB = "hypotheses/2026-11-06-index-timing.md", "lab/REGISTRATION.md"
+# The passages a paragraph may name: the file, and the words the passage opens with (None: the whole file). A passage ends
+# where the next one of its kind begins; passage() has the rule.
+SOURCES = {
+    "register": ("hypotheses/README.md", None),
+    "h1-table": (H1, "| pair | N | mean premium | t | p | positive |"),
+    "h1-counts": (H1, "**Nine of the eleven pairs reproduce exactly**"),
+    "h1-null": (H1, "## Why this hypothesis exists"),
+    "h3-calibration": (H3, "## Calibration, 2026-09-11"),
+    "h3-known": (H3, "## Calibration, 17 September 2026"),
+    "h3-wide": (H3, "## The first registered reading of the wide prediction"),
+    "h3-prior": (H3, "## Prior art, read 23 September 2026"),
+    "h3-result": (H3, "## Result: the reading of record"),
+    "h3-companion": (H3, "**Companion reading, added 25 Dec 2026"),
+    "daycount": (H3, "## The day count, stated by Bloomberg"),
+    "h5e-registered": (H5, "## H5e \u2014 registered 23 September 2026"),
+    "h5-stale": (H5, "## The unmatched contracts are listed"),
+    "h5ab": (H5, "- **Corrected reading, 17 October 2026"),
+    "h5f": (H5, "**H5f, read 25 September 2026"),
+    "h5f-band": (H5, "**The strikes inside ±30%, added 25 Dec 2026"),
+    "h5e": (H5, "**H5e, FINAL reading"),
+    "h5e-companion": (H5, "**Companion readings, added 13 Nov 2026 beside the FINAL"),
+    "h7": (H7, "**H7, reading over 9 Oct"),
+    "h7-companion": (H7, "**Companion readings, added 13 Nov 2026"),
+    "timing": (TIMING, "## Result"),
+    "h4-overlap": (H4, "- **2026-12-23 \u2014 a note from the whole-project review"),
+    "h8-pilot": ("H8-DRAFT.md", "## Calibration readings (pilot, NOT a test"),
+    "decomposition": ("HANDOFF.md", "| step (mean) | USO vs OVX | GLD vs GVZ |"),
+    "outage": ("HANDOFF.md", "- *Found: the free feed was down just before the recorder on Mon 14 Dec.*"),
+    "opra-cost": ("HANDOFF.md", "- **H8 scope CHANGED to A+TSLA, 10 Oct"),
+    "timesfm": ("HANDOFF.md", "### 15.4 Result"),
+    "reproduction": ("TEST-INVENTORY.md", "| test | how | result |"),
+    "lab": (LAB, None),
+}
+# The sections whose every figure is held to a passage: all that state a result. 5 covers 5.1 to 5.4 and the table.
+COVERED = ("Abstract", "1", "4", "5", "5b", "6", "7", "Appendix B. Side studies", "Appendix C. Reproducing the paper")
 MIN_ROWS = 20          # the table of 11 Dec 2026 has 20 rows; a row taken out must lower this on purpose
 
 
@@ -117,6 +164,7 @@ def check(paper, reg, min_rows=MIN_ROWS):
     if table is None or answer is None:
         return [f"the paper must hold exactly one of each marker, in order: {START} {END} {ANSWER_START} "
                 f"{ANSWER_END}"], cov
+    answer = NOT_READINGS.sub(" ", answer)
     rec = register_rows(reg)
     rows, bad = table_rows(table)
     problems += bad
@@ -171,14 +219,147 @@ def check(paper, reg, min_rows=MIN_ROWS):
     return problems, cov
 
 
+MONTH = r"(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?"
+NOT_READINGS = re.compile(
+    r"<!--.*?-->|\$\$.*?\$\$|`[^`]*`|\]\([^)]*\)|https?://\S+"                 # comments, a displayed formula, code, addresses
+    rf"|\b\d{{4}}-\d\d-\d\d\b|\b\d{{1,2}}(?:(?:, | and | to |-|\u2013)\d{{1,2}})* {MONTH}(?: \d{{4}})?|\b{MONTH} \d{{4}}\b"         # dates
+    r"|\b\d{1,2}:\d\d\b|\b(?:19|20)\d\d\b"                                                # clock times, years
+    r"|\b(?:sections?|tables?|figures?) \d+[a-z]?(?:\.\d+)?(?:(?:, | and |, and )\d+[a-z]?(?:\.\d+)?)*", re.I | re.S)
+
+
+NOT_READINGS_URL = re.compile(r"<!--.*?-->|`[^`]*`|https?://\S+", re.S)
+
+
+def passage(text, opening):
+    """The passage of a record that opens on the one line holding `opening`, or None: a heading's runs to the next heading
+    of its level or above, a bullet's to the next bullet, bold paragraph or heading, any other's to the next bold paragraph
+    or heading; a table's header brings its table, a table's row is that row alone. None as the opening: the whole text."""
+    if opening is None:
+        return text
+    lines = text.splitlines()
+    at = [i for i, ln in enumerate(lines) if opening in ln]
+    if len(at) != 1:
+        return None
+    first = lines[at[0]]
+    if first.lstrip().startswith("|"):
+        if not re.match(r"\s*\|[-:| ]+\|\s*$", "".join(lines[at[0] + 1:at[0] + 2])):
+            return first
+        end = next((i for i in range(at[0], len(lines)) if not lines[i].lstrip().startswith("|")), len(lines))
+        return "\n".join(lines[at[0]:end])
+    level = re.match(r"(#+) ", first)
+    stop = re.compile(rf"#{{1,{len(level[1])}}} " if level else
+                      r"- |\*\*|#+ " if first.startswith("- ") else r"\*\*|#+ ")
+    end = next((i for i in range(at[0] + 1, len(lines)) if stop.match(lines[i])), len(lines))
+    return "\n".join(lines[at[0]:end])
+
+
+def sections(paper):
+    """{key: body} for each heading from ## down: "5.2" for "5.2 Strike coverage", "7" for "7. Conclusion", else the title.
+    A section runs to the next heading of its level or above."""
+    lines, out = paper.splitlines(), {}
+    heads = [(i, len(m[1]), m[2].strip()) for i, ln in enumerate(lines) if (m := re.match(r"(#{2,4}) (.*)", ln))]
+    for n, (i, level, title) in enumerate(heads):
+        end = next((j for j, lv, _ in heads[n + 1:] if lv <= level), len(lines))
+        m = re.match(r"(\d+[a-z]?(?:\.\d+)*)\.? ", title)
+        out[m[1] if m else title] = "\n".join(ln for ln in lines[i + 1:end] if not re.match(r"#{2,4} ", ln))
+    return out
+
+
+def in_record(f, recorded, rounded):
+    """Is the figure `f` one of `recorded`? One without a sign may be a signed figure whose sign is said in words; with
+    `rounded`, it may be a recorded figure to fewer decimals (halves either way, never cut short)."""
+    same = recorded | ({r.lstrip("+-") for r in recorded} if f[0] not in "+-" else set())
+    if f in same:
+        return True
+    places = len(f.partition(".")[2])
+    step = Decimal(1).scaleb(-places)
+    return rounded and any(len(r.partition(".")[2]) > places and Decimal(f) in
+                           {Decimal(r).quantize(step, how) for how in (ROUND_HALF_UP, ROUND_HALF_EVEN)} for r in same)
+
+
+def held(paper, read, sources=None, covered=COVERED):
+    """-> (problems, {"paragraphs", "figures"}): each paragraph with a figure, in the covered sections, against the record
+    passages its comment names. `read(path)` gives a record file's text."""
+    sources = SOURCES if sources is None else sources
+    problems, cov, secs = [], {"paragraphs": 0, "figures": 0}, sections(paper)
+    for key in covered:
+        if key not in secs:
+            problems.append(f"section {key} is missing: its figures cannot be held to the record")
+            continue
+        for par in re.split(r"\n\s*\n", secs[key]):
+            mine = figures(NOT_READINGS.sub(" ", par))
+            if not mine:
+                continue
+            where = f"section {key}, \"{' '.join(re.sub(r'<!--.*?-->', '', par, flags=re.S).split())[:48]}...\""
+            m = re.match(r"\s*<!-- held: ([^>]*?) -->", par)
+            cov["paragraphs"] += 1
+            cov["figures"] += len(mine)
+            if not m:
+                problems.append(f"{where}: it has figures ({', '.join(mine[:4])}) and names no record")
+                continue
+            names, *marks = [x.strip() for x in m[1].split(";")]
+            recorded = set()
+            for name in (x.strip() for x in names.split(",")):
+                text = passage(read(sources[name][0]), sources[name][1]) if name in sources else None
+                if text is None:
+                    problems.append(f"{where}: {name} is not a record passage" if name not in sources else
+                                    f"{where}: the passage {name} is not in {sources[name][0]} exactly once")
+                recorded |= set(figures(text or ""))
+            also = [x.strip() for k in marks if k.startswith("also ") for x in k[5:].split(",")]
+            problems += [f"{where}: {f} is listed beside the record and is not used" for f in also if f not in mine]
+            problems += [f"{where}: {f} is not in the record it names ({names})" for f in mine
+                         if f not in also and not in_record(f, recorded, "rounded" in marks)]
+    if not cov["figures"]:
+        problems.append("the covered sections hold no figure: agreement on nothing is not agreement")
+    return problems, cov
+
+
+def citations(paper):
+    """-> problems: a citation without its reference, or a reference nobody cites. A work is known by its first author (or
+    its organisation) and its year. The draft history is not part of the paper."""
+    paper = " ".join(paper.split("\n## Draft history")[0].split(" \n"))
+    body, _, refs = paper.partition("\n## References")
+    refs, sep, after = refs.partition("\n## ")
+    entries = [" ".join(e.split()) for e in re.split(r"\n\s*\n", refs) if e.strip()]
+    if not entries:
+        return ["there is no reference list"]
+    body, problems = " ".join(NOT_READINGS_URL.sub(" ", body + sep + after).split()), []
+    known = {}
+    for e in entries:
+        m = re.match(r"([^,(]+?)(,| \().*?\b((?:19|20)\d\d)\)", e)
+        if not m:
+            problems.append(f"this reference opens without an author and a year: {e[:60]}")
+        elif m[2] == ",":
+            known[m[1], m[3]] = False
+        else:                                              # an organisation: cited by its whole name
+            here = re.compile(rf"{re.escape(m[1])} \(?{m[3]}")
+            if not here.search(body):
+                problems.append(f"nobody cites {m[1]} ({m[3]})")
+            body = here.sub(" ", body)
+    name = r"[^\W\d_a-z][\w\u2019'-]+"
+    for m in re.finditer(rf"({name})(?:(?:, {name})*,? (?:and|&) {name}| and others)? \(?((?:19|20)\d\d(?:, (?:19|20)\d\d)*)", body):
+        for year in m[2].split(", "):
+            if re.fullmatch(MONTH, m[1]):
+                continue
+            if (m[1], year) not in known:
+                problems.append(f"{m[1]} ({year}) is cited and has no reference")
+            known[m[1], year] = True
+    return problems + [f"nobody cites {a} ({y})" for (a, y), cited in known.items() if not cited]
+
+
 def main():
-    problems, cov = check(PAPER.read_text(), REGISTER.read_text())
+    paper = PAPER.read_text()
+    problems, cov = check(paper, REGISTER.read_text())
+    more, prose = held(paper, lambda path: (ROOT / path).read_text())
+    problems += more + citations(paper)
     for p in problems:
         print("  PROBLEM  " + p)
     print(f"checked {cov['rows']} table rows, {cov['figures']} table figures, {cov['answer_figures']} answer figures "
-          f"against {REGISTER.relative_to(ROOT)}")
+          f"against {REGISTER.relative_to(ROOT)}, and {prose['figures']} figures in {prose['paragraphs']} paragraphs of "
+          f"sections {', '.join(COVERED)} against the passages they name")
     print(f"RESULT: {len(problems)} problem(s)" if problems else
-          "RESULT: VERIFIED - every figure and verdict in the paper's results table and answer is in the record")
+          "RESULT: VERIFIED - every figure and verdict in the paper's results table, answer and results sections is in the "
+          "record")
     return 1 if problems else 0
 
 

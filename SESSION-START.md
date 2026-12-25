@@ -34,6 +34,7 @@ session's job is to read results, answer a question, or do one bounded thing.
     $PY tools/daily.py --notify                        # and text the verdict (tools/notify.py)
     $PY tools/audit.py -j 6                            # break every safeguard, prove each check fails (about 50 min here, 24 Dec; -k NAME for one)
     $PY tools/independent_check.py                     # a second, independent implementation agrees with every reading
+    $PY tools/paper_build.py                           # the paper draft, checked and typeset, into .codex-reviews/held/paper/
 
 `analysis/` runs in `.venv` instead. Pushes to main run the pressure test through
 `tools/hooks/pre-push` (install per clone: `git config core.hooksPath tools/hooks`).
