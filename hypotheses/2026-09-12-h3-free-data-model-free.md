@@ -111,6 +111,10 @@ against H3a's registered threshold of 1.0. 17 September computed on our side but
 Cboe had not published that day's closes at the time of the run, so it contributes
 no gap yet; AAPL, NVDA and TSLA have no Cboe index and never will.
 
+*Corrected 25 Dec 2026, beside the original: Apple has one. Cboe publishes VXAPL, computed from Apple's own options
+(Cboe's stock and ETF index methodology v10.1, section 2.1); none was found for NVDA or TSLA. H8 has paired Apple with it
+since 5 Nov 2026. Apple's estimate had never been compared with it when this was written; no number in this file changes.*
+
 **H3a is passing, and one underlying is carrying it.** USO contributes 5.87 of the
 7.53 total absolute gap - **78% of the error from one of five underlyings** - and
 it is getting worse: -1.84 at calibration, then -2.31, then -3.56.
@@ -1012,6 +1016,20 @@ dependence in daily gaps; it does not allow for a market-wide day that moves all
 rule 5 exists for, and five clusters are few for any cluster-robust test. The per-underlying tests (Newey-West,
 fixed-b) pool nothing: they find the slope on three of the five, QQQ, SPY and USO, not on GLD or IWM. Read the
 pooled H3c verdict beside that count.
+
+**Companion reading, added 25 Dec 2026 beside the reading of record above, never in place of it.** Descriptive: no bar is
+re-tested and the verdict stands as written. The plan of 16 Oct 2026 was an interval and an effective sample size beside
+every registered verdict, and H3 was the one left without. Printed by `tools/describe.py --h3` on the scorer's own 205
+readings (`modelfree.py --precise`, the frozen 3.910% rate), with the five funds averaged by day, so that a market-wide
+day counts once.
+- *Interval.* Pooled mean absolute gap 0.708 points over 41 days, 95% interval 0.299 to 1.117 (Newey-West, lag 8, fixed-b
+  critical value 2.61; rho 0.73, n_eff 6.5). The interval spans the 1.0 bar: one-sided p 0.069 that the mean is under
+  it. The registered criterion is the pooled mean itself, which the reading meets.
+- *The gap rose through the window.* The running readings recorded on the way were 0.53 over 30 readings (23 Sep), 0.40
+  over 80 (8 Oct), 0.598 over 165 (30 Oct) and 0.708 over 205 (11 Nov); by arithmetic, the last 40 readings averaged about
+  1.16. What new days would read is an open question.
+
+*Index closes: Cboe Global Markets. Derived aggregates only.*
 
 ## Adjustment log
 

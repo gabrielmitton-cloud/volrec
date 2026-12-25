@@ -55,7 +55,7 @@ import tidy; tidy.one_folder()      # 24 Dec 2026: this run and the programs it 
 # failed, with no output, so those checks FAIL and such a run can never end in "0 fail": no hook, gate or night run can
 # take it for a pass.
 _HELPERS = ("tools/calibrate.py", "tools/test_h4_overlap.py", "tools/test_h3_scorer.py", "lab/verify_purchases.py",
-            "tools/panel_health.py", "tools/site_bloomberg.py", "tools/test_record_verdict.py")
+            "tools/panel_health.py", "tools/site_bloomberg.py", "tools/test_record_verdict.py", "tools/test_h11.py")
 _HELPERS_OFF = os.environ.get("VOLREC_HELPERS") == "off"
 def _not_started(rel):
     return subprocess.CompletedProcess([rel], 1, "", "not started: VOLREC_HELPERS=off")
@@ -546,6 +546,14 @@ _h3src = (R / "tools/h3_scorer.py").read_text()
 ok(_th3.returncode == 0 and _nh3f == 0 and _nh3p >= 16 and "H3A_BAR, ALPHA, BH_Q = 1.0, 0.05, 0.05" in _h3src
    and 'THROUGH = "2026-11-11"' in _h3src,
    f"the frozen H3 scorer passes its known-answer tests, with the registered bar 1.0, q 0.05 and window to 11 Nov ({_nh3p} cases)")
+# H11's reader (25 Dec 2026; a draft until Gabriel approves its text): Apple by H3's frozen recipe on H3's own days, then
+# the five and Apple on new days. Made-up surfaces and closes only: Apple's estimate never meets Cboe's index here. It
+# must refuse before its registration pins it and before the new days close, and give H3's record before anything else.
+_t11 = _result("tools/test_h11.py")
+_n11f = sum(1 for _ln in _t11.stdout.splitlines() if _ln.strip().startswith("FAIL"))
+_n11p = sum(1 for _ln in _t11.stdout.splitlines() if _ln.strip().startswith("PASS"))
+ok(_t11.returncode == 0 and _n11f == 0 and _n11p >= 43,
+   f"H11's reader passes its known-answer tests ({_n11p} cases, {_n11f} failures)")
 # 28 Oct 2026 (outside review R3, M07): the scorer reads modelfree's PRINTED gaps (0.01 resolution), so its main
 # must judge them with the 0.005 slack; and the H4 delta sensitivity must drop H4's after-close days.
 ok('str(ROOT / "modelfree.py"), "--precise"]' in _h3src and "half_ulp=0.0000005 if precise else 0.005" in _h3src
@@ -3432,6 +3440,23 @@ with _ctx.redirect_stdout(_io.StringIO()):
 ok(len(_phm.warns) == 1 and "GLD 2027-01-22 (calls only)" in _phm.warns[0] and "USO 2027-01-15 (puts only)" in _phm.warns[0]
    and "SPY" not in _phm.warns[0] and "check_both_sides(rows, days[-1])" in (R / "tools/panel_health.py").read_text(),
    "panel_health names a chain recorded with only its calls or only its puts on the newest day")
+_phm.warns.clear()
+# 25 Dec 2026: on 14 December 53 of the 109 at-the-money rows carried quotes over 15 minutes old (the most on any other day
+# was 3) and nothing said so; the surface file has had this check since September. Judged against the day's NEWEST stamp:
+# when most quotes are old the middle one is old too, and would hide them.
+_at = lambda d_, s_, hm_: {"date": d_, "symbol": s_, "quote_time": f"{d_}T{hm_}:40.123456789Z"}   # noqa: E731
+_old = [_at("2026-12-23", f"T{i:02d}", "18:29" if i % 5 < 2 else "17:50") for i in range(100)]     # 60 of 100 are old
+_calm = [_at("2026-12-23", f"T{i:02d}", "18:29" if i > 1 else "17:50") for i in range(100)]        # 2 of 100
+_age = getattr(_phm, "check_quote_age", lambda *a: None)
+_said = []
+for _day in (_old, _calm, [dict(r_, date="2026-12-22") for r_ in _old] + _calm):                    # an older day is not judged now
+    _phm.warns.clear()
+    with _ctx.redirect_stdout(_io.StringIO()):
+        _age(_day, date(2026, 12, 23))
+    _said.append(list(_phm.warns))
+ok(len(_said[0]) == 1 and "60 of 100" in _said[0][0] and "2026-12-23" in _said[0][0] and _said[1:] == [[], []]
+   and "check_quote_age(rows, days[-1])" in (R / "tools/panel_health.py").read_text(),
+   "panel_health warns when over a tenth of the newest day's at-the-money quotes are old, even when most of them are")
 _phm.warns.clear()
 print("\n=== S. THE MONTHLY LEGS (surface.py, data/surface_monthly.csv, from 9 Oct 2026) ===")
 # Cboe's own legs for OVX/GVZ, recorded so they can be replayed (Gabriel, 7 Oct). Isolated like

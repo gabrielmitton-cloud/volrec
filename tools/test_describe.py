@@ -97,6 +97,26 @@ check("H7 (review M04, 28 Oct): a day lacking OPRA or the close counts in NO ser
       s["USO_c"] == [0.0] and s["GLD_a"] == [0.1] and len(s["GLD_b"]) == 1)
 check("H7: GLD_a", s["GLD_a"] == [0.1])
 
+print("\n=== H3's pooled mean, averaged by day (25 Dec 2026) ===")
+_h3 = [("2026-10-02", "SPY", 20.0, -0.5), ("2026-10-01", "SPY", 20.0, 1.0), ("2026-10-01", "USO", 60.0, -2.0)]
+check("each day's mean of |gap| across its funds, in date order: 1.5 then 0.5", getattr(D, "by_day", lambda r: [])(_h3) == [1.5, 0.5])
+_txt = "\n".join(f"2026-10-{d:02d}  {s}       19.500000   20.00    {g:+.6f}   24d/31d  152"
+                 for d in range(1, 13) for s, g in (("SPY", -0.2 - 0.02 * (d % 4)), ("USO", 1.1 + 0.05 * (d % 3))))
+import contextlib as _c, io as _i, pathlib as _p, tempfile as _t   # noqa: E402,E401
+with _t.TemporaryDirectory() as _td:
+    _f = _p.Path(_td) / "h3.txt"
+    _f.write_text(_txt)
+    _b = _i.StringIO()
+    try:
+        with _c.redirect_stdout(_b):
+            D.main(["--h3", str(_f)])
+    except SystemExit:
+        pass
+_want = D.describe([(0.2 + 0.02 * (d % 4) + 1.1 + 0.05 * (d % 3)) / 2 for d in range(1, 13)], 1.0, "below")
+check("--h3 reads modelfree's --precise rows: 12 days, H3's own bar, the by-day interval, and the label",
+      f"T=12, mean {_want['mean']:.3f} pts, 95% interval [{_want['lo']:.3f}, {_want['hi']:.3f}]" in _b.getvalue()
+      and "against the bar 1.0 (mean below)" in _b.getvalue() and D.LABEL in _b.getvalue())
+
 print("\n=== discipline ===")
 src = (R / "tools" / "describe.py").read_text()
 check("every printed result carries the 'added after registration, descriptive' label", "LABEL" in src and "added after registration, descriptive" in src)

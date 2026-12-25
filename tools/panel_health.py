@@ -61,6 +61,7 @@ STALE_DAYS = 5
 # has real headroom and should stay quiet unless something changes.
 STALE_QUOTE_MIN = 15
 STALE_QUOTE_PCT = 2.0
+ATM_OLD_PCT = 10.0       # the at-the-money panel (25 Dec 2026): 14 Dec stood at 48.6%, every other day at 2.8% or less
 
 # US equity-market closures. The single list in this repo: tools/model_gap.py
 # imports it rather than keeping a second copy, and pressure_test.py checks that
@@ -382,6 +383,22 @@ def check_ticker_coverage(rows, newest):
         warn(f"{len(other)} ticker(s) missing on {newest} that are not monthly-only: {', '.join(other)}")
 
 
+def check_quote_age(rows, newest):
+    """WARN when over a tenth of the newest day's at-the-money quotes are more than STALE_QUOTE_MIN minutes older than the
+    day's newest one (25 Dec 2026). On 14 December 53 of 109 were, and nothing said so. The newest stamp, not the middle
+    one: when most quotes are old the middle one is old too. Nothing is re-recorded or dropped: it is worth reading."""
+    newest = newest.isoformat() if hasattr(newest, "isoformat") else str(newest)
+    at = [m for m in (_quote_minutes(r.get("quote_time")) for r in rows if r.get("date") == newest) if m is not None]
+    if len(at) < 10:
+        return
+    old = [max(at) - m for m in at if max(at) - m > STALE_QUOTE_MIN]
+    print(f"  INFO  quote times on {newest}: {len(old)} of {len(at)} more than {STALE_QUOTE_MIN} min older than the newest")
+    if 100.0 * len(old) > ATM_OLD_PCT * len(at):
+        warn(f"{len(old)} of {len(at)} at-the-money quotes on {newest} are over {STALE_QUOTE_MIN} min old (the oldest "
+             f"{max(old):.0f} min): the feed served old quotes that day. The rows stay as recorded; say so beside any "
+             f"reading that uses the day.")
+
+
 def check_both_sides(rows, newest):
     """WARN when an expiry on the newest day was recorded with only its calls or only its puts (24 Dec 2026). surface.py
     refuses a symbol only when both answers are empty, so half a chain is written as a whole day. The estimators need a
@@ -411,6 +428,7 @@ def check_atm():
     report_missed("ATM", missed_trading_days(days[-1], floor=None))
     report_interior("ATM", interior_gaps(days))
     check_ticker_coverage(rows, days[-1])
+    check_quote_age(rows, days[-1])
     if age > STALE_DAYS:
         return fail(f"STALE: no ATM snapshot in {age} days. The recorder has "
                     f"stopped. Check the Actions tab - GitHub disables "

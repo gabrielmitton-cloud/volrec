@@ -14,6 +14,8 @@ verdict is read from or written to by this tool: it reads the registered readers
 
   python tools/describe.py --h5e FILE   # FILE = saved output of `modelfree.py --wide`
   python tools/describe.py --h7 FILE    # FILE = saved output of `tools/h7_reader.py` (licensed run)
+  python tools/describe.py --h3 FILE    # FILE = saved output of `modelfree.py --precise` (added 25 Dec 2026: the plan of
+                                        # 16 Oct was an interval beside every verdict, and H3 had none)
   python tools/describe.py --count-only --h5e FILE   # plumbing check: day counts, no statistics
 
 Discipline (16 Oct): built and tested on synthetic series BEFORE the verdicts; run on the real
@@ -119,6 +121,15 @@ def h7_series(h7_out):
     return s
 
 
+def by_day(scored):
+    """h3_scorer's rows [(day, fund, close, gap)] -> each day's mean absolute gap across its funds, in date order: the
+    series a market-wide day moves all at once (hypotheses/README.md, rule 5)."""
+    days = {}
+    for d, _s, _c, g in scored:
+        days.setdefault(d, []).append(abs(g))
+    return [sum(v) / len(v) for _d, v in sorted(days.items())]
+
+
 def fmt(name, d, unit="pts"):
     if not d.get("enough"):
         return f"{name}: T={d.get('T', 0)} - too few days for an interval"
@@ -134,10 +145,11 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description="descriptive statistics beside the registered verdicts")
     ap.add_argument("--h5e", type=Path)
     ap.add_argument("--h7", type=Path)
+    ap.add_argument("--h3", type=Path)
     ap.add_argument("--count-only", action="store_true", help="day counts only - check the plumbing without looking")
     a = ap.parse_args(argv)
-    if not (a.h5e or a.h7):
-        ap.error("give --h5e and/or --h7")
+    if not (a.h5e or a.h7 or a.h3):
+        ap.error("give --h5e, --h7 or --h3")
     print(f"[{LABEL}]\n")
     if a.h5e:
         days, gaps, closer = h5e_series(a.h5e.read_text())
@@ -156,6 +168,14 @@ def main(argv=None):
             print(fmt("H7a GLD mean |free - OPRA| (bar 0.25)", describe(s["GLD_a"], rv.H7_BAR_A, "below")))
             print(fmt("H7b GLD mean |free - GVZ| (bar 0.30)", describe(s["GLD_b"], rv.H7_BAR_B, "below")))
             print(fmt("H7c USO mean free - OVX (descriptive, no bar)", describe(s["USO_c"], None, None)))
+    if a.h3:
+        import h3_scorer                             # here, not above: the scorer imports this file
+        days = by_day([r for r in h3_scorer.parse(a.h3.read_text()) if r[0] <= h3_scorer.THROUGH])
+        if a.count_only:
+            print(f"H3: {len(days)} days")
+        else:
+            print(fmt("H3a mean |gap| to Cboe's index, the five funds averaged by day (registered bar 1.0)",
+                      describe(days, h3_scorer.H3A_BAR, "below")))
     return 0
 
 

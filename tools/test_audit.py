@@ -492,10 +492,10 @@ def helpers(value):
 
 _on, _ = helpers(None)
 _off, _got = helpers("off")
-check(f"as always, it starts all seven ({', '.join(_on)})", len(_on) == 7 and "panel_health.py" in _on)
-check(f"switched off, it starts none (started {len(_off)}), and all seven read as failed, with no output",
-      _off == [] and len(_got) == 7 and all(r.returncode == 1 and r.stdout == "" for r in _got.values()))
-check("any other value starts them all", len(helpers("on")[0]) == 7 and len(helpers("")[0]) == 7)
+check(f"as always, it starts all eight ({', '.join(_on)})", len(_on) == 8 and "panel_health.py" in _on)
+check(f"switched off, it starts none (started {len(_off)}), and all eight read as failed, with no output",
+      _off == [] and len(_got) == 8 and all(r.returncode == 1 and r.stdout == "" for r in _got.values()))
+check("any other value starts them all", len(helpers("on")[0]) == 8 and len(helpers("")[0]) == 8)
 
 
 # 18 Nov 2026 (later), Astra 2's review: this guard looked for "purchases verified" inside each target, while the
