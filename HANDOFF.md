@@ -5617,7 +5617,8 @@ Global Markets. Aggregates only.*
   (Mon 1 Feb) asks whether the verdict is in; `trig_018bbr1YcteDXQqzzsJWzmAF` (11 Jan, ready the verdict path) is switched off.
 - *GitHub:* a price-only test run on 6e73550 (51718824422) was green in 22.4 minutes. It bought, wrote and sent nothing, and its
   writer step said "H8: due 2027-01-30"; it asks for the price of every fund-day again, so it is slower than a real run. The
-  first scheduled run on the new file is not seen yet: the next is Friday's 03:05 UTC slot, which GitHub usually starts late.
+  first scheduled run on the new file is seen (25 Dec): 51768934364, Friday's 03:05 UTC slot, started 10:15 UTC, green in
+  11 min 33 s, on 42d7ec5 (96c0239 and one comment).
 
 **Fri 25 Dec 2026 (UTC; later that evening in California) - the 60-minute limit stays; half of 14 December's at-the-money rows are old quotes; what to move into next**
 
