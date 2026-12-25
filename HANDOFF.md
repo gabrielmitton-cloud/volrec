@@ -1885,7 +1885,8 @@ every decision. This section is the only one guaranteed current. Read it, run
 
 | check | result |
 |---|---|
-| data note, 14 Dec (found 25 Dec) | **53 of that day's 109 at-the-money rows hold quotes about 20 minutes old**: the free feed was down from about 14:12 to 14:30 New York. The surface file (H4, H7, H8) is normal that day; no registered reading uses the at-the-money file. Rows left as recorded; no check warns about it yet (the second 25 Dec entry) |
+| diagnostic, 25 Dec (night) | The paper's draft 4 and H11's draft (the third 25 Dec entry), local, not pushed: `827c056` audited **509 of 509**; pressure test 0 fail, 3 warn (one-sided quotes on FXE, NVDA's newest ex-date, the GitHub-cron margin), the lab check set aside; 24 unit suites pass |
+| data note, 14 Dec (found 25 Dec) | **53 of that day's 109 at-the-money rows hold quotes about 20 minutes old**: the free feed was down from about 14:12 to 14:30 New York. The surface file (H4, H7, H8) is normal that day; no registered reading uses the at-the-money file. Rows left as recorded; no check warned (the second 25 Dec entry); one does since 25 Dec, on the next such day (the third) |
 | diagnostic, 25 Dec | The review pushed `a235db6..1a28927` at 22:31 New York on 24 Dec after **484 of 484**. Lint, the site build and a guard run started by hand green on the new code. `daily.py` **ALL CLEAR** after it (the lab data set aside): 77 ATM days, 72 surface days, 8 symbols. Pressure test 0 fail, 3 warn (one-sided quotes, NVDA's ex-date, the GitHub-cron backup) |
 | diagnostic, 24 Dec | `daily.py` **ALL CLEAR** at 20:51 New York on 23 Dec: 76 ATM days, 71 surface days, 8 symbols; 23 Dec landed by 19:32 and 19:41 UTC, guards green. On the review's branch: pressure test 0 fail, 3 warn (the standing two, and NVDA's newest ex-date missing from the hand-kept dividends file), 21 suites pass |
 | diagnostic, 10 Dec | Public runs green, 7-9 Dec recorded (one snapshot and one surface commit a day). Private nightly: four red runs on 8-10 Dec, each a day Databento had not released yet, nothing charged or lost; fixed in the private `dbix-h8/buy.py` (fc64d69: skip and retry such a day, fail 5 days on), 29 checks in `dbix-h8/test_buy.py`, two Astra reviews, every in-scope finding fixed; the 17:57 UTC run green. OPRA and sealed index files held for 7, 8 and 9 Dec. `daily.py` LOOK AT: 1 fail, the lab purchase check past its time limit (a read of one lab file stalls; iCloud), 3 warn (FXE's one-sided quote now on 9 Dec too, FXE's vendor IV missing on the latest day from the same quote, the cron backup) |
@@ -5629,7 +5630,8 @@ Global Markets. Aggregates only.*
   to 1.4% on the other days since 18 Nov). That is the file H4, H7 and H8 read; no registered reading uses the at-the-money one.
   Only time stamps were read: no price, no H8 number. Written down before the verdict; the rows stay as recorded.
 - *Nobody saw it.* The health run on that day's data (49595924592) said ALL CLEAR: `panel_health.check_landing` judges the
-  at-the-money panel by its middle stamp alone, and only the surface has a warning for old quotes. *Proposed, not built:* a WARN
+  at-the-money panel by its middle stamp alone, and only the surface has a warning for old quotes. *Proposed, not built (built the
+  same day: the next entry):* a WARN
   when over 10% of the at-the-money rows are more than 15 minutes behind; it would have fired once in 76 days. The outage belongs
   in the paper's data section: the feed kept serving old quotes, and only their stamps say so.
 - *Cboe revised its three rule books on Mon 21 Dec 2026* (read at cboe.com): VIX 6.3, the other indices 10.1, the formula 5.2; H7
@@ -5658,6 +5660,50 @@ Global Markets. Aggregates only.*
   derived from them without written permission, so an email from him would have to come first. The Academy of Economics and
   Finance's undergraduate competition (Orlando, 17-20 Feb 2027; abstracts by Mon 28 Dec 2026; $60 and travel). NCUR 2027 closed on 4 Dec.
 - *Needs Gabriel:* which of these to start. This entry is committed on his Mac and not pushed; it goes out with the next push he asks for.
+
+**Fri 25 Dec 2026 (UTC; still Thursday night in California) - the paper's fourth draft, typeset; the Apple test drafted; H3's interval; H5d was never read**
+
+- *His words:* "do whatever u think is best i trust u, i want this paper to be soo good", to the recommendation of the Apple test.
+- *Found: H3's reading of record had no interval.* By day it is 0.299 to 1.117 around 0.708 (n_eff about 6.5 of 41 days), so it
+  spans the 1.0 limit, and the average was rising: 0.40, 0.598, 0.708, the last 40 readings about 1.16. H3a holds as registered.
+  Recorded in H3's file as a companion (`tools/describe.py --h3`). The site's words are still true; whether it shows the interval
+  is Gabriel's. *Index closes: Cboe Global Markets.*
+- *H11, a DRAFT, not registered* (`docs/drafts/2026-12-25-h11-registration-draft.md`): H3's recipe and its 1.0 limit, unchanged,
+  on a name it was never set on and on new days. H11a: Apple against VXAPL on H3's own 41 days (secondary data, PROTOCOL's five
+  conditions). H11b: the five funds, Mon 1 Feb to Tue 30 Mar 2027. H11c: Apple on those days. Free data only. The reader,
+  `tools/h11_reader.py`, refuses to run before registration; 44 known-answer cases, 22 breakages each caught alone. It gives H3's
+  reading to the digit on the five funds. **Apple's estimate and its index have not been set side by side, on any day.**
+- *Order from here:* Gabriel's dated yes to the text and to the exception it names; a cold re-read (25 Dec was the build, so from
+  the 26th); `hypotheses/`, OSF; H11a read once, before Sat 30 Jan, when H8's descriptive lines will show Apple beside VXAPL.
+- *The paper, draft 4* (`PAPER-DRAFT.md`; AI-assisted, for him to rewrite): an abstract of 150 words; sections 5.1 to 5.4 and 7
+  for the first time; four figures; four tables; a reference list checked against Crossref, its working papers and Cboe's
+  books at their own pages (one DOI, Wallmeier's, could not be confirmed and is left out); appendices with the registration record and the log of what was searched. 5b is half a page, its detail in appendix B. The dated notes of drafts 1
+  to 3 are kept word for word at its end. *Wrong in draft 3, corrected and listed there:* it said several orders of the gap
+  decomposition were reported (one was computed); one source's year was unconfirmed; it named appendices that did not exist; H3
+  stood without its interval; the results table gave H1b's verdict without the breakdown H1's file requires, and read as if H5e
+  and H5f were registered on 19 Sep (it was the 23rd).
+- *It can no longer drift.* `tools/paper_check.py` now holds every figure in the abstract, sections 1, 4, 5, 5b, 6 and 7 and
+  appendices B and C to a named passage of the record (379 figures in 63 paragraphs, 71 more in the results table), and every
+  citation to the reference list. `tools/paper_build.py` (new) draws the figures from the record and prints a PDF to
+  `.codex-reviews/held/paper/`; it prints nothing while the check has a problem. The PDF is never committed: Pages would publish it.
+- *Found: H5d, a registered prediction, was never read.* Its ten underlying-days were there by 23 Sep, on three dates; the dates
+  followed and nobody went back. Not computed now. It needs a small reader, tested on made-up data, and his word on the window
+  (suggested: through 11 Nov, like the rest of H5), logged in H5's file before it is read. The paper says it is unread.
+- *Also recorded:* the free feed inside ±30% against OPRA at the same minute, in H5's file, beside H5f's reading and never in place
+  of it: the ten published readings, run again and equal. *Data provided by Databento.*
+- *Safeguard added:* `panel_health` warns when over a tenth of the at-the-money rows are more than 15 minutes behind the day's middle
+  stamp (14 December's outage; it would have fired once). *Corrected beside the original:* H3's file said Cboe has no index for Apple.
+- *Searched again, 25 Dec:* nobody found measuring a free options feed against OPRA or Cboe. Sun, Jin, Zhang and Varner (arXiv
+  2605.13998) use this very feed for 31 tickers and do not measure it. The queries are in the paper's appendix D.
+- *Checks:* full audit of `827c056` (the reader, the warning, two new pressure-test checks): **509 of 509**. The commits after it touch no
+  audited code; all 509 breakages still apply on `a920af7`, and the four that touch its files were caught again. Pressure test 0
+  fail, 3 warn (the standing three; the lab check set aside); 24 unit suites pass; the PDF's 20 pages were looked at.
+- *Decided (Vega, under Gabriel's go-ahead; his to veto):* H11 stays out of `tools/record_verdict.py`, which H8 needs untouched; the
+  paper check stays out of the pressure test, since the typesetter already refuses without it; the paper's wording and figures.
+- *Reminder (one-off, read-only, no connectors; read back):* `trig_015doL3LyFuAb3fRryKBrmC4`, Wed 13 Jan 2027 17:00 UTC (09:00
+  Pacific): the Apple test; silent if a file of H11's is in `hypotheses/` on GitHub.
+- *Needs Gabriel:* his dated yes (or no) to H11's text and exception; the paper in his own words; H5d's window; the push, which
+  carries the 14 December note and should go before Sat 30 Jan; and, as before, both GitHub tokens by Fri 22 Jan.
 
 ### Prompt for the next session
 
@@ -5693,3 +5739,6 @@ Global Markets. Aggregates only.*
 > Since 22 Nov both recorders install exactly `requirements.txt`'s pins (requests 2.34.2, urllib3 2.8.0), and the
 > pressure test fails on any new step before a recorder or any new setting in its workflow or job: such a
 > change is a recorder change (his yes), made with the check, after a day's run has landed.
+> The paper is `PAPER-DRAFT.md`, draft 4 (25 Dec): edit it there, then run `tools/paper_check.py` and `tools/paper_build.py`. H11
+> (`docs/drafts/`) is a draft: never run `tools/h11_reader.py` on real data, or set Apple's estimate beside VXAPL, before it is
+> registered. H5d has never been read: do not compute it before Gabriel has named its window.

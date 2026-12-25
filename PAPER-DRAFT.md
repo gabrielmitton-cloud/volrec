@@ -243,7 +243,8 @@ Whatever differs is what the comparison measures.
 
 Table 3 lists every registered test that has been read or has a date to be read, failures included. Three registered parts have no
 reading and so no row. H2c and H5c do not have the data their files ask for. H5d, that the damage from empty bids grows with their
-number, now has enough data and [is to be read before submission]. The side studies' own predictions are in appendix B.
+number, now has enough data and [is to be read before submission]. The side studies' own predictions are in appendix B. [When H8 is
+read, one more column corrects the tests of the main question, H3, H5, H7 and H8, for being many (Holm's method).]
 
 **Table 3. Every registered test, as recorded.** Table A1 gives the dates on which each was fixed and read.
 
