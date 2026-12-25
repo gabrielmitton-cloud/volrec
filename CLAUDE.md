@@ -141,9 +141,9 @@ serve the folder (`$PY -m http.server 8765 --bind 127.0.0.1`) and open it in a b
 ### Pushing (only when Gabriel asked for the change to be published)
 
 1. Commit explicit paths: `git add path1 path2`. Never `-A`, `-a` or `.`.
-2. Audit (`$PY tools/audit.py -j 4 > audit.txt 2>&1`, no edits meanwhile) a push touching `pressure_test.py`,
-   `audit.py`, the writer, a recorder, estimator or reader, or 7 days before a verdict. Other mutated files:
-   dry-apply, then `-k` their mutants into audit.txt. Else no audit and no gate in 5 (Gabriel, 14 Dec).
+2. Full audit (`$PY tools/audit.py -j 4 > audit.txt 2>&1`, no edits meanwhile): only the writer, a recorder, an
+   estimator, or 7 days before a verdict. Anything smaller, a reader or check too (Gabriel, 25 Dec: "check it then
+   we good"): dry-apply all, catch each new mutant once in a scratch copy; no gate in 5.
 3. Read the New York clock (`TZ=America/New_York date`): not a weekday between 13:45 and 16:10 (the hook
    refuses 14:15-15:15; the margin is for a slow audit), and no record or surface run in progress.
 4. `git fetch`. The only commits that may have arrived are the recorder's, touching only `data/`. Rebase onto

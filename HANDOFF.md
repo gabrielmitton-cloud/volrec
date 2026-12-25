@@ -1950,7 +1950,7 @@ every decision. This section is the only one guaranteed current. Read it, run
 | H5a | **tested 23 Sep, holds weakly** | pooled median 0.40 of a spread over 169 wing contracts on 3 days (bar 0.5); **0.67 on the 132 both feeds bid** - the two readings of "quoted" are logged, nothing adjusted. **Corrected 17 Oct (reader bug, verdict unchanged): 0.33 over 179; 0.67 on 134** |
 | H5b | **tested 23 Sep, holds** | 36 of 36 free-feed missing bids are missing on Bloomberg (bar 80%). **Corrected 17 Oct: 44 of 44** |
 | H5c | descriptive | Bloomberg reproduces USO's inflation within 0.2% and 1.0% on 23 Sep (9.0% and 2.6% before): re-read 11 Nov with the reader fixed on 17 Oct (first read as 0.5% and 10.4%; 6.5% and 30%, the 30% being the reader bug); needs 10 underlying-days |
-| H5d | descriptive | 12 underlying-days on 3 dates; the date-clustered test needs more dates |
+| H5d | **not read; window named 25 Dec** (18 Sep - 11 Nov) | 170 underlying-days on 38 dates can be read; `tools/h5d_reader.py --read`, once, from Sat 26 Dec after a cold re-read (H5's log) |
 | H5e | **final: FAILS** (12 Nov) | mean abs gap 0.91 (bar under 0.5); closer on 26 of 35 days; 23 Sep - 11 Nov |
 | H5f | **read 25 Sep at 5 days: a, b, c hold** (a ON the bar) | H5f-a **0.500** of OPRA's spread (bar 0.5); H5f-b **64 of 64** no-bid (bar 80%); H5f-c inflation gap **0.6%** per day, 0.4% on medians (bar 25%); stale quotes excluded by the rule |
 | H6 | **tested 9 Oct: H6a FAILS, H6b HOLDS** | ATR(14) beats implied vol on the next day's range in 9 of 9 pairs (IV overshoots the level 1.6-2.3x: close-to-close risk plus the premium); IV's disadvantage shrinks after spikes (Welch t -7.95; with Newey-West errors t -3.80 at lag 21, -3.12 at lag 63 - still holds); exploratory: with the level removed IV's timing error is smaller in 8 of 9 |
@@ -5727,6 +5727,34 @@ Global Markets. Aggregates only.*
 - *Needs Gabriel:* "push" once the registration is committed, then the OSF form (about 15 minutes). Still open: H5d's window, and both
   GitHub tokens by Fri 22 Jan.
 
+**Fri 25 Dec 2026 (New York, afternoon) - H5d: its window named, its reader built; it is read once, from Sat 26 Dec**
+
+- *His words (chat, 25 Dec, about 09:35 Pacific):* "Use 11 November", to "Test the unread empty-bids prediction on data through
+  11 November?"
+- *Fixed before there was any code:* H5's log has the window (18 Sep - 11 Nov 2026, its end named after the data, and it says so),
+  what had already been seen of the two columns, and the six details the registered words left open. Each was settled by how the
+  same words were read before, or by a rule already in force.
+- *Built on made-up rows only:* `tools/h5d_reader.py`, sha256 `8fa51e1c3b834efc...` (whole in H5's log). It makes the same calls as
+  `modelfree.py --wide`, at full precision, and shows nothing unless every underlying-day agrees with that report's printed
+  columns. 48 known-answer cases; 18 planted faults, each caught by the check meant for it.
+- *Not read.* On the recorded files only its counts were run: 170 underlying-days on 38 dates; left out, 28 Sep (five names) and QQQ
+  on 30 Oct, 2 and 3 Nov (a leg with no wide rows). Every empty wing bid so far is out of the money, so the report's own `0-bid`
+  column is H5d's count.
+- *Decided (Vega, under Gabriel's go-ahead; his to veto before the reading):* a one-sided test at 5%, as H3c's same words were scored;
+  both halves must hold; four harder looks are printed beside the verdict and judge nothing (days that resemble their
+  neighbours, without 18 Sep, within each name, each name left out); it stays out of `tools/record_verdict.py`, which H8 needs
+  untouched. No outside review: he said to skip Astra's on 23 Dec.
+- *Next:* Vega's one-shot in this session, Sat 26 Dec 09:07 Pacific: H11's cold re-read and registration, then H5d's cold re-read
+  and its one reading, written into H5's file. Nothing is pushed. If the app is closed then: "register the Apple test and read H5d".
+- *Checks:* pressure test 0 fail, 3 warn (the standing three; the lab check set aside); 26 unit suites pass; all 527 planted faults
+  still apply; each of the 18 new ones was caught, by the check meant for it, one at a time in a scratch copy.
+- *A rule changed (Gabriel, 25 Dec):* "no need for the full audit everytime we do something small like check it then we good". The
+  auditor's run on these 18 was stopped there and no full audit was started. CLAUDE.md section 3, step 2 now keeps the full one
+  for the verdict writer, a recorder, an estimator or the week before a verdict; readers and checks get the quick check (the
+  line between is Vega's reading of "small"; his to move). The Monday auditor routine still runs the full one every week.
+- *Needs Gabriel:* nothing before tomorrow's reading. Then, as in the entry above: "push", and the OSF form. Still open: both GitHub
+  tokens by Fri 22 Jan.
+
 ### Prompt for the next session
 
 > Read `CLAUDE.md`, then `SESSION-START.md`, then HANDOFF section 18 - section 17 is history. Run
@@ -5762,5 +5790,6 @@ Global Markets. Aggregates only.*
 > pressure test fails on any new step before a recorder or any new setting in its workflow or job: such a
 > change is a recorder change (his yes), made with the check, after a day's run has landed.
 > The paper is `PAPER-DRAFT.md`, draft 4 (25 Dec): edit it there, then run `tools/paper_check.py` and `tools/paper_build.py`. H11
-> (`docs/drafts/`) is a draft: never run `tools/h11_reader.py` on real data, or set Apple's estimate beside VXAPL, before it is
-> registered. H5d has never been read: do not compute it before Gabriel has named its window.
+> (`docs/drafts/`) is approved (25 Dec) but not registered: never run `tools/h11_reader.py` on real data, or set Apple's estimate
+> beside VXAPL, before it is. H5d's window is named (H5's log, 25 Dec): `tools/h5d_reader.py --read` once, after a cold re-read on a
+> later day; if H5's Result already holds its block, it has been read, so never run it again.

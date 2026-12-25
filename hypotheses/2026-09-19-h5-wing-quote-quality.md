@@ -475,6 +475,12 @@ repository). What bears on H5:
   - *How.* `tools/h5d_reader.py`, built and tested on made-up data only. Its sha256 is logged below before it is run. It
     is run once, on a later day, after a cold re-read, and the block it prints is the record. No bar, minimum, estimator
     or registered word changed.
+- **2026-12-25 — H5d's reader, logged before it is run.** `tools/h5d_reader.py`, sha256
+  `8fa51e1c3b834efc35f74887ad2646d6f7b4848f950d6a86ae88e45c49124012`. Its 48 known-answer cases (`tools/test_h5d.py`) are made-up rows in the
+  recorded files' layout, and each of 18 faults planted on purpose was caught. On the recorded files only its counts have
+  been run (`--check`): 170 underlying-days on 38 dates can be read, and each agrees with the report's two printed columns.
+  Left out: 28 Sep (five names), and QQQ on 30 Oct, 2 Nov and 3 Nov, where a leg has no wide rows. The reading (`--read`)
+  is run once, from Sat 26 Dec 2026, after the cold re-read.
 
 ## Result
 
