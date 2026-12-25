@@ -445,6 +445,36 @@ repository). What bears on H5:
   cross-checks the final against modelfree's own full-precision tally (`modelfree.py --wide
   --through 2026-11-11`), as the first verdict already was. `--through 2026-10-07` reproduces
   the first verdict exactly (0.90, 2 of 10). No bar, window, minimum or estimator changed.
+- **2026-12-25 — NO adjustment; how H5d is read, set before it is.** H5d was never read. Its ten underlying-days were
+  there by 23 Sep, but on three dates, too few; the dates followed and nobody went back (found 25 Dec). As far as the
+  record shows, its slope has never been computed.
+  - *The window.* It starts where the registration starts it, Fri 18 Sep 2026. Gabriel named its end today: Wed 11 Nov
+    2026, the last day of H3's and H5e's windows ("Use 11 November", to "Test the unread empty-bids prediction on data
+    through 11 November?"). The end was chosen after those days were recorded. If that is counted as an adjustment, it
+    is H5d's first.
+  - *What had been seen.* Both columns, by underlying and day, and each name's averages, printed by `modelfree.py --wide`
+    since 18 Sep; the day H5 was written from; USO's inflation on five days (H5f's block below); TSLA's 0.00 on 22 and
+    23 Sep. USO's inflation was known to be large and TSLA's nil, so a positive slope is expected. This is reported as a
+    late reading whose end was named after the data, never as a blind prediction.
+  - *What the registered words leave open, fixed here.* (1) "Significant" is a one-sided p under 0.05 against a slope of
+    zero or less, as H3c's same words were scored (fixed 17 Oct). (2) "Demeans by date and clusters on date": each
+    date's average is taken out of both the inflation and the count, then ordinary least squares, the standard error
+    clustered on date (CR1) and judged by Student's t with one degree of freedom fewer than there are dates; a date with
+    one name says nothing once its average is out, and is not counted. (3) The count is of wing contracts as the
+    specification defines them, out of the money only, on both expiries, with the bid missing or zero; the report's own
+    `0-bid` column counts in-the-money ones too. (4) Inflation is taken at full precision, once every underlying-day
+    agrees with the report's two printed columns. (5) Left out, each by a rule already in force and each named: 28 Sep
+    (recorded after the close, 23 Sep rule), an underlying-day with a leg the wide rows do not cover (H3, 18 Sep), and
+    one without all four estimates. (6) H5d holds only if both halves hold, and fails if either fails; "under 0.05" is
+    strict; if no underlying-day is free of empty bids, the second half is not measured.
+  - *Printed beside it, never judged:* the slope again allowing for days that resemble their neighbours (Newey-West on
+    the daily scores, fixed-b); without 18 Sep, the day seen before H5 was written; within each name, against its own
+    average; and with each name left out in turn. The last two matter most. Clustering on date takes the names as given,
+    and on 18 Sep USO had 21 empty wing bids where the other three had 0 or 1, so a pass would say the pattern holds on
+    these names in these weeks, not on options in general.
+  - *How.* `tools/h5d_reader.py`, built and tested on made-up data only. Its sha256 is logged below before it is run. It
+    is run once, on a later day, after a cold re-read, and the block it prints is the record. No bar, minimum, estimator
+    or registered word changed.
 
 ## Result
 
