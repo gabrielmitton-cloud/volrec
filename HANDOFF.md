@@ -5505,7 +5505,7 @@ Global Markets. Aggregates only.*
   Four fixes touch the recorders and wait for 29 January's data and his yes; one is the signal above; one is a guard message.
   The page for him: `.codex-reviews/held/recorder-fixes.md`.
 - *Seen at 1280 and 375 px, live data, consoles clean, no sideways scroll:* the three pages. Figure 1's plot now fills its frame.
-- *The full audit:* **484 of 484** on `5e9ead2`, 22:39:18-23:30:03 UTC on 24 Dec (51 min, six copies at a time, the lab
+- *The full audit:* **484 of 484** on `8f27664`, 22:39:18-23:30:03 UTC on 24 Dec (51 min, six copies at a time, the lab
   files left out as since 18 Nov): 438 proven by a light run, 46 judged by the whole pressure test. Only this file and
   `SESSION-START.md` changed after it, and no breakage touches either.
 - *The half day, 24 Dec (New York closed at 13:00):* the 11:30 and 11:40 copies on cron-job.org started nothing, as on 27 Nov.
@@ -5548,11 +5548,15 @@ Global Markets. Aggregates only.*
 - *Two slips, recorded:* while fixing the poster plan a search printed three of its rounded VIX closes into this session's
   own tool output, and an earlier search printed the Bloomberg row that had been public since 18 September. Nothing went
   into a commit, a packet or a message.
-- *The audit, four starts.* The first full run (commit `bb6fdfa`, from 17:20 UTC) crawled for nearly two hours while the Mac
+- *The audit, four starts.* The first full run (commit `cc6cdf8`, from 17:20 UTC) crawled for nearly two hours while the Mac
   was short of memory (Roblox Studio held 3 GB of its 8), and left copy 480 of 482 half made, so it most likely died there.
   Its output was in the scratchpad, which the restart at 22:10 UTC emptied: no result is claimed from it. The next two were
   stopped within minutes, when the comparisons by value above found something to fix. The run that counts was made on the
-  final code (`5e9ead2`, 484 breakages); its output is kept in `.codex-reviews/held/audit_24dec.txt`.
+  final code (`8f27664`, 484 breakages); its output is kept in `.codex-reviews/held/audit_24dec.txt`.
+- *One draft folded away before the push.* A push publishes every commit, so all of them were read by value first. One page
+  draft in the middle of the branch still showed a single day's index level, the one GitHub's page showed until this push.
+  It was folded into the next commit. Every other commit kept its files byte for byte; the audited one, `8f27664`, is
+  `5e9ead2` in `.codex-reviews/held/review-23dec-as-audited.bundle`.
 - *Ideas, for him to pick from; none is started* (the page: `.codex-reviews/held/ideas/`). First: a button that re-runs a
   public number in the visitor's own browser (tried 24 Dec: eight of eight funds equal to this Mac to the last digit); H8's
   ending written both ways and committed before 30 Jan; a third implementation by Gemini from H8's public text, on made-up
