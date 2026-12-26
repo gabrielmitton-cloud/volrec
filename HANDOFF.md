@@ -1881,10 +1881,11 @@ useful: SPY's 221 strikes span -61% to +32% of forward, TSLA's 50 span ±34%, an
 every decision. This section is the only one guaranteed current. Read it, run
 `tools/daily.py`, and open section 17 only when a task needs the why.
 
-### System status, checked 25 Dec 2026 (UTC; recorded to 24 Dec, the half day by the guard; H8's window open; the review pushed 25 Dec, 03:31 UTC, and the private job readied for H8's verdict; the 24 and 25 Dec entries have the detail)
+### System status, checked 26 Dec 2026 (UTC; recorded to 24 Dec, the half day by the guard; H8's window open; H11 registered and H5d read on this Mac, not pushed; the 24 to 26 Dec entries have the detail)
 
 | check | result |
 |---|---|
+| diagnostic, 26 Dec | H11's registration and H5d's reading, local, not pushed: pressure test 0 fail, **4 warn** (one-sided quotes on FXE; the newest ex-dates of IWM and NVDA; the GitHub-cron margin; and, new and true, the page's ledger has no row for H11), the lab check set aside; 25 unit suites pass; all 527 mutants dry-applied. Since the 25 Dec push (`ef01af8..b8626bd`, 13:02 New York) every public run and both private ones are green (read 17:30 UTC) |
 | diagnostic, 25 Dec (night) | The paper's draft 4 and H11's draft (the third 25 Dec entry), local, not pushed: `827c056` audited **509 of 509**; pressure test 0 fail, 3 warn (one-sided quotes on FXE, NVDA's newest ex-date, the GitHub-cron margin), the lab check set aside; 24 unit suites pass |
 | data note, 14 Dec (found 25 Dec) | **53 of that day's 109 at-the-money rows hold quotes about 20 minutes old**: the free feed was down from about 14:12 to 14:30 New York. The surface file (H4, H7, H8) is normal that day; no registered reading uses the at-the-money file. Rows left as recorded; no check warned (the second 25 Dec entry); one does since 25 Dec, on the next such day (the third) |
 | diagnostic, 25 Dec | The review pushed `a235db6..1a28927` at 22:31 New York on 24 Dec after **484 of 484**. Lint, the site build and a guard run started by hand green on the new code. `daily.py` **ALL CLEAR** after it (the lab data set aside): 77 ATM days, 72 surface days, 8 symbols. Pressure test 0 fail, 3 warn (one-sided quotes, NVDA's ex-date, the GitHub-cron backup) |
@@ -1950,12 +1951,13 @@ every decision. This section is the only one guaranteed current. Read it, run
 | H5a | **tested 23 Sep, holds weakly** | pooled median 0.40 of a spread over 169 wing contracts on 3 days (bar 0.5); **0.67 on the 132 both feeds bid** - the two readings of "quoted" are logged, nothing adjusted. **Corrected 17 Oct (reader bug, verdict unchanged): 0.33 over 179; 0.67 on 134** |
 | H5b | **tested 23 Sep, holds** | 36 of 36 free-feed missing bids are missing on Bloomberg (bar 80%). **Corrected 17 Oct: 44 of 44** |
 | H5c | descriptive | Bloomberg reproduces USO's inflation within 0.2% and 1.0% on 23 Sep (9.0% and 2.6% before): re-read 11 Nov with the reader fixed on 17 Oct (first read as 0.5% and 10.4%; 6.5% and 30%, the 30% being the reader bug); needs 10 underlying-days |
-| H5d | **not read; window named 25 Dec** (18 Sep - 11 Nov) | 170 underlying-days on 38 dates can be read; `tools/h5d_reader.py --read`, once, from Sat 26 Dec after a cold re-read (H5's log) |
+| H5d | **read once, 26 Dec, late: holds** (18 Sep - 11 Nov, the end named 25 Dec) | +0.642 points of inflation for each empty far bid over 170 underlying-days on 38 dates (one-sided p under 0.0001); none on the 75 without one; without USO +0.020 (p 0.0018) |
 | H5e | **final: FAILS** (12 Nov) | mean abs gap 0.91 (bar under 0.5); closer on 26 of 35 days; 23 Sep - 11 Nov |
 | H5f | **read 25 Sep at 5 days: a, b, c hold** (a ON the bar) | H5f-a **0.500** of OPRA's spread (bar 0.5); H5f-b **64 of 64** no-bid (bar 80%); H5f-c inflation gap **0.6%** per day, 0.4% on medians (bar 25%); stale quotes excluded by the rule |
 | H6 | **tested 9 Oct: H6a FAILS, H6b HOLDS** | ATR(14) beats implied vol on the next day's range in 9 of 9 pairs (IV overshoots the level 1.6-2.3x: close-to-close risk plus the premium); IV's disadvantage shrinks after spikes (Welch t -7.95; with Newey-West errors t -3.80 at lag 21, -3.12 at lag 63 - still holds); exploratory: with the level removed IV's timing error is smaller in 8 of 9 |
 | H7 | **read 13 Nov: H7a FAILS, H7b HOLDS** | free vs OPRA replica: USO 0.316, GLD 0.034 (bar 0.25); GLD vs GVZ 0.172 (bar 0.30); USO vs OVX -0.244, descriptive. Companion (added 17 Oct, before any reading; descriptive, recorded 13 Nov beside the verdict): on the strikes both feeds carry, 0.132 (USO) and 0.061 (GLD); Cboe's walk ran past the free file's +/-60% edge on 24 of 24 days; restricted to the strikes both feeds carry, oil's gap falls from 0.316 to 0.132 |
 | H8 | registered 4 Dec (OSF https://osf.io/nzshu), not yet read | free vs OPRA quotes on the same contracts at the snapshot minute, eight funds, within +/-0.10 points; window 7 Dec 2026 - 29 Jan 2027, read on or after Sat 30 Jan 2027 by `tools/h8_quotes.py --window`; `tools/record_verdict.py` replaces this row |
+| H11 | registered 26 Dec, on this Mac; OSF and all three readings to come | H3's recipe and 1.0-point limit on Apple over H3's days (H11a, secondary data, read once after OSF and before Sat 30 Jan 2027); on the five funds (H11b) and Apple (H11c) from 1 Feb to 30 Mar 2027, read once, 31 Mar to 9 Apr 2027. `tools/h11_reader.py` is not run in any mode before then |
 | timing | **read once 13 Nov; descriptive, no bar** | 16 days, 21 Oct - 11 Nov. At the snapshot minute the OPRA replica sat a mean absolute 0.021 from OVX and 0.010 from GVZ (free feed: 0.369 and 0.037); the indices then moved a mean absolute 0.630 (OVX) and 0.207 (GVZ) before the close. H5e's skip-only estimate was already 1.117 from OVX at its minute (OVX then moved a mean absolute 0.634). It describes the verdicts' gaps and changes neither |
 
 *Bloomberg figures: Source: Bloomberg Finance L.P. OPRA and intraday index figures: Data provided by Databento. Index closes: Cboe Global Markets. Aggregates only.*
@@ -5759,6 +5761,49 @@ Global Markets. Aggregates only.*
 - *Needs Gabriel:* nothing before tomorrow's reading. Then, as in the entry above: "push", and the OSF form. Still open: both GitHub
   tokens by Fri 22 Jan.
 
+**Sat 26 Dec 2026 (New York) - H11 registered here; H5d read once, late: it holds, and almost all of its size is oil's**
+
+- *Pushed on 25 Dec at his word* ("push it", chat, about 10:00 Pacific; out at 13:02 New York): ten commits, `ef01af8..b8626bd`, on the
+  quick check. So H5d's window, its six rules and its reader's sha256 were public a day before its reading. Every public and
+  private run since then is green (read 26 Dec, 17:30 UTC).
+- *Today was Vega's own one-shot (09:07 Pacific),* under his two go-aheads of 25 Dec ("Approve both", "Use 11 November"). Nothing was
+  pushed.
+- *H11's cold re-read: no defect.* The reader and the code it calls were read against the approved text; its calendar, its lag, the
+  limit in units of the index's own movement and the noise floor were worked out again; its 44 tests pass. It was not run on real data.
+- *H11 is registered:* `hypotheses/2026-12-26-h11-free-feed-apple-and-new-days.md`, sha256 `11fd453a57c7185f...`. The hypotheses, the
+  specification and the limits are the approved text word for word (hashed section by section). One description was made exact, and
+  the file's log says so: on 11 of H3's 41 days, all before 1 October, GitHub's own scheduler ran the recorder and the snapshot was
+  taken between 13:55 and 15:56, not at about 14:40. No rule rests on it: they are H3's own snapshots. The OSF sheet is filled:
+  `OSF-REGISTRATION-H11.md`.
+- *H5d's cold re-read: no defect; then its one reading (17:18 UTC): it holds.* Each empty far bid goes with +0.642 points of
+  inflation (170 underlying-days on 38 dates, t 12.71 clustered on date, one-sided p under 0.0001), and the 75 underlying-days with no
+  empty far bid show none.
+- *What that is worth.* Without USO the slope is +0.020 (p 0.0018): the direction holds and the size does not carry over. USO
+  averages 12.8 empty far bids a day and +8.02 points. The second half could hardly have failed, since with no empty bid both rules
+  keep the same far options. It is a late reading, its end named after the data, and every place that states it says so.
+- *Computed twice:* `docs/recheck-2026-12-26/h5d.py` takes its estimates from the second implementation and shares no code with the
+  reader: 21 of 21 recorded lines, and a digit changed in the record is caught.
+- *Where it stands now:* H5's Result (the block word for word, a plain note beside it), `hypotheses/README.md`, TEST-INVENTORY, README,
+  and the paper: a row in Table 3, a paragraph in 5.3, a sentence in section 3 that H5d's last day was chosen after the data, table A1
+  and appendix C. `tools/paper_check.py` VERIFIED; five errors planted in the new passages were each refused. The private reading copy
+  is typeset again (20 pages).
+- *Not touched: the website.* The pressure test now warns that the page's ledger has no row for H11. That is true, and stays until he
+  has seen a preview and said yes. H5d's result is not on the page either.
+- *Decided (Vega, under Gabriel's go-ahead; his to veto):* TEST-INVENTORY gains a role, "secondary data", for H11a, outside the Holm
+  column; the plain note beside H5d's block; H5d's row in Table 3; the second computation kept in `docs/`.
+- *For the recorder changes planned for Sun 31 Jan:* H11's pinned reader opens `data/surface.csv` and nothing else, for September to
+  November and for February and March. So the split of that file by month waits until H11b and H11c are read (by Fri 9 Apr). It will be
+  near 70 MB then: past GitHub's warning at 50, under its refusal at 100. (Vega's advice; the recorder is his call.)
+- *Checks:* pressure test 0 fail, 4 warn (the standing three, and the ledger's missing row; the lab check set aside); 25 unit suites
+  pass; all 527 planted faults still apply; no new safeguard, so nothing new to catch. No full audit (his rule of 25 Dec), and no
+  outside review of either reader (he said to skip Astra's on 23 Dec).
+- *Reminders set (no connectors), each silent once its result is on GitHub:* `trig_01DCMFfZ9KhXkRoXgLM2bjG6` (Wed 20 Jan 2027 17:00
+  UTC: H11a still unread), `trig_01MP8t3ECgurvCbbAR6zxi65` (Wed 31 Mar 16:00 UTC: H11b and H11c can be read) and
+  `trig_01Wm8Rc5YwTZvq74diV4wGYK` (Fri 9 Apr 16:00 UTC: their last day). The one of 13 Jan covers the push.
+- *Needs Gabriel, in this order:* "push"; the OSF form from `OSF-REGISTRATION-H11.md` (about 15 minutes); then H11a is read once,
+  before Sat 30 Jan. Both GitHub tokens by Fri 22 Jan. When he likes: a row for H11, and one line for H5d, on the site (preview first);
+  the newest ex-dividend dates of IWM and NVDA.
+
 ### Prompt for the next session
 
 > Read `CLAUDE.md`, then `SESSION-START.md`, then HANDOFF section 18 - section 17 is history. Run
@@ -5795,6 +5840,6 @@ Global Markets. Aggregates only.*
 > pressure test fails on any new step before a recorder or any new setting in its workflow or job: such a
 > change is a recorder change (his yes), made with the check, after a day's run has landed.
 > The paper is `PAPER-DRAFT.md`, draft 4 (25 Dec): edit it there, then run `tools/paper_check.py` and `tools/paper_build.py`. H11
-> (`docs/drafts/`) is approved (25 Dec) but not registered: never run `tools/h11_reader.py` on real data, or set Apple's estimate
-> beside VXAPL, before it is. H5d's window is named (H5's log, 25 Dec): `tools/h5d_reader.py --read` once, after a cold re-read on a
-> later day; if H5's Result already holds its block, it has been read, so never run it again.
+> is registered (26 Dec) and unread: never run `tools/h11_reader.py`, or set Apple's estimate beside VXAPL, before its OSF link is in
+> the file; then `--apple` once, before Sat 30 Jan 2027, and `--new-days` once, from Wed 31 Mar to Fri 9 Apr. H5d was read on 26 Dec (its
+> block is in H5's file): there is no second reading.
