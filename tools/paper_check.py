@@ -40,6 +40,7 @@ VERDICTS = ("not supported", "not yet", "descriptive", "holds", "fails")
 H1, H3 = "hypotheses/2026-09-06-h1-vrp-long-sample.md", "hypotheses/2026-09-12-h3-free-data-model-free.md"
 H4 = "hypotheses/2026-09-13-h4-hedged-gains-across-the-surface.md"
 H5, H7 = "hypotheses/2026-09-19-h5-wing-quote-quality.md", "hypotheses/2026-10-08-h7-free-feed-cboe-replica.md"
+H11 = "hypotheses/2026-12-26-h11-free-feed-apple-and-new-days.md"
 TIMING, LAB = "hypotheses/2026-11-06-index-timing.md", "lab/REGISTRATION.md"
 # The passages a paragraph may name: the file, and the words the passage opens with (None: the whole file). A passage ends
 # where the next one of its kind begins; passage() has the rule.
@@ -65,6 +66,7 @@ SOURCES = {
     "h5e-companion": (H5, "**Companion readings, added 13 Nov 2026 beside the FINAL"),
     "h7": (H7, "**H7, reading over 9 Oct"),
     "h7-companion": (H7, "**Companion readings, added 13 Nov 2026"),
+    "h11a": (H11, "**H11a, read once, on Sat 26 Dec 2026**"),
     "timing": (TIMING, "## Result"),
     "h4-overlap": (H4, "- **2026-12-23 \u2014 a note from the whole-project review"),
     "h8-pilot": ("H8-DRAFT.md", "## Calibration readings (pilot, NOT a test"),

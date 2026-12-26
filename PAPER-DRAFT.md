@@ -35,16 +35,17 @@ reference, and where does the loss come from: the quotes themselves, or the choi
 volatility number?
 
 The free feed is Alpaca's indicative options data, which Alpaca describes as derived from OPRA but not OPRA's actual quotes.
-The references are Cboe's published volatility indices (VIX, VXN, RVX, OVX and GVZ), OPRA's best bid and offer, bought by
-the minute, and quotes from a Bloomberg terminal.
+The references are Cboe's published volatility indices (VIX, VXN, RVX, OVX and GVZ, and VXAPL for Apple), OPRA's best bid and
+offer, bought by the minute, and quotes from a Bloomberg terminal.
 
 <!-- answer: start -->
 
-<!-- held: h3-result -->
+<!-- held: h3-result, h11a -->
 **Free quotes are good enough for some volatility numbers and not for others, and the range of strikes decides more of that
 than the prices do.** First, with a wide range of strikes free data lands near the index on average. Cboe's formula on free
 quotes averaged 0.708 points from Cboe's five indices over 41 days, under the registered limit of 1.0. Crude oil is the
-exception, at 1.767.
+exception, at 1.767. On Apple, a name the recipe was not set on, it averaged 0.296 over the same days (H11a, a secondary-data
+analysis).
 
 <!-- held: timing -->
 Second, at the same minute gold costs almost nothing and oil does not. Over 16 days, Cboe's own rules on market quotes
@@ -144,25 +145,26 @@ The feed shows only the present, so a lost day cannot be recorded again. One was
 recorded after the close (28 September) and is left out of every comparison.
 
 **The references.** There are three, in increasing order of authority over the quotes: Cboe's published daily closes of VIX,
-VXN, RVX, GVZ and OVX; Bloomberg quotes for a few days in September 2026, from a university library's terminal; and OPRA's
+VXN, RVX, GVZ and OVX, and of VXAPL for Apple; Bloomberg quotes for a few days in September 2026, from a university library's terminal; and OPRA's
 consolidated best bid and offer, bought from Databento at one-minute resolution for the recorder's own minute, so that the same contracts can be
 compared at the same moment.
 
 Not every fund matches its index equally well. Cboe builds each index from particular options and particular expiries, and
 Table 1 sets those beside what the free feed records. Gold and oil compare like with like on the options but not on the
-expiries. The three equity funds nearly match on expiries but stand in for the index options Cboe uses.
+expiries. The three equity funds nearly match on expiries but stand in for the index options Cboe uses. Apple matches on both.
 
-**Table 1. Which Cboe index each fund is compared with.**
+**Table 1. Which Cboe index each underlying is compared with.**
 
 | Free feed records | Cboe's index | Same options? | Same expiries as this paper's recipe? |
 |---|---|---|---|
 | SPY, QQQ, IWM | VIX, VXN, RVX | No: options on the index (SPX, NDX, RUT), not on the fund | Nearly: end-of-week expiries either side of 30 days |
 | GLD, USO | GVZ, OVX | Yes | No: third-Friday monthly expiries only |
+| AAPL | VXAPL | Yes | Yes: end-of-week expiries either side of 30 days |
 
 *Cboe's VIX methodology (version 6.3) and its methodology for stock and fund indices (version 10.1), read 24 December 2026
 (Cboe Global Indices 2026).
 The rebuilds in section 5.4 were registered on the versions then in force (9.0, with version 5.0 of the mathematics
-document); no later change listed by Cboe alters how these five are calculated.*
+document); no later change listed by Cboe alters how the first five are calculated.*
 
 **Safeguards.** A recorder that runs unattended can fail silently, and twice in this project a check passed when it should not
 have. The recorders therefore refuse to write after the 16:00 close. Separate workflows raise an alarm on a missed day. A
@@ -245,7 +247,7 @@ Whatever differs is what the comparison measures.
 
 Table 3 lists every registered test that has been read or has a date to be read, failures included. Two registered parts, H2c and
 H5c, do not have the data their files ask for, so they have no reading and no row. The side studies' own predictions are in
-appendix B. [When H8 and H11 are read, one more column corrects the tests of the main question, H3, H5, H7, H8, H11b and H11c, for
+appendix B. [When H8, H11b and H11c are read, one more column corrects the tests of the main question, H3, H5, H7, H8, H11b and H11c, for
 being many (Holm's method).]
 
 **Table 3. Every registered test, as recorded.** Table A1 gives the dates on which each was fixed and read.
@@ -275,7 +277,7 @@ being many (Holm's method).]
 | H7c | The free rebuild of the oil index against OVX: no prediction was made | **Descriptive**: USO's free rebuild minus OVX averaged -0.244 over 24 days |
 | timing | How much of H5e's and H7's gaps is the index moving after the snapshot | **Descriptive**, 16 days: at the snapshot minute the full-market rebuild sat 0.021 from OVX and 0.010 from GVZ (free feed 0.369 and 0.037); the indices then moved 0.630 and 0.207 before the close |
 | H8 | Free and OPRA quotes give the same 30-day volatility on the same contracts at the same minute, within +/-0.10 points, fund by fund | **Not yet** read: window 7 Dec 2026 - 29 Jan 2027, read on or after 30 Jan 2027 |
-| H11a | H3a's recipe and limit on Apple, a name they were not set on, over H3's days (a secondary-data analysis) | **Not yet** read: once, after its OSF freeze and before 30 Jan 2027 |
+| H11a | H3a's recipe and limit on Apple, a name they were not set on, over H3's days (a secondary-data analysis) | **Holds**: mean absolute gap 0.296 from VXAPL's close over 41 days (bar under 1.0), one-sided p under 0.001 |
 | H11b | H3a again, on new days | **Not yet** read: window 1 Feb - 30 Mar 2027, read once from 31 Mar 2027 |
 | H11c | H11a again, on the same new days | **Not yet** read: read with H11b |
 <!-- results-table: end -->
@@ -388,8 +390,15 @@ The dashed line is the registered limit. *Index closes: Cboe Global Markets. Agg
 SPY over ten years (3.52 points). The two come from different samples, so this compares sizes and does not correct one with the
 other. Someone measuring that premium with free quotes and a fixed range of strikes would understate it by an amount worth knowing.
 
-[H11a was registered on 26 December 2026. When it is read: the same estimate for Apple. Cboe's Apple index (VXAPL) is built from the same options and the same
-end-of-week expiries that the free feed records, so it is the cleanest pair available. It has not been compared with the free data.]
+<!-- held: h11a, register; also 30, 95 -->
+**Does it work on a name it was not set on (H11a)?** The ±30% range was chosen on the same five funds that H3 then tested, so a pass
+could have been a fit. Apple played no part in that choice, and it is the cleanest pair available: Cboe builds its index on Apple
+(VXAPL) from the same options, and the same end-of-week expiries, that the free feed records. With nothing changed, the estimate for
+Apple averaged 0.296 points from that index over H3's 41 days, against the same limit of 1.0 (one-sided p under 0.001; 95% interval
+0.040 to 0.551). Each of the five funds sat further from its index. Three things limit what this shows. It is a secondary-data
+analysis: the test was registered on 26 December 2026, after the days had been recorded, though before the two had been compared. A
+pass was expected, and the registration says so. And it is one name on the same days as H3, so it does not answer the question about
+new days. H11b and H11c will, from 31 March 2027.
 
 ### 5.3 Empty bids
 
@@ -502,7 +511,7 @@ days with index values by the second are not a random sample: they are the last 
 Another order would give other sizes. It is exploratory and in-sample, and section 7 does not lean on it alone.
 
 **Like for like.** VIX, VXN and RVX are built from index options and the free feed records options on the funds, so H3's gaps on those
-three pairs include any difference between the two. Only GLD and USO share their options with their index (Table 1). The first recipe also
+three pairs include any difference between the two. Of H3's five funds only GLD and USO share their options with their index (Table 1); Apple, in H11a, shares both its options and its expiries. The first recipe also
 uses end-of-week expiries, a fixed range of strikes and time in whole days. A gap to Cboe's index therefore mixes method with data. Only
 the comparisons on the same contracts at the same minute isolate the data (section 5.1, the matched reading in section 5.4, and H8).
 
@@ -531,10 +540,11 @@ spreads are wider than the market's on liquid funds, so every trading cost in th
 Free options data does cost precision, but mostly not where one would look for it first. On the same contracts the free quotes give nearly
 the market's number. Which strikes are recorded, what is done with an empty bid, and when the comparison is made all matter more.
 
-<!-- held: decomposition, h3-result, timing; also 30 -->
+<!-- held: decomposition, h3-result, h11a, timing; also 30 -->
 **What a researcher with no budget can trust.** The quotes inside ±30% of the price: on the same contracts, changing to OPRA's moved the
 estimate by 0.04 points for oil and 0.02 for gold, as a mean absolute change [H8 tests this on all eight underlyings]. A 30-day volatility
-for SPY, QQQ, IWM or GLD built from strikes that wide, to about half a point on average (0.363 to 0.504 points over 41 days). And Cboe's
+for SPY, QQQ, IWM or GLD built from strikes that wide, to about half a point on average (0.363 to 0.504 points over 41 days), and for
+Apple 0.296, in a secondary-data analysis of the same days. And Cboe's
 recipe applied to gold, which at the same minute came within 0.037 points of the index.
 
 <!-- held: h3-result, timing -->
@@ -683,7 +693,7 @@ protocol abandons a hypothesis after three changes made after seeing output; H4 
 | H7 Cboe's rules on both feeds | 8 Oct | 9 Oct to 11 Nov | 13 Nov | 10 Oct, z5gfu |
 | Timing (a description, no limit) | 6 Nov | 21 Oct to 11 Nov | 13 Nov | 6 Nov, 4mcgf |
 | H8 Free against OPRA, eight funds | 4 Dec | 7 Dec to 29 Jan 2027 | on or after 30 Jan 2027 | 5 Dec, nzshu |
-| H11a Apple, H3's recipe (secondary data) | 26 Dec, on days already recorded | 14 Sep to 11 Nov | before 30 Jan 2027 | 26 Dec, j7u85 |
+| H11a Apple, H3's recipe (secondary data) | 26 Dec, on days already recorded | 14 Sep to 11 Nov | 26 Dec, after its OSF copy | 26 Dec, j7u85 |
 | H11b, H11c The five funds and Apple, new days | 26 Dec | 1 Feb to 30 Mar 2027 | from 31 Mar 2027 | 26 Dec, j7u85 |
 
 *OSF registrations are at osf.io, followed by the five characters shown. Dates are UTC. H4 (Bakshi and Kapadia 2003) was registered
@@ -771,7 +781,7 @@ rate once holding periods overlap (section 6). How to read it is still to be dec
 
 <!-- held: reproduction, h7-companion -->
 **A second computation.** Each registered result was computed again by programs that share no code with the first, written from the registered
-text. For H3, H5e and H7, 1302 of 1302 values agree. H5f's figures are identical, and so are all 21 of H5d's. A second reader for the Bloomberg files found a fault in the
+text. For H3, H5e and H7, 1302 of 1302 values agree. H5f's figures are identical, and so are all 21 of H5d's and all 8 of H11a's that do not rest on simulated draws. A second reader for the Bloomberg files found a fault in the
 first (an omitted cell dropped a contract): the corrected H5a and H5b figures are the ones in Table 4, and both verdicts stood. H1, H2 and H6
 were rebuilt on a second source of share prices, with every conclusion reproduced. The side study was rebuilt from the raw quotes, and 627 of
 its 628 trades are identical; the last is an exact tie between two strikes. The timing measurement has not been computed twice: its estimates
@@ -779,7 +789,7 @@ are the ones checked for H5e and H7, and the index values by the second were rea
 
 **To run it.** The code is in the public repository (github.com/gabrielmitton-cloud/volrec), in Python with one dependency. After
 `tools/seed_frozen_rate.py` fixes the interest rate, `modelfree.py --wide` prints the readings behind H3 and H5e from the public snapshots,
-and `tools/h5d_reader.py --read` prints H5d's.
+`tools/h5d_reader.py --read` prints H5d's, and `tools/h11_reader.py --apple` prints H11a's.
 H7, H5f and the timing measurement need the licensed quotes, which anyone can buy. `tools/paper_check.py` checks this paper's figures against
 the records.
 
@@ -832,6 +842,8 @@ comparisons without published measurements. [Repeat before submission.]
 *Kept for the author and the record; not part of the paper, and left out of the typeset copy.*
 
 **Draft 4, 25 December 2026** (Vega, on Gabriel's "do whatever u think is best i trust u, i want this paper to be soo good"). New: the abstract, sections 5.1 to 5.4 and 7, Tables 1, 2 and 4, the figures, the reference list, and appendices A, B and D. Sections 1 to 4 and 6 were rewritten for one author, in shorter sentences. Section 5b is now half a page, as the outline asks, and its full text is in appendix B. The table of strike ranges moved from section 4 to section 5.2. The dated notes that stood inside drafts 1 to 3 were moved here, word for word. Six things the old text said were wrong or unfinished, and are corrected: section 6 said that "the orderings the data allows, and their range, are reported" for the decomposition, and only one order was ever computed; the year of Osterrieder, Vetter and Röschli was marked "[year: confirm]" and is 2019; appendices A, B and D were named and did not exist; H3's interval, planned on 16 October, was missing; Table 3 gave H1b's verdict without the breakdown its own file says must go with it; and a blank date there read as if H5e and H5f were registered on 19 September, when it was the 23rd. Table 3 now says what each test claimed, and Table A1 has the dates.
+
+**Added to draft 4 on 26 December 2026** (Vega). The two readings of that day: H5d (Table 3, section 5.3, appendices A and C) and H11a (section 1, Tables 1 and 3, sections 5.2, 6 and 7, appendices A and C). H11 was frozen on the Open Science Framework before H11a was read. The abstract was not changed.
 
 **The status note of drafts 1 to 3.** **Status.** Draft of the sections that do not depend on the 12-19 Nov verdicts: 3 (Data), 4 (Validating the method) and 5b (the retail implementation audit). Written before H5e's final and H7's readings exist, like the outline (PAPER-OUTLINE.md), which fixes the question and structure. Every number below is copied from the project's dated records (README, hypothesis files, lab/REGISTRATION.md) and must be re-checked against them before submission. Sections 1, 2 and 6 were added 5 Nov 2026 (v2), also before the verdicts: an AI-assisted first draft (Vega) for Gabriel to rewrite in his own words, citing only sources PAPER-OUTLINE.md already documents; every statement that depends on a verdict is a bracketed placeholder, never a guess. Sections 5.1-5.4 and 7 are not drafted. *(11 Dec 2026, v3, beside the above: the verdicts are in for every test but H4 and H8. Section 1's answer and section 5's table are now drafted from the record, and `tools/paper_check.py` holds both to hypotheses/README.md. Sections 5.1-5.4 and 7 are still not drafted.)*
 

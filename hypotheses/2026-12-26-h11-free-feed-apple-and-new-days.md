@@ -4,8 +4,8 @@
 of the new days exist; the commit that adds this file is the proof. Approved by Gabriel in chat on Fri 25 Dec 2026 ("Approve
 both", to "Do you approve the Apple test's text and its exception?"); registered the next day, after the cold re-read, which
 made one description exact and changed no definition (adjustment log, 26 Dec).
-**Status:** registered - not yet read. H11a is read once, after the OSF freeze and before Sat 30 Jan 2027; H11b and H11c once,
-from Wed 31 Mar 2027 (item 8).
+**Status:** registered. H11a read once, Sat 26 Dec 2026, after the OSF freeze: holds (see Result). H11b and H11c not yet read:
+once, from Wed 31 Mar 2027 (item 8).
 **Independently timestamped:** OSF, "Secondary Data Preregistration", in the project https://osf.io/n8y3z, frozen by Gabriel
 before anything was read: https://osf.io/j7u85 (submitted 26 Dec 2026, 21:47 UTC, 16:47 in New York; public, no embargo).
 *Link added 26 Dec 2026, as this line provided; OSF holds this file as registered, sha256
@@ -198,4 +198,36 @@ reported with its own p or rule, and the paper's table lists them all.
 
 ## Result
 
-*(Not read. Filled in after each reading.)*
+**H11a, read once, on Sat 26 Dec 2026** (21:54 UTC, 16:54 in New York), after the OSF freeze and after the commit that added its
+address. The command was item 8's, `python tools/h11_reader.py --apple`, with the pinned reader (sha256
+`1b7a09e4b343eed147fb2455b887b58792c548d0c93838eeae4762e7217c5238`). H11a is a secondary-data analysis: its days were recorded
+before the test was registered. The block is the reader's whole output, word for word (sha256
+`3f12d43a77aeb7bbe1033b9c4a5cd2086e5fb754e00cdf64a4a8737a8180e8c8`).
+
+```
+  VXAPL: 4011 daily closes, 2011-01-07 to 2026-12-24
+First, the check: the five funds through this same path give H3's reading of record (0.708 over 205 readings on 41 days, -0.444, slope +0.0455).
+H11a is a secondary-data analysis: its days were recorded before the test was registered.
+H11a HOLDS: Apple on H3's days: mean absolute gap 0.296 points from VXAPL's close over 41 days; one-sided p 0.0000 that it is under 1.0 (holds when p is under 0.05)
+   beside it, descriptive: mean gap -0.129; 95% interval of the mean absolute gap 0.040 to 0.551 (Newey-West, lag 8, fixed-b; rho 0.48, n_eff 14.3)
+   not counted: 2026-09-16 no snapshot; 2026-09-28 recorded after the close
+   H3c's line, fitted on the five funds alone, gives 0.672 points at Apple's average index level (descriptive)
+Index closes: Cboe Global Markets. Aggregates only.
+```
+
+**Read plainly, beside the block (Vega, 26 Dec 2026; the block's own figures and this file's, and no new reading).**
+- H11a holds as it was registered: the recipe works on a name it was never set on, the meaning this file gave a pass in advance.
+  Used unchanged on Apple over the same 41 days, it averaged 0.296 points from Cboe's index on Apple, under the limit of 1.0.
+  The printed p of 0.0000 means that none of the test's 4,000 simulated draws was as low: p is under 0.001.
+- Apple's average gap is smaller than that of any of the five funds on those days (0.363 to 1.767, "Noise floor" above), and
+  under half of what H3c's line gives at Apple's index level. Both comparisons are descriptions; no test was run on either.
+- A pass was expected and said in advance. The days were already recorded, and Apple is the cleanest pair in the project: Cboe
+  builds its index from the same options, by the same expiry rule. One name says nothing about other shares.
+- The 41 days carry about as much information as 14 independent ones (n_eff 14.3). The interval, 0.040 to 0.551, allows for that,
+  and all of it is under the limit.
+- Whether it lasts on days nobody had seen is H11c's question, and H11b's for the five funds. Both are read from Wed 31 Mar 2027.
+- Computed a second time the same day by `docs/recheck-2026-12-26/h11a.py`, which takes its estimates from the project's second
+  implementation and shares no code with the reader: 8 of 8 exact figures reproduced. The two that rest on simulated draws agree
+  as well: the interval's ends within 0.002, and p 0.0001 from ten times the draws.
+
+*(H11b and H11c: not read. Filled in after their reading.)*

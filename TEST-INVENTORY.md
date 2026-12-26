@@ -29,7 +29,7 @@ question.
 | H7b | confirmatory | same | holds (13 Nov): 0.172, bar 0.30 | | |
 | H7c | descriptive | same | descriptive, as registered: -0.244 over 24 days | - | - |
 | H8 | confirmatory | hypotheses/2026-12-04-h8-free-feed-vs-opra-quotes.md | not yet (window 7 Dec 2026 - 29 Jan 2027, read once after it) | | |
-| H11a | secondary data | hypotheses/2026-12-26-h11-free-feed-apple-and-new-days.md | not yet (Apple on H3's days, 14 Sep - 11 Nov 2026; read once, after the OSF freeze and before 30 Jan 2027) | | - |
+| H11a | secondary data | hypotheses/2026-12-26-h11-free-feed-apple-and-new-days.md | holds (read once, 26 Dec 2026, after the OSF freeze): Apple 0.296 from VXAPL's close over H3's 41 days, bar 1.0, one-sided p under 0.001 | | - |
 | H11b | confirmatory | same | not yet (H3's five funds on new days, 1 Feb - 30 Mar 2027; read once from 31 Mar 2027) | | |
 | H11c | confirmatory | same | not yet (Apple on the same new days; read once from 31 Mar 2027) | | |
 | timing | descriptive (registered 6 Nov) | hypotheses/2026-11-06-index-timing.md | read once 13 Nov; describes H5e's and H7's gaps, no test | - | - |
@@ -55,10 +55,11 @@ sharing no code with the reader that produced it:
 |---|---|---|
 | H3, H5e, H7 | `tools/independent_replica.py` vs modelfree / h7_reader, same data | 661 of 661 values agree (largest gap 0.0009, one exact strike tie); over the complete windows, the workflow's companion step of 13 Nov 2026: 1302 of 1302 |
 | the page's results (13 Nov 2026) | the headline, the ledger's H3, H5, H7 and timing rows and the out-of-sample OPRA notes are generated from the hypothesis files by `tools/site_results.py`; the pressure test compares page and files on every push, and holds where the passages sit: their place in the page, the in-sample paragraph above the H7 note, the ledger function (pinned by its fingerprint), no verdict of theirs stated elsewhere, no style that hides them (159 known-answer cases) | the ledger had still read H3 "0.41 ... to 9 Oct" and H7 "Collecting"; generated since, so a recorded number and the page cannot part. Two Astra reviews (13 Nov) made sixteen findings, a test fixture copying a licensed per-day line among them and the rest ways a wrong, hidden or contradicted figure could still pass; all were fixed (HANDOFF 18, 13 Nov) |
-| licensed values by value (24 Dec 2026) | `tools/close_scan.py` compares every tracked file but `data/` and `hypotheses/` with the local, git-ignored closes, on the date's line and the next | 25 lines found (made-up inputs of four test programs, two drafts), their levels invented since; none on 24 Dec; run by the pressure test before every push |
+| licensed values by value (24 Dec 2026) | `tools/close_scan.py` compares every tracked file but `data/` and `hypotheses/` with the local, git-ignored closes, on the date's line and the next | 25 lines found (made-up inputs of four test programs, two drafts), their levels invented since; none on 24 Dec; run by the pressure test before every push. 26 Dec: two lines of invented levels tripped it by chance, once one more index's closes had been loaded here; moved to 220 and above |
 | H5f | exact fractions on the same OPRA files | every figure identical; H5f-a's median is exactly 1/2 (226 below, 34 on, 206 above) |
 | H5a, H5b | a second Bloomberg-export reader | **found a reader bug** (an omitted cell dropped the put; fixed 17 Oct). Corrected: H5a 0.33 over 179 (was 0.40 over 169), H5b 44 of 44 (was 36 of 36); both verdicts unchanged |
 | H5d (26 Dec 2026) | second implementation's estimates and a separate regression (`docs/recheck-2026-12-26/h5d.py`), same data | 21 of 21 recorded lines reproduced: the slope, its t and p, every count and each name |
+| H11a (26 Dec 2026) | second implementation's estimates, Cboe's files parsed again and a separate standard error (`docs/recheck-2026-12-26/h11a.py`), same data | 8 of 8 exact figures reproduced, the five-fund check among them; the two that rest on simulated draws agree: the interval's ends within 0.002, p 0.0001 from ten times the draws |
 | the same reader bug, everywhere else (11 Nov 2026) | every Bloomberg figure on the public page and in H3's and H5's after-data sections re-read with the fixed reader; `tools/site_bloomberg.py` now compares the page with the reader on every push | the page had kept 11 old figures (three table rows, the day count, the 21-month block) and one narrative sentence; corrected beside the originals. H5c's descriptive readings move inside its 25% on every matched day (22 Sep: 2.6%, not 30%); the day count's pooled figures move in the second decimal (542 contracts, +1.14, R-squared 0.870); the 21-month block is +0.96 on 109 contracts. No verdict and no conclusion changes |
 | H1, H2 | second implementation on a SECOND price source (Yahoo); the project's code on that same data matches it exactly | every count and conclusion reproduced; H2a's raw-variance form is vendor-sensitive (p 0.074 on Yahoo, 0.033 on Alpaca); H1c's 87.3% counts flat days as positive (strictly positive 87.1%) |
 | H6 | second implementation, second price source | same N in all 9 pairs; H6a fails 0 of 9, H6b holds (-0.084 vs -0.089) |
@@ -76,4 +77,5 @@ above are otherwise unchanged.
 *23 Dec 2026:* one confirmatory row added (H8, registered 4 Dec, not read yet): 25 registered tests with a
 prediction, 13 of them confirmatory.
 *26 Dec 2026:* three rows added (H11, registered that day, not read yet): 28 registered tests with a prediction, 15 of
-them confirmatory (H11b and H11c are the two new ones) and one a secondary-data analysis (H11a).
+them confirmatory (H11b and H11c are the two new ones) and one a secondary-data analysis (H11a). H11a was read later that day
+(holds); the counts are unchanged.

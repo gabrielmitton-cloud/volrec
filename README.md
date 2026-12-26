@@ -35,9 +35,11 @@ free feed's 30-day volatility the same as OPRA's on average, to within 0.10 poin
 7 December 2026 to 29 January 2027. It is read once, after the window closes, by a script frozen beforehand. There is no
 result before then.
 
-**H11**, registered 26 December 2026: does H3's result travel, with nothing changed? H11a asks it of Apple, a name the recipe
-was never set on, over H3's own days; those days were already recorded, so it is a secondary-data analysis. H11b and H11c ask
-it of the same five funds and of Apple on new days, 1 February to 30 March 2027. None has been read.
+**H11**, registered 26 December 2026 ([osf.io/j7u85](https://osf.io/j7u85)): does H3's result travel, with nothing changed? H11a
+asks it of Apple, a name the recipe was never set on, over H3's own days. It holds: 0.296 points from Cboe's index on Apple over
+41 days, against the same limit of 1.0. Those days were already recorded, so it is a secondary-data analysis. H11b and H11c ask
+it of the same five funds and of Apple on new days, 1 February to 30 March 2027, and have not been read.
+*Index closes: Cboe Global Markets.*
 
 ## Why the numbers can be checked
 
@@ -441,7 +443,8 @@ copy of Cboe's closes is refreshed. Index closes: Cboe Global Markets.
       Global Markets)
 - [x] H5d, found unread on 25 Dec, read once on 26 Dec: holds (0.642 points for each empty far bid, almost all of it USO's)
 - [ ] H8, the free feed's quotes against OPRA's on eight funds: registered 4 Dec, window to 29 Jan 2027, read once after it
-- [ ] H11, the recipe on Apple and on new days: registered 26 Dec; H11a read once before 30 Jan 2027, H11b and H11c once from
-      31 Mar 2027
+- [x] H11a, the recipe on Apple, registered and read once on 26 Dec (secondary data): holds (0.296 points over 41 days,
+      against 1.0)
+- [ ] H11b and H11c, the recipe on new days: window 1 Feb to 30 Mar 2027, read once from 31 Mar 2027
 - [ ] Realized-vs-implied analysis on the live panel
 - [ ] Write-up (February 2027)

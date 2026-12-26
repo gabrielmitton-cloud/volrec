@@ -11,9 +11,9 @@ session's job is to read results, answer a question, or do one bounded thing.
    registered Fri 4 Dec 2026 (`hypotheses/2026-12-04-h8-free-feed-vs-opra-quotes.md`; window Mon 7 Dec 2026 - Fri
    29 Jan 2027, read from Sat 30 Jan; history in `H8-DRAFT.md`); it is on OSF (https://osf.io/nzshu), as are H5e and H7
    (https://osf.io/z5gfu) and the descriptive timing measurement (https://osf.io/4mcgf, 6 Nov). H11 (Apple, and new days)
-   was registered Sat 26 Dec 2026 (`hypotheses/2026-12-26-h11-free-feed-apple-and-new-days.md`): H11a is read once, after its
-   OSF freeze and before Sat 30 Jan 2027; H11b and H11c run Mon 1 Feb - Tue 30 Mar 2027, read once from Wed 31 Mar. Until
-   each date `tools/h11_reader.py` is not run, in any mode. The faculty memo is `DESIGN-MEMO.md`; every
+   was registered Sat 26 Dec 2026 (`hypotheses/2026-12-26-h11-free-feed-apple-and-new-days.md`, https://osf.io/j7u85). H11a was
+   read once that day and holds (0.296 against 1.0); there is no second reading. H11b and H11c run Mon 1 Feb - Tue 30 Mar 2027,
+   read once from Wed 31 Mar: until then `tools/h11_reader.py` is not run, in any mode. The faculty memo is `DESIGN-MEMO.md`; every
    data source's terms are in README, "Data availability".
 2. **The live state** - never trust a document for it:
    `.../python3 tools/daily.py` -> did today land, 0 fail / n warn, the H3 reading,
