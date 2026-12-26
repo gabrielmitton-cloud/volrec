@@ -363,6 +363,7 @@ samples/long/              Sample A: ten years of Cboe indices (H1, H2, H6)
 tools/ovx_replicate.py     Cboe's own OVX/GVZ rules on OPRA quotes (exploratory)
 tools/h7_reader.py         H7's reading, on that replica
 tools/h8_quotes.py         H8's instrument (finished 2 Dec 2026; registered 4 Dec): the same contracts, free vs OPRA
+tools/h5d_reader.py        H5d's one reading: empty far bids and the inflation they cause (26 Dec 2026)
 tools/h11_reader.py        H11's reading: Apple, and new days (registered 26 Dec 2026)
 tools/alpaca_opra_probe.py does Alpaca's free plan serve OPRA? (answered no, 10 Oct)
 tools/record_verdict.py    writes due verdicts in fixed wording, unattended
@@ -438,6 +439,7 @@ copy of Cboe's closes is refreshed. Index closes: Cboe Global Markets.
       record holds (0.708 over 205 readings, against 1.0); the timing measurement read once, 13 Nov
       (`hypotheses/README.md` has every outcome; OPRA figures: Data provided by Databento; index closes: Cboe
       Global Markets)
+- [x] H5d, found unread on 25 Dec, read once on 26 Dec: holds (0.642 points for each empty far bid, almost all of it USO's)
 - [ ] H8, the free feed's quotes against OPRA's on eight funds: registered 4 Dec, window to 29 Jan 2027, read once after it
 - [ ] H11, the recipe on Apple and on new days: registered 26 Dec; H11a read once before 30 Jan 2027, H11b and H11c once from
       31 Mar 2027

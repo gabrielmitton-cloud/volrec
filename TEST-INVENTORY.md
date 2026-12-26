@@ -20,7 +20,7 @@ question.
 | H5a | confirmatory | hypotheses/2026-09-19-h5-wing-quote-quality.md | holds, weakly (23 Sep); registered after one wing day | | |
 | H5b | confirmatory | same | holds (23 Sep) | | |
 | H5c | descriptive | same | descriptive | - | - |
-| H5d | confirmatory | same | **not read yet**: ten underlying-days were there by 23 Sep, on too few dates; the dates followed and nobody went back (found 25 Dec 2026). Gabriel named the window's end that day, after the data: 11 Nov 2026; `tools/h5d_reader.py` reads it once, after a cold re-read | | |
+| H5d | confirmatory | same | holds (read once, 26 Dec 2026, **late**: found unread on 25 Dec, its window's end, 11 Nov, named that day, after the data): +0.642 points an empty bid over 170 underlying-days on 38 dates, one-sided p under 0.0001; none on the 75 without one; +0.020 an empty bid without USO | | |
 | H5e | confirmatory | same | FAILS: first verdict 8 Oct; FINAL 12 Nov, 0.91 against 0.5, closer on 26 of 35 days | | |
 | H5f-a | confirmatory | same | see file (sat exactly on its bar, 0.500) | | |
 | H5f-b | confirmatory | same | see file | | |
@@ -58,6 +58,7 @@ sharing no code with the reader that produced it:
 | licensed values by value (24 Dec 2026) | `tools/close_scan.py` compares every tracked file but `data/` and `hypotheses/` with the local, git-ignored closes, on the date's line and the next | 25 lines found (made-up inputs of four test programs, two drafts), their levels invented since; none on 24 Dec; run by the pressure test before every push |
 | H5f | exact fractions on the same OPRA files | every figure identical; H5f-a's median is exactly 1/2 (226 below, 34 on, 206 above) |
 | H5a, H5b | a second Bloomberg-export reader | **found a reader bug** (an omitted cell dropped the put; fixed 17 Oct). Corrected: H5a 0.33 over 179 (was 0.40 over 169), H5b 44 of 44 (was 36 of 36); both verdicts unchanged |
+| H5d (26 Dec 2026) | second implementation's estimates and a separate regression (`docs/recheck-2026-12-26/h5d.py`), same data | 21 of 21 recorded lines reproduced: the slope, its t and p, every count and each name |
 | the same reader bug, everywhere else (11 Nov 2026) | every Bloomberg figure on the public page and in H3's and H5's after-data sections re-read with the fixed reader; `tools/site_bloomberg.py` now compares the page with the reader on every push | the page had kept 11 old figures (three table rows, the day count, the 21-month block) and one narrative sentence; corrected beside the originals. H5c's descriptive readings move inside its 25% on every matched day (22 Sep: 2.6%, not 30%); the day count's pooled figures move in the second decimal (542 contracts, +1.14, R-squared 0.870); the 21-month block is +0.96 on 109 contracts. No verdict and no conclusion changes |
 | H1, H2 | second implementation on a SECOND price source (Yahoo); the project's code on that same data matches it exactly | every count and conclusion reproduced; H2a's raw-variance form is vendor-sensitive (p 0.074 on Yahoo, 0.033 on Alpaca); H1c's 87.3% counts flat days as positive (strictly positive 87.1%) |
 | H6 | second implementation, second price source | same N in all 9 pairs; H6a fails 0 of 9, H6b holds (-0.084 vs -0.089) |

@@ -3,7 +3,7 @@
 **Registered:** 2026-09-19, after ONE day of wing data (18 Sep, USO, one expiry) and
 before the series that tests it. What was already seen on that day is stated in full
 below, so nothing here can be mistaken for a prediction made blind.
-**Status:** registered. **H5a and H5b tested 23 Sep 2026** - H5b holds, H5a holds weakly (see Result). H5f read 25 Sep 2026 (see Result). H5e first verdict read 8 Oct 2026 (see Result). H5e FINAL reading read 12 Nov 2026 (see Result).
+**Status:** registered. **H5a and H5b tested 23 Sep 2026** - H5b holds, H5a holds weakly (see Result). H5f read 25 Sep 2026 (see Result). H5e first verdict read 8 Oct 2026 (see Result). H5e FINAL reading read 12 Nov 2026 (see Result). H5d read 26 Dec 2026, late: holds (see Result).
 **Independently timestamped:** OSF registration https://osf.io/z5gfu (H5e and H7, submitted 10 Oct 2026; secondary-data template; discloses what was seen first).
 **Sample:** `data/surface_wide.csv` from 18 Sep 2026 onward, and the matched Bloomberg
 OMON wing exports in `~/Documents/volrec-bloomberg`. Never `data/iv_history.csv`.
@@ -590,3 +590,30 @@ sat a median 0.04 to 0.12 of OPRA's spread apart on USO, by day (688 contract-da
 options trade a cent or two wide, so one cent is a whole spread. No contract there had a bid on one feed only.
 
 *Data provided by Databento (OPRA consolidated NBBO). Aggregates only.*
+
+**H5d, read once, on Sat 26 Dec 2026**, after a cold re-read that found nothing wrong: the reader line by line against the
+registered words and the log's six details of 25 Dec, with the code it calls. Its 48 tests passed, its slope, errors and
+p-values agreed with separate code on made-up data, and its sha256 is the one logged above. The block is its output, word for word.
+
+**H5d HOLDS.** Read by `tools/h5d_reader.py` over 18 Sep - 11 Nov 2026, its wording fixed in advance. A late reading: the window's end was named on 25 Dec 2026, after the data.
+
+- Inflation is the lift the wings give the registered estimator, which values an empty bid at half its ask, less their lift under Cboe's rule, which leaves empty bids out and stops after two in a row; in volatility points.
+- First half, **HOLDS**: each empty wing bid goes with +0.642 points of inflation (170 underlying-days on 38 dates, each date's average taken out; t 12.71, clustered on date; one-sided p under 0.0001, and it holds under 0.05).
+- Second half, **HOLDS**: 75 underlying-days had no empty wing bid. Their largest inflation was +0.000 points (it must be under 0.05); their smallest was -0.000.
+- Beside it, never judged: allowing for days that resemble their neighbours, t 6.62, one-sided p under 0.0001 (Newey-West, lag 8, fixed-b); without 18 Sep, +0.673 (p under 0.0001); within each name, +0.532 (p under 0.0001).
+- With one name left out: AAPL +0.647 (p under 0.0001); GLD +0.645 (p under 0.0001); IWM +0.645 (p under 0.0001); NVDA +0.649 (p under 0.0001); QQQ +0.644 (p under 0.0001); TSLA +0.680 (p under 0.0001); USO +0.020 (p 0.0018).
+- By name, averages: AAPL 37 days, 2.7 empty, +0.08; GLD 9 days, 0.1 empty, +0.00; IWM 1 days, 6.0 empty, +0.01; NVDA 38 days, 1.2 empty, +0.00; QQQ 9 days, 1.7 empty, +0.00; TSLA 38 days, 0.2 empty, +0.00; USO 38 days, 12.8 empty, +8.02.
+- The report's own `0-bid` column, which counts in-the-money contracts too, differs on 0 of 170 underlying-days. Left out: 2026-09-28 AAPL, GLD, NVDA, TSLA, USO (recorded after the close); 2026-10-30 QQQ (a leg has no wide rows); 2026-11-02 QQQ (a leg has no wide rows); 2026-11-03 QQQ (a leg has no wide rows).
+
+**Read plainly, beside the block (Vega, 26 Dec 2026; the block's own figures and no new reading).**
+- H5d holds as it was registered: on the same day, a name with more empty far bids has its estimate lifted more by the first
+  recipe. It is a statement about the recipe on the free feed's quotes. It compares nothing with an index or with OPRA.
+- Almost all of the size is USO's. Without USO an empty bid goes with 0.020 points, not 0.642. The direction holds without it;
+  the size does not carry over. So the count says where to look for the damage, not how large it will be, and the registered
+  phrase "predictable from a number the recorder already writes down" is supported for the first and not for the second.
+- The second half could hardly have failed. With no empty bid in the wings both recipes keep the same wing options, so the
+  two lifts could differ only through empty bids inside +/-30%.
+- It is a late reading of a pattern already half seen: USO's inflation was known to be large and TSLA's nil before the window's
+  end was named. It holds on these seven names in these eight weeks, not on options in general.
+- Computed a second time the same day by `docs/recheck-2026-12-26/h5d.py`, which takes its estimates from the project's second
+  implementation and shares no code with the reader: 21 of 21 recorded lines reproduced.

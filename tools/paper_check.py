@@ -60,6 +60,7 @@ SOURCES = {
     "h5ab": (H5, "- **Corrected reading, 17 October 2026"),
     "h5f": (H5, "**H5f, read 25 September 2026"),
     "h5f-band": (H5, "**The strikes inside ±30%, added 25 Dec 2026"),
+    "h5d": (H5, "**H5d HOLDS.**"),
     "h5e": (H5, "**H5e, FINAL reading"),
     "h5e-companion": (H5, "**Companion readings, added 13 Nov 2026 beside the FINAL"),
     "h7": (H7, "**H7, reading over 9 Oct"),

@@ -173,7 +173,8 @@ registered text alone, sharing no code with the first (appendix C).
 Every hypothesis was committed to the public repository, with its limit, before its test was run. For the forward-looking
 tests (H3, H5, H7, H8, H11b and H11c) that was also before their data existed, with one exception. H5 was registered after one
 day of far-strike data, and its OPRA part (H5f) after three of its five days had been recorded, though before any OPRA quote had
-been requested. The validation (H1) and two side studies (H2 and H6) ran on history that already existed. H11a uses days already
+been requested. One part of it (H5d) was also read late, over a window whose last day was chosen once the data were in (section
+5.3). The validation (H1) and two side studies (H2 and H6) ran on history that already existed. H11a uses days already
 recorded, so it is called a secondary-data analysis throughout. Four entries were also frozen on the Open Science Framework, which
 gives an independent time stamp: H5e and H7 on 10 October, during their windows, the timing measurement before its data were
 opened, and H8 before its window began (appendix A). [H11 is to be frozen there before any of it is read.]
@@ -242,10 +243,10 @@ Whatever differs is what the comparison measures.
 | The same, on the strikes both feeds carry | the quotes | price alone | 5.4 |
 | The index at the snapshot minute and at the close | the clock | the cost of waiting | 5.4 |
 
-Table 3 lists every registered test that has been read or has a date to be read, failures included. Three registered parts have no
-reading and so no row. H2c and H5c do not have the data their files ask for. H5d, that the damage from empty bids grows with their
-number, now has enough data and [is to be read before submission]. The side studies' own predictions are in appendix B. [When H8 and
-H11 are read, one more column corrects the tests of the main question, H3, H5, H7, H8, H11b and H11c, for being many (Holm's method).]
+Table 3 lists every registered test that has been read or has a date to be read, failures included. Two registered parts, H2c and
+H5c, do not have the data their files ask for, so they have no reading and no row. The side studies' own predictions are in
+appendix B. [When H8 and H11 are read, one more column corrects the tests of the main question, H3, H5, H7, H8, H11b and H11c, for
+being many (Holm's method).]
 
 **Table 3. Every registered test, as recorded.** Table A1 gives the dates on which each was fixed and read.
 
@@ -264,6 +265,7 @@ H11 are read, one more column corrects the tests of the main question, H3, H5, H
 | H4 | Hedged option gains are negative, vary by moneyness and relate to volume | **Not yet** read: strike 2 of 3 (calendar carry, dividends) |
 | H5a | Far from the money, the middle of a free quote sits within half a spread of Bloomberg's | **Holds**, weakly: pooled 0.40 of a spread (corrected 17 Oct: 0.33 over 179), but 0.67 where both feeds bid |
 | H5b | Where the free feed shows no bid, Bloomberg shows none either, at least four times in five | **Holds**: 36 of 36 missing bids shared (corrected 17 Oct: 44 of 44) |
+| H5d | The more far options without a bid, the more the first recipe's estimate is inflated; and by under 0.05 points where there are none | **Holds**, read late (26 Dec): +0.642 points for each empty bid over 170 readings on 38 days, and none on the 75 without one; almost all of the size is USO's (+0.020 without it) |
 | H5e | Skipping every empty bid brings oil's estimate within 0.5 points of OVX on average, and closer than the registered estimate on most days | **Fails** (final, 12 Nov): 0.91 against 0.5; closer than the registered estimate on 26 of 35 days |
 | H5f | H5a and H5b again, against OPRA; and empty bids inflate the estimate about as much on OPRA's quotes | **Holds**: H5f-a exactly on its 0.5 bar, H5f-b 64 of 64 |
 | H6a | Implied volatility predicts the next day's range better than a technical-levels rule (ATR 14) | **Fails**: ATR's error lower in 9 of 9; implied volatility overshoots the range's level 1.6-2.3x |
@@ -401,6 +403,14 @@ that habit alone added a median 12.43 points to USO's estimate on the free feed,
 The first wide reading, over three days, shows the same thing from the other side. When USO's strikes were extended from ±30% to ±60%,
 its estimate rose by 9.41 points with empty bids at half their ask, against the 1.4 to 3.2 that the shape of its option prices predicted. Under Cboe's
 rule for empty bids it rose by 1.00. TSLA, whose far options all had bids, rose by 1.65 either way, and AAPL, the control, by 0.05.
+
+<!-- held: h5d -->
+**The more empty bids, the more the habit adds, and almost all of it is oil's (H5d).** Over 170 readings on 38 days and seven names,
+it added 0.642 points for each far option without a bid. On the 75 readings with no empty far bid it added nothing, which could
+hardly have come out otherwise, because both rules then use the same far options. USO averaged 12.8 empty far bids a day, and the
+habit added 8.02 points to it. Leave USO out and each empty bid goes with 0.020 points. So the number of empty bids says where to
+look for the damage, not how large it will be. This test was read late. Its last day, 11 November, was chosen on 25 December, after
+the data were recorded.
 
 <!-- held: h5e, h5e-companion, timing; also 95 -->
 **The simple repair failed (H5e).** The obvious fix is to skip every option without a bid. The estimator is not new (Andersen,
@@ -666,6 +676,7 @@ protocol abandons a hypothesis after three changes made after seeing output; H4 
 | H3 Free data against five indices | 12 Sep | 14 Sep to 11 Nov | 13 Nov | No |
 | H4 Delta-hedged gains | 13 Sep | from 14 Sep | not read | No |
 | H5a, H5b Far quotes, Bloomberg | 19 Sep, after one day of far strikes | 18, 22 and 23 Sep | 23 Sep, corrected 17 Oct | No |
+| H5d More empty bids, more inflation | 19 Sep, after one day of far strikes | 18 Sep to 11 Nov, the end named on 25 Dec | 26 Dec, late | No |
 | H5e Skipping empty bids | 23 Sep | 23 Sep to 11 Nov | 8 Oct at its minimum, 12 Nov final | 10 Oct, z5gfu |
 | H5f Far quotes, OPRA | 23 Sep, before any OPRA request | 18 and 21–24 Sep | 25 Sep | No |
 | H6 Implied volatility and ranges | 8 Oct | existing history | 9 Oct | No |
@@ -676,7 +687,7 @@ protocol abandons a hypothesis after three changes made after seeing output; H4 
 | H11b, H11c The five funds and Apple, new days | 26 Dec | 1 Feb to 30 Mar 2027 | from 31 Mar 2027 | [to come] |
 
 *OSF registrations are at osf.io, followed by the five characters shown. Dates are UTC. H4 (Bakshi and Kapadia 2003) was registered
-before the strike surface had any rows. H5e's first reading, at its ten-day minimum, came two days before its OSF copy. H2c, H5c and H5d
+before the strike surface had any rows. H5e's first reading, at its ten-day minimum, came two days before its OSF copy. H2c and H5c
 have not been read (section 5).*
 
 ## Appendix B. Side studies
@@ -760,14 +771,15 @@ rate once holding periods overlap (section 6). How to read it is still to be dec
 
 <!-- held: reproduction, h7-companion -->
 **A second computation.** Each registered result was computed again by programs that share no code with the first, written from the registered
-text. For H3, H5e and H7, 1302 of 1302 values agree. H5f's figures are identical. A second reader for the Bloomberg files found a fault in the
+text. For H3, H5e and H7, 1302 of 1302 values agree. H5f's figures are identical, and so are all 21 of H5d's. A second reader for the Bloomberg files found a fault in the
 first (an omitted cell dropped a contract): the corrected H5a and H5b figures are the ones in Table 4, and both verdicts stood. H1, H2 and H6
 were rebuilt on a second source of share prices, with every conclusion reproduced. The side study was rebuilt from the raw quotes, and 627 of
 its 628 trades are identical; the last is an exact tie between two strikes. The timing measurement has not been computed twice: its estimates
 are the ones checked for H5e and H7, and the index values by the second were read once.
 
 **To run it.** The code is in the public repository (github.com/gabrielmitton-cloud/volrec), in Python with one dependency. After
-`tools/seed_frozen_rate.py` fixes the interest rate, `modelfree.py --wide` prints the readings behind H3 and H5e from the public snapshots.
+`tools/seed_frozen_rate.py` fixes the interest rate, `modelfree.py --wide` prints the readings behind H3 and H5e from the public snapshots,
+and `tools/h5d_reader.py --read` prints H5d's.
 H7, H5f and the timing measurement need the licensed quotes, which anyone can buy. `tools/paper_check.py` checks this paper's figures against
 the records.
 
