@@ -5818,8 +5818,17 @@ Global Markets. Aggregates only.*
   be listed; the six files under it answer 200 (status codes only, nothing read). An OSF answer cannot be edited once submitted, so
   "Data identifiers" now names a file that opens. The example is VIX's, so that no link leads to VXAPL's closes before H11a is read.
   The change is on this Mac only until the next push: paste from this Mac's copy.
-- *Needs Gabriel:* the OSF form, then its address to Vega, which goes into H11's "Independently timestamped" line; then H11a is read
-  once, before Sat 30 Jan. The rest of the entry above stands.
+- *The OSF form, filled in at his word* ("Fill it in", in answer to "Should I fill in the OSF form in your Chrome and stop before the
+  final submit?"). His Chrome was already signed in. The five files are in the project's folder `h11-registered-2026-12-26`, each
+  with this Mac's sha256 (read back through OSF's public API). The draft uses "Secondary Data Preregistration"; he ticked OSF's own
+  statement, that this is a research plan and not a paper, himself. OSF had filled in October's title and description: replaced first.
+  After a full reload from OSF, 25 of 25 written answers are the sheet's, character for character; "publicly available" is chosen
+  and the three documentation uploads are empty, as the sheet says. Licence MIT, 2026; subjects as on H8's; no tags. Vega stopped
+  at the Register button. The draft (only he can open it): https://osf.io/registries/drafts/6b303495ce7ee611050f25f8/review
+- *Found on the way:* H8's OSF registration (nzshu) carries CC0, OSF's default, where the October and November ones carry MIT, as
+  the repository does. So the sheet's "MIT, as before" was not true of H8's. Nothing was changed there: his call.
+- *Needs Gabriel:* read the draft through, press Register (public at once, no embargo), and confirm in OSF's e-mail. Then Vega puts the
+  address into H11's "Independently timestamped" line, and H11a is read once, before Sat 30 Jan. The rest of the entry above stands.
 
 ### Prompt for the next session
 
