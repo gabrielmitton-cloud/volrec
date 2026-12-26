@@ -583,8 +583,8 @@ check("H8's own 200,000 draws are the default for the reading and its run (H8-DR
 # 0.0; calls first, call 0.06 and 0.08, put 0.24 and 0.02.
 w7 = [(D7, {"Q": q5[:1], "S0s": 20.3, "S1s": 20.0, "MPs": 20.1, "MCs": 20.24}),
       (D8, {"Q": q5[1:], "S0s": 20.1, "S1s": 20.0, "MPs": 20.0, "MCs": 20.02})]
-dr = h8.descriptive_report({"SPY": [("2026-12-04", {"Q": [(9.0, 9.0, 9.0)], "S0s": 29.0, "S1s": 20.0, "MPs": 25.0,
-                                                    "MCs": 21.0})] + w7})
+dr = h8.descriptive_report({"SPY": [("2026-12-04", {"Q": [(9.0, 9.0, 9.0)], "S0s": 229.0, "S1s": 220.0, "MPs": 225.0,
+                                                    "MCs": 221.0})] + w7})      # no index sits at 220 (26 Dec 2026)
 drl = dr.splitlines()
 check("items 5 and 7 over the window: per fund, in order, a heading and the two lines, each on its own sample",
       [ln for ln in drl if not ln.startswith("        ")] == [f"  {f}:" for f in h8.FUNDS] and len(drl) == 24)
