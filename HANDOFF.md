@@ -1881,10 +1881,11 @@ useful: SPY's 221 strikes span -61% to +32% of forward, TSLA's 50 span ±34%, an
 every decision. This section is the only one guaranteed current. Read it, run
 `tools/daily.py`, and open section 17 only when a task needs the why.
 
-### System status, checked 26 Dec 2026 (UTC; recorded to 24 Dec, the half day by the guard; H8's window open; H11 registered and H5d read, on GitHub since 26 Dec 21:31 UTC; the 24 to 26 Dec entries have the detail)
+### System status, checked 26 Dec 2026 (UTC; recorded to 24 Dec, the half day by the guard; H8's window open; H11 registered and H5d read, on GitHub since 26 Dec 21:31 UTC; H11 on OSF and H11a read, holds, at 21:54 UTC, on this Mac; the 24 to 26 Dec entries have the detail)
 
 | check | result |
 |---|---|
+| diagnostic, 26 Dec (evening) | H11a's reading and its record, three commits on this Mac, not pushed: pressure test 0 fail, **4 warn** (the four of the row below), the lab check set aside; 25 unit suites pass, and the local one; lint 0 defects; the paper check VERIFIED; the second computation 8 of 8; the close scan 0 lines in 183 files; all 527 mutants dry-applied (one plants a file git ignores, looked at by hand) |
 | diagnostic, 26 Dec | H11's registration and H5d's reading, pushed `b8626bd..93367a4` at 16:31 New York at his word, lint and the page build green: pressure test 0 fail, **4 warn** (one-sided quotes on FXE; the newest ex-dates of IWM and NVDA; the GitHub-cron margin; and, new and true, the page's ledger has no row for H11), the lab check set aside; 25 unit suites pass; all 527 mutants dry-applied. Since the 25 Dec push (`ef01af8..b8626bd`, 13:02 New York) every public run and both private ones are green (read 17:30 UTC) |
 | diagnostic, 25 Dec (night) | The paper's draft 4 and H11's draft (the third 25 Dec entry), local, not pushed: `827c056` audited **509 of 509**; pressure test 0 fail, 3 warn (one-sided quotes on FXE, NVDA's newest ex-date, the GitHub-cron margin), the lab check set aside; 24 unit suites pass |
 | data note, 14 Dec (found 25 Dec) | **53 of that day's 109 at-the-money rows hold quotes about 20 minutes old**: the free feed was down from about 14:12 to 14:30 New York. The surface file (H4, H7, H8) is normal that day; no registered reading uses the at-the-money file. Rows left as recorded; no check warned (the second 25 Dec entry); one does since 25 Dec, on the next such day (the third) |
@@ -1921,7 +1922,7 @@ every decision. This section is the only one guaranteed current. Read it, run
 | cloud routines, 18 Nov | the print reminder `trig_01DaJqzzcv3rQGv979YWr8J8` (Thu 19 Nov 16:30 UTC = 08:30 Pacific), read-only, the connectors the server attached cleared on creation (read back: none) |
 | cloud routines, 13 Nov | read in the tool's 20-item view: none with a connector. The 16 Nov reminder (`trig_01WeRHdAkoi1zrk7XcBMUfWT`, Mon 16 Nov 17:00 UTC = 9:00 Pacific) reworded 13 Nov to the print order: "order the SCCUR poster print today: FedEx Office, 48 x 36 in, plain paper, the PDF Vega sent 13 Nov; pick up Tue or Wed. Send Marc the reply and the PDF", connectors cleared. Enabled ahead: 16, 19, 20 Nov and 20 Nov evening; 22, 23 and 24 Nov; 4 Dec; 4 Jan; 11 Jan |
 | cloud routines, 12 Nov | 11 enabled in the tool's 20-item view and none of the 20 with a connector; read by id, the 13 Nov verdict check (enabled, no connector). Out of the tool's reach, as on 6 Nov: the Monday auditor and the Wednesday watchdog. One-off reminders ahead: 13 Nov verdict check (its push ends "Open Claude and say: H7 is in" since 12 Nov); 16 Nov (has the final poster gone to Marc) and 19 Nov (pitch, parking, badge); 20 Nov (printed poster in hand, post-verdict steps done); 20 Nov evening (SCCUR tomorrow); 22 Nov (nightly-run edit and the `requests` pin), 23 and 24 Nov; 4 Dec; 4 Jan; 11 Jan; the 13, 16, 20 and 22 Nov texts reworded on 12 Nov after the H7 discussion. Disabled: the 12 Nov top-up reminder (done before it fired), the 13 Nov poster-questions reminder (answered 11 Nov), the 7 Nov backup one and the 30 Oct mentor one |
-| OSF | both registrations public, read from OSF's API on 12 Nov: https://osf.io/z5gfu (H5e and H7, registered 10 Oct) and https://osf.io/4mcgf (the timing measurement, 6 Nov); neither withdrawn nor pending. The site links both |
+| OSF | four registrations public, listed by OSF's API on 26 Dec: https://osf.io/z5gfu (H5e and H7, 10 Oct), https://osf.io/4mcgf (the timing measurement, 6 Nov), https://osf.io/nzshu (H8, 5 Dec 03:45 UTC) and https://osf.io/j7u85 (H11, 26 Dec 21:47 UTC; not pending, not withdrawn). The site links the first three |
 | pre-push hook | installed (`core.hooksPath tools/hooks`, checked 13 Nov); every push runs the pressure test |
 | iMessage (launchd `com.volrec.daily`) | **retired 23 Oct**; still unloaded (12 Nov: no volrec job in `launchctl list`); plist kept at ~/Documents/volrec-retired/ |
 
@@ -1957,7 +1958,7 @@ every decision. This section is the only one guaranteed current. Read it, run
 | H6 | **tested 9 Oct: H6a FAILS, H6b HOLDS** | ATR(14) beats implied vol on the next day's range in 9 of 9 pairs (IV overshoots the level 1.6-2.3x: close-to-close risk plus the premium); IV's disadvantage shrinks after spikes (Welch t -7.95; with Newey-West errors t -3.80 at lag 21, -3.12 at lag 63 - still holds); exploratory: with the level removed IV's timing error is smaller in 8 of 9 |
 | H7 | **read 13 Nov: H7a FAILS, H7b HOLDS** | free vs OPRA replica: USO 0.316, GLD 0.034 (bar 0.25); GLD vs GVZ 0.172 (bar 0.30); USO vs OVX -0.244, descriptive. Companion (added 17 Oct, before any reading; descriptive, recorded 13 Nov beside the verdict): on the strikes both feeds carry, 0.132 (USO) and 0.061 (GLD); Cboe's walk ran past the free file's +/-60% edge on 24 of 24 days; restricted to the strikes both feeds carry, oil's gap falls from 0.316 to 0.132 |
 | H8 | registered 4 Dec (OSF https://osf.io/nzshu), not yet read | free vs OPRA quotes on the same contracts at the snapshot minute, eight funds, within +/-0.10 points; window 7 Dec 2026 - 29 Jan 2027, read on or after Sat 30 Jan 2027 by `tools/h8_quotes.py --window`; `tools/record_verdict.py` replaces this row |
-| H11 | registered 26 Dec, on this Mac; OSF and all three readings to come | H3's recipe and 1.0-point limit on Apple over H3's days (H11a, secondary data, read once after OSF and before Sat 30 Jan 2027); on the five funds (H11b) and Apple (H11c) from 1 Feb to 30 Mar 2027, read once, 31 Mar to 9 Apr 2027. `tools/h11_reader.py` is not run in any mode before then |
+| H11 | registered 26 Dec (OSF https://osf.io/j7u85); **H11a read once, 26 Dec: holds**; H11b and H11c to come | H3's recipe and 1.0-point limit, unchanged. H11a, a secondary-data analysis: Apple over H3's days, mean abs gap **0.296 over 41 days** (one-sided p under 0.001; mean gap -0.129; 95% interval 0.040 to 0.551). H11b on the five funds and H11c on Apple, 1 Feb to 30 Mar 2027, read once, 31 Mar to 9 Apr 2027. `tools/h11_reader.py` is not run in any mode before then |
 | timing | **read once 13 Nov; descriptive, no bar** | 16 days, 21 Oct - 11 Nov. At the snapshot minute the OPRA replica sat a mean absolute 0.021 from OVX and 0.010 from GVZ (free feed: 0.369 and 0.037); the indices then moved a mean absolute 0.630 (OVX) and 0.207 (GVZ) before the close. H5e's skip-only estimate was already 1.117 from OVX at its minute (OVX then moved a mean absolute 0.634). It describes the verdicts' gaps and changes neither |
 
 *Bloomberg figures: Source: Bloomberg Finance L.P. OPRA and intraday index figures: Data provided by Databento. Index closes: Cboe Global Markets. Aggregates only.*
@@ -5830,6 +5831,42 @@ Global Markets. Aggregates only.*
 - *Needs Gabriel:* read the draft through, press Register (public at once, no embargo), and confirm in OSF's e-mail. Then Vega puts the
   address into H11's "Independently timestamped" line, and H11a is read once, before Sat 30 Jan. The rest of the entry above stands.
 
+**Sat 26 Dec 2026 (evening, New York) - H11 is frozen on OSF, and H11a was read once: it holds, Apple 0.296 points from its index**
+
+- *His word (chat, about 13:50 Pacific):* "I've registered it".
+- *OSF, read back through its public API and file server at 21:52 UTC, before anything was run:* https://osf.io/j7u85, "Secondary Data
+  Preregistration", submitted 21:47 UTC (16:47 New York), public, no embargo, not pending, MIT. The title, the description and the 24
+  other answers are the sheet's, word for word; the three uploads are empty; the five frozen files are this Mac's, by sha256. The
+  address went into H11's line and was committed; then the reader ran.
+- *H11a, read once at 21:54 UTC* (`tools/h11_reader.py --apple`, the pinned file). First it gave H3's reading of record back to the
+  digit (0.708 over 205 readings on 41 days, -0.444, +0.0455). Then **H11a HOLDS**: Apple's free-feed estimate sat a mean absolute
+  **0.296** points from VXAPL's close over 41 days, against 1.0 (p printed as 0.0000: none of 4,000 simulated draws, so under 0.001).
+  Beside it: mean gap -0.129; 95% interval 0.040 to 0.551 (lag 8, rho 0.48, n_eff 14.3); H3c's line gives 0.672 at Apple's level.
+  Not counted: 16 Sep (no snapshot) and 28 Sep (after the close). The whole output is in H11's file. There is no second reading.
+- *What it says, and what it does not:* the recipe works on a name it was never set on. It is a secondary-data analysis on H3's own
+  days, of one name, the cleanest pair in the project, and a pass was expected in advance. New days are H11b's and H11c's question.
+- *Computed twice.* `docs/recheck-2026-12-26/h11a.py` (the second implementation's estimates, Cboe's files parsed again, another road
+  to the standard error, another seed) gives 8 of 8 exact figures. Its first run asked for p to the last digit too and read 7 of 8:
+  p is simulated, and 4,000 draws cannot show the 0.0001 that 40,000 do. It now compares p within 0.001 and the interval's ends within
+  0.015 (they are 0.002 apart). Then 18 of the block's figures were changed, one at a time, in a copy: 18 of 18 caught by name.
+- *Found on the way: a false alarm, and its cause.* The reading loaded one more index's closes on this Mac, and the close scan then
+  failed on two old lines of invented levels (a plan's snippet, a decoy row of `tools/test_h8.py`): a chance match, no real close.
+  The scan was left alone; every level on those lines is now 220 or above, where no index sits. The decoy still works: with
+  the window filter broken in a scratch copy, its check fails. That scan does not run on GitHub, so H8's verdict was never at risk.
+- *iCloud again:* it had moved 1,016 of git's own 2,588 files off this Mac, so a scratch clone stalled for some minutes. All were
+  brought back (reading them in parallel does it); `.git/index` was intact. 21 GiB free.
+- *Recorded in:* H11's file, `hypotheses/README.md`, TEST-INVENTORY, README, SESSION-START, and the paper (the answer in section 1,
+  Tables 1, 3 and A1, sections 3, 5.2, 6 and 7, appendix C), whose check now knows the passage; rebuilt, 21 pages, looked at.
+- *Decided (Vega, under Gabriel's go-ahead; his to veto):* the abstract is unchanged (it is at 150 words, and a line on Apple would
+  have to call it a secondary-data analysis). README's results table has no row for H11a: its sentence "Each limit was written down
+  before the data that tests it" is not true of a secondary-data analysis. It stands in the text below the table.
+- *Not done:* the website (the pressure test's warning that its ledger has no row for H11 stands: his call, preview first); an Astra
+  review of the reader (his "skip astra review", 23 Dec); a full audit (his rule of 25 Dec: no writer, recorder, estimator or reader
+  changed). *Not pushed.*
+- *Needs Gabriel:* "push". Then the two reminders of Wed 20 Jan stay silent by themselves. Nothing of H11's needs him before Wed 31 Mar.
+
+*Index closes: Cboe Global Markets. Aggregates only.*
+
 ### Prompt for the next session
 
 > Read `CLAUDE.md`, then `SESSION-START.md`, then HANDOFF section 18 - section 17 is history. Run
@@ -5866,6 +5903,6 @@ Global Markets. Aggregates only.*
 > pressure test fails on any new step before a recorder or any new setting in its workflow or job: such a
 > change is a recorder change (his yes), made with the check, after a day's run has landed.
 > The paper is `PAPER-DRAFT.md`, draft 4 (25 Dec): edit it there, then run `tools/paper_check.py` and `tools/paper_build.py`. H11
-> is registered (26 Dec) and unread: never run `tools/h11_reader.py`, or set Apple's estimate beside VXAPL, before its OSF link is in
-> the file; then `--apple` once, before Sat 30 Jan 2027, and `--new-days` once, from Wed 31 Mar to Fri 9 Apr. H5d was read on 26 Dec (its
-> block is in H5's file): there is no second reading.
+> is registered and on OSF. H11a was read on 26 Dec (holds, 0.296 against 1.0; its block is in H11's file) and H5d the same day (its
+> block is in H5's file): neither has a second reading. Never run `tools/h11_reader.py`, in any mode, before Wed 31 Mar 2027; then
+> `--new-days` once, by Fri 9 Apr.
