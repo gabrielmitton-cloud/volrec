@@ -1881,11 +1881,11 @@ useful: SPY's 221 strikes span -61% to +32% of forward, TSLA's 50 span ±34%, an
 every decision. This section is the only one guaranteed current. Read it, run
 `tools/daily.py`, and open section 17 only when a task needs the why.
 
-### System status, checked 26 Dec 2026 (UTC; recorded to 24 Dec, the half day by the guard; H8's window open; H11 registered and H5d read on this Mac, not pushed; the 24 to 26 Dec entries have the detail)
+### System status, checked 26 Dec 2026 (UTC; recorded to 24 Dec, the half day by the guard; H8's window open; H11 registered and H5d read, on GitHub since 26 Dec 21:31 UTC; the 24 to 26 Dec entries have the detail)
 
 | check | result |
 |---|---|
-| diagnostic, 26 Dec | H11's registration and H5d's reading, local, not pushed: pressure test 0 fail, **4 warn** (one-sided quotes on FXE; the newest ex-dates of IWM and NVDA; the GitHub-cron margin; and, new and true, the page's ledger has no row for H11), the lab check set aside; 25 unit suites pass; all 527 mutants dry-applied. Since the 25 Dec push (`ef01af8..b8626bd`, 13:02 New York) every public run and both private ones are green (read 17:30 UTC) |
+| diagnostic, 26 Dec | H11's registration and H5d's reading, pushed `b8626bd..93367a4` at 16:31 New York at his word, lint and the page build green: pressure test 0 fail, **4 warn** (one-sided quotes on FXE; the newest ex-dates of IWM and NVDA; the GitHub-cron margin; and, new and true, the page's ledger has no row for H11), the lab check set aside; 25 unit suites pass; all 527 mutants dry-applied. Since the 25 Dec push (`ef01af8..b8626bd`, 13:02 New York) every public run and both private ones are green (read 17:30 UTC) |
 | diagnostic, 25 Dec (night) | The paper's draft 4 and H11's draft (the third 25 Dec entry), local, not pushed: `827c056` audited **509 of 509**; pressure test 0 fail, 3 warn (one-sided quotes on FXE, NVDA's newest ex-date, the GitHub-cron margin), the lab check set aside; 24 unit suites pass |
 | data note, 14 Dec (found 25 Dec) | **53 of that day's 109 at-the-money rows hold quotes about 20 minutes old**: the free feed was down from about 14:12 to 14:30 New York. The surface file (H4, H7, H8) is normal that day; no registered reading uses the at-the-money file. Rows left as recorded; no check warned (the second 25 Dec entry); one does since 25 Dec, on the next such day (the third) |
 | diagnostic, 25 Dec | The review pushed `a235db6..1a28927` at 22:31 New York on 24 Dec after **484 of 484**. Lint, the site build and a guard run started by hand green on the new code. `daily.py` **ALL CLEAR** after it (the lab data set aside): 77 ATM days, 72 surface days, 8 symbols. Pressure test 0 fail, 3 warn (one-sided quotes, NVDA's ex-date, the GitHub-cron backup) |
@@ -5803,6 +5803,23 @@ Global Markets. Aggregates only.*
 - *Needs Gabriel, in this order:* "push"; the OSF form from `OSF-REGISTRATION-H11.md` (about 15 minutes); then H11a is read once,
   before Sat 30 Jan. Both GitHub tokens by Fri 22 Jan. When he likes: a row for H11, and one line for H5d, on the site (preview first);
   the newest ex-dividend dates of IWM and NVDA.
+
+**Sat 26 Dec 2026 (later, New York) - pushed at his word: H11's registration and H5d's reading are public**
+
+- *His words (chat, about 13:30 Pacific):* "Push it", then "then register the Apple test and read H5d". Both had been done that
+  morning (the entry above), so neither was run again: H5d has no second reading.
+- *The push:* three commits, `b8626bd..93367a4`, at 21:31:58 UTC (16:31 New York, a Saturday, no run in progress). Nothing had
+  arrived, so no rebase: the IDs on GitHub are `d0e0144` (H11 registered), `4f9df44` (H5d read) and `93367a4`. The hook read 0 fail,
+  4 warn, its lab check off by default. No full audit (his rule of 25 Dec).
+- *Checked after it:* GitHub's lint and page build green on `93367a4`; H11's file, H5's file, the OSF sheet and H11's reader are on
+  GitHub byte for byte as here (H11's sha256 `11fd453a57c7185f...`); the site's three pages answer, and no page file was in the push.
+  The reminder of 13 Jan will now stay silent (its two commands run on GitHub's copy); the one of 20 Jan still speaks until H11a is read.
+- *One address in the OSF sheet made exact (Vega; his to veto):* Cboe's folder address answers 403 by itself, because a folder cannot
+  be listed; the six files under it answer 200 (status codes only, nothing read). An OSF answer cannot be edited once submitted, so
+  "Data identifiers" now names a file that opens. The example is VIX's, so that no link leads to VXAPL's closes before H11a is read.
+  The change is on this Mac only until the next push: paste from this Mac's copy.
+- *Needs Gabriel:* the OSF form, then its address to Vega, which goes into H11's "Independently timestamped" line; then H11a is read
+  once, before Sat 30 Jan. The rest of the entry above stands.
 
 ### Prompt for the next session
 

@@ -73,7 +73,7 @@ The free-feed recordings are in the public repository, published with Alpaca's a
 
 ## Data identifiers
 ```text
-https://github.com/gabrielmitton-cloud/volrec (data/surface.csv); https://cdn.cboe.com/api/global/us_indices/daily_prices (VXAPL, VIX, VXN, RVX, GVZ, OVX); FRED series DGS1MO.
+https://github.com/gabrielmitton-cloud/volrec (data/surface.csv); https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv, and the files named the same way for VXAPL, VXN, RVX, GVZ and OVX; FRED series DGS1MO.
 ```
 
 ## Access date
