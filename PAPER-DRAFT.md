@@ -175,9 +175,9 @@ tests (H3, H5, H7, H8, H11b and H11c) that was also before their data existed, w
 day of far-strike data, and its OPRA part (H5f) after three of its five days had been recorded, though before any OPRA quote had
 been requested. One part of it (H5d) was also read late, over a window whose last day was chosen once the data were in (section
 5.3). The validation (H1) and two side studies (H2 and H6) ran on history that already existed. H11a uses days already
-recorded, so it is called a secondary-data analysis throughout. Four entries were also frozen on the Open Science Framework, which
+recorded, so it is called a secondary-data analysis throughout. Five entries were also frozen on the Open Science Framework, which
 gives an independent time stamp: H5e and H7 on 10 October, during their windows, the timing measurement before its data were
-opened, and H8 before its window began (appendix A). [H11 is to be frozen there before any of it is read.]
+opened, H8 before its window began, and H11 on 26 December, before any of it was read (appendix A).
 
 **Licensing.** Recorded free-feed data is published with Alpaca's agreement for personal, non-commercial use. Cboe's closes
 are read from its public files with its permission, granted 4 November 2026, and not republished. OPRA and Bloomberg data are
@@ -683,8 +683,8 @@ protocol abandons a hypothesis after three changes made after seeing output; H4 
 | H7 Cboe's rules on both feeds | 8 Oct | 9 Oct to 11 Nov | 13 Nov | 10 Oct, z5gfu |
 | Timing (a description, no limit) | 6 Nov | 21 Oct to 11 Nov | 13 Nov | 6 Nov, 4mcgf |
 | H8 Free against OPRA, eight funds | 4 Dec | 7 Dec to 29 Jan 2027 | on or after 30 Jan 2027 | 5 Dec, nzshu |
-| H11a Apple, H3's recipe (secondary data) | 26 Dec, on days already recorded | 14 Sep to 11 Nov | before 30 Jan 2027 | [to come] |
-| H11b, H11c The five funds and Apple, new days | 26 Dec | 1 Feb to 30 Mar 2027 | from 31 Mar 2027 | [to come] |
+| H11a Apple, H3's recipe (secondary data) | 26 Dec, on days already recorded | 14 Sep to 11 Nov | before 30 Jan 2027 | 26 Dec, j7u85 |
+| H11b, H11c The five funds and Apple, new days | 26 Dec | 1 Feb to 30 Mar 2027 | from 31 Mar 2027 | 26 Dec, j7u85 |
 
 *OSF registrations are at osf.io, followed by the five characters shown. Dates are UTC. H4 (Bakshi and Kapadia 2003) was registered
 before the strike surface had any rows. H5e's first reading, at its ten-day minimum, came two days before its OSF copy. H2c and H5c

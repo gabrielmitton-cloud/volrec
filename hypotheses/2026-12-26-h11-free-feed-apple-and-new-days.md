@@ -6,8 +6,10 @@ both", to "Do you approve the Apple test's text and its exception?"); registered
 made one description exact and changed no definition (adjustment log, 26 Dec).
 **Status:** registered - not yet read. H11a is read once, after the OSF freeze and before Sat 30 Jan 2027; H11b and H11c once,
 from Wed 31 Mar 2027 (item 8).
-**Independently timestamped:** not yet. Gabriel freezes this file on OSF, with the secondary-data template, before anything is
-read; the link is added to this line and nothing else changes with it.
+**Independently timestamped:** OSF, "Secondary Data Preregistration", in the project https://osf.io/n8y3z, frozen by Gabriel
+before anything was read: https://osf.io/j7u85 (submitted 26 Dec 2026, 21:47 UTC, 16:47 in New York; public, no embargo).
+*Link added 26 Dec 2026, as this line provided; OSF holds this file as registered, sha256
+11fd453a57c7185f073edf6b02fd043e127f433dff5d813f5dcfe4caea5728c4.*
 **Sample:** B (own panel). H11a: Mon 14 Sep to Wed 11 Nov 2026, H3's own 41 counted days, already recorded. H11b and H11c:
 Mon 1 Feb to Tue 30 Mar 2027, 40 trading days, not yet recorded.
 **What it costs:** nothing. Cboe's closes are free public files, and no paid data is used.

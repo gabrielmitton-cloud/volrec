@@ -1,5 +1,11 @@
 # OSF registration of H11 (the Apple test): what to paste
 
+**DONE 26 Dec 2026: registered at https://osf.io/j7u85** (21:47 UTC, 16:47 in New York; Secondary Data Preregistration; MIT
+licence; no embargo; accepted and public by 21:52 UTC). At his word ("Fill it in") Vega filled the form in his Chrome from this
+sheet and stopped at the Register button. Gabriel confirmed OSF's own statement, that this is a research plan, and pressed
+Register himself. Every answer on OSF is this sheet's, word for word, and the five files OSF froze match the repository byte for
+byte (sha256 checked). The OSF page, not this file, is the record of what was submitted.
+
 **What this freezes:** H11 exactly as the repository registered it on 2026-12-26 (`hypotheses/2026-12-26-h11-free-feed-apple-and-new-days.md`), with a date nobody here can set.
 Do it after the push and before H11a is read (that is before Sat 30 Jan 2027). About 15 minutes.
 
