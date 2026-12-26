@@ -8,6 +8,7 @@ comes from `describe.holm()` over the confirmatory rows. **No bar, window or ver
 
 Roles: **confirmatory** = forward-looking, registered before its data existed (the paper's question);
 **validation** = the method checked on a known result; **side** = registered, answers a side question;
+**secondary data** = registered before its effect was estimated, on days already recorded (PROTOCOL.md, step 5);
 **descriptive** = no prediction registered; **exploratory** = lab/, its own registration, outside the paper's
 question.
 
@@ -28,6 +29,9 @@ question.
 | H7b | confirmatory | same | holds (13 Nov): 0.172, bar 0.30 | | |
 | H7c | descriptive | same | descriptive, as registered: -0.244 over 24 days | - | - |
 | H8 | confirmatory | hypotheses/2026-12-04-h8-free-feed-vs-opra-quotes.md | not yet (window 7 Dec 2026 - 29 Jan 2027, read once after it) | | |
+| H11a | secondary data | hypotheses/2026-12-26-h11-free-feed-apple-and-new-days.md | not yet (Apple on H3's days, 14 Sep - 11 Nov 2026; read once, after the OSF freeze and before 30 Jan 2027) | | - |
+| H11b | confirmatory | same | not yet (H3's five funds on new days, 1 Feb - 30 Mar 2027; read once from 31 Mar 2027) | | |
+| H11c | confirmatory | same | not yet (Apple on the same new days; read once from 31 Mar 2027) | | |
 | timing | descriptive (registered 6 Nov) | hypotheses/2026-11-06-index-timing.md | read once 13 Nov; describes H5e's and H7's gaps, no test | - | - |
 | H1a | validation (11 pairs, BH and BY inside) | hypotheses/2026-09-06-h1-vrp-long-sample.md | holds, 9 of 11 | | - |
 | H1b | validation | same | holds on the stated test, picture mixed | | - |
@@ -70,3 +74,5 @@ Recount at write-up. Every "see file" cell is filled from the file at that time,
 above are otherwise unchanged.
 *23 Dec 2026:* one confirmatory row added (H8, registered 4 Dec, not read yet): 25 registered tests with a
 prediction, 13 of them confirmatory.
+*26 Dec 2026:* three rows added (H11, registered that day, not read yet): 28 registered tests with a prediction, 15 of
+them confirmatory (H11b and H11c are the two new ones) and one a secondary-data analysis (H11a).

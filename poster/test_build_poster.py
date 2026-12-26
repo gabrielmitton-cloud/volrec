@@ -653,7 +653,8 @@ class Scorecard(unittest.TestCase):
     # 4 Dec 2026 (Vega): H8 was registered after the poster was presented at SCCUR (21 Nov 2026), so the final poster
     # cannot show it. Each exception names its registration date, and the test holds the table to it: a hypothesis
     # registered on or before 21 Nov is never excused. If the poster is ever rebuilt, H8 goes on it and this entry goes.
-    AFTER_SCCUR = {"H8": "2026-12-04"}
+    # 26 Dec 2026 (Vega): H11, registered that day, the same way.
+    AFTER_SCCUR = {"H8": "2026-12-04", "H11": "2026-12-26"}
 
     def test_every_status_table_hypothesis_is_on_the_poster(self):
         status = (ROOT / "hypotheses/README.md").read_text().split("## Status", 1)[1]

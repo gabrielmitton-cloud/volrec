@@ -171,11 +171,12 @@ one at a time, and requires its check to fail. The registered tests were compute
 registered text alone, sharing no code with the first (appendix C).
 
 Every hypothesis was committed to the public repository, with its limit, before its test was run. For the forward-looking
-tests (H3, H5, H7 and H8) that was also before their data existed, with one exception. H5 was registered after one day of
-far-strike data, and its OPRA part (H5f) after three of its five days had been recorded, though before any OPRA quote had been
-requested. The validation (H1) and two side studies (H2 and H6) ran on history that already existed. Four entries were also
-frozen on the Open Science Framework, which gives an independent time stamp: H5e and H7 on 10 October, during their windows,
-the timing measurement before its data were opened, and H8 before its window began (appendix A).
+tests (H3, H5, H7, H8, H11b and H11c) that was also before their data existed, with one exception. H5 was registered after one
+day of far-strike data, and its OPRA part (H5f) after three of its five days had been recorded, though before any OPRA quote had
+been requested. The validation (H1) and two side studies (H2 and H6) ran on history that already existed. H11a uses days already
+recorded, so it is called a secondary-data analysis throughout. Four entries were also frozen on the Open Science Framework, which
+gives an independent time stamp: H5e and H7 on 10 October, during their windows, the timing measurement before its data were
+opened, and H8 before its window began (appendix A). [H11 is to be frozen there before any of it is read.]
 
 **Licensing.** Recorded free-feed data is published with Alpaca's agreement for personal, non-commercial use. Cboe's closes
 are read from its public files with its permission, granted 4 November 2026, and not republished. OPRA and Bloomberg data are
@@ -243,8 +244,8 @@ Whatever differs is what the comparison measures.
 
 Table 3 lists every registered test that has been read or has a date to be read, failures included. Three registered parts have no
 reading and so no row. H2c and H5c do not have the data their files ask for. H5d, that the damage from empty bids grows with their
-number, now has enough data and [is to be read before submission]. The side studies' own predictions are in appendix B. [When H8 is
-read, one more column corrects the tests of the main question, H3, H5, H7 and H8, for being many (Holm's method).]
+number, now has enough data and [is to be read before submission]. The side studies' own predictions are in appendix B. [When H8 and
+H11 are read, one more column corrects the tests of the main question, H3, H5, H7, H8, H11b and H11c, for being many (Holm's method).]
 
 **Table 3. Every registered test, as recorded.** Table A1 gives the dates on which each was fixed and read.
 
@@ -272,6 +273,9 @@ read, one more column corrects the tests of the main question, H3, H5, H7 and H8
 | H7c | The free rebuild of the oil index against OVX: no prediction was made | **Descriptive**: USO's free rebuild minus OVX averaged -0.244 over 24 days |
 | timing | How much of H5e's and H7's gaps is the index moving after the snapshot | **Descriptive**, 16 days: at the snapshot minute the full-market rebuild sat 0.021 from OVX and 0.010 from GVZ (free feed 0.369 and 0.037); the indices then moved 0.630 and 0.207 before the close |
 | H8 | Free and OPRA quotes give the same 30-day volatility on the same contracts at the same minute, within +/-0.10 points, fund by fund | **Not yet** read: window 7 Dec 2026 - 29 Jan 2027, read on or after 30 Jan 2027 |
+| H11a | H3a's recipe and limit on Apple, a name they were not set on, over H3's days (a secondary-data analysis) | **Not yet** read: once, after its OSF freeze and before 30 Jan 2027 |
+| H11b | H3a again, on new days | **Not yet** read: window 1 Feb - 30 Mar 2027, read once from 31 Mar 2027 |
+| H11c | H11a again, on the same new days | **Not yet** read: read with H11b |
 <!-- results-table: end -->
 
 *Index closes: Cboe Global Markets. Data provided by Databento (OPRA consolidated quotes; one-second index values). Source:
@@ -382,7 +386,7 @@ The dashed line is the registered limit. *Index closes: Cboe Global Markets. Agg
 SPY over ten years (3.52 points). The two come from different samples, so this compares sizes and does not correct one with the
 other. Someone measuring that premium with free quotes and a fixed range of strikes would understate it by an amount worth knowing.
 
-[If H11 is registered and read: the same estimate for Apple. Cboe's Apple index (VXAPL) is built from the same options and the same
+[H11a was registered on 26 December 2026. When it is read: the same estimate for Apple. Cboe's Apple index (VXAPL) is built from the same options and the same
 end-of-week expiries that the free feed records, so it is the cleanest pair available. It has not been compared with the free data.]
 
 ### 5.3 Empty bids
@@ -668,6 +672,8 @@ protocol abandons a hypothesis after three changes made after seeing output; H4 
 | H7 Cboe's rules on both feeds | 8 Oct | 9 Oct to 11 Nov | 13 Nov | 10 Oct, z5gfu |
 | Timing (a description, no limit) | 6 Nov | 21 Oct to 11 Nov | 13 Nov | 6 Nov, 4mcgf |
 | H8 Free against OPRA, eight funds | 4 Dec | 7 Dec to 29 Jan 2027 | on or after 30 Jan 2027 | 5 Dec, nzshu |
+| H11a Apple, H3's recipe (secondary data) | 26 Dec, on days already recorded | 14 Sep to 11 Nov | before 30 Jan 2027 | [to come] |
+| H11b, H11c The five funds and Apple, new days | 26 Dec | 1 Feb to 30 Mar 2027 | from 31 Mar 2027 | [to come] |
 
 *OSF registrations are at osf.io, followed by the five characters shown. Dates are UTC. H4 (Bakshi and Kapadia 2003) was registered
 before the strike surface had any rows. H5e's first reading, at its ten-day minimum, came two days before its OSF copy. H2c, H5c and H5d

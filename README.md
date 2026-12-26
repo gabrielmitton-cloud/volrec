@@ -35,10 +35,14 @@ free feed's 30-day volatility the same as OPRA's on average, to within 0.10 poin
 7 December 2026 to 29 January 2027. It is read once, after the window closes, by a script frozen beforehand. There is no
 result before then.
 
+**H11**, registered 26 December 2026: does H3's result travel, with nothing changed? H11a asks it of Apple, a name the recipe
+was never set on, over H3's own days; those days were already recorded, so it is a secondary-data analysis. H11b and H11c ask
+it of the same five funds and of Apple on new days, 1 February to 30 March 2027. None has been read.
+
 ## Why the numbers can be checked
 
 - **Written down first.** Each claim, with its limit, window and method, is committed to `hypotheses/` before the analysis
-  that tests it is run; for H3, H5e, H7 and H8, before that data existed. Three changes after seeing output abandon a claim.
+  that tests it is run; for H3, H5e, H7, H8, H11b and H11c, before that data existed. Three changes after seeing output abandon a claim.
 - **Failures stay.** H5e, H6a and H7a failed, and so did a forecasting benchmark. They are reported beside the ones that held.
 - **Checked by things that can fail.** `tools/pressure_test.py` runs more than 440 read-only checks before every push;
   `tools/audit.py` breaks each safeguard on purpose and requires its check to fail; and a second implementation that shares
@@ -359,6 +363,7 @@ samples/long/              Sample A: ten years of Cboe indices (H1, H2, H6)
 tools/ovx_replicate.py     Cboe's own OVX/GVZ rules on OPRA quotes (exploratory)
 tools/h7_reader.py         H7's reading, on that replica
 tools/h8_quotes.py         H8's instrument (finished 2 Dec 2026; registered 4 Dec): the same contracts, free vs OPRA
+tools/h11_reader.py        H11's reading: Apple, and new days (registered 26 Dec 2026)
 tools/alpaca_opra_probe.py does Alpaca's free plan serve OPRA? (answered no, 10 Oct)
 tools/record_verdict.py    writes due verdicts in fixed wording, unattended
 tools/pressure_test.py     read-only integrity and known-answer checks (more than 440 on 23 Dec 2026)
@@ -434,5 +439,7 @@ copy of Cboe's closes is refreshed. Index closes: Cboe Global Markets.
       (`hypotheses/README.md` has every outcome; OPRA figures: Data provided by Databento; index closes: Cboe
       Global Markets)
 - [ ] H8, the free feed's quotes against OPRA's on eight funds: registered 4 Dec, window to 29 Jan 2027, read once after it
+- [ ] H11, the recipe on Apple and on new days: registered 26 Dec; H11a read once before 30 Jan 2027, H11b and H11c once from
+      31 Mar 2027
 - [ ] Realized-vs-implied analysis on the live panel
 - [ ] Write-up (February 2027)
